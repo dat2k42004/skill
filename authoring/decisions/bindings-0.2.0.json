@@ -1,0 +1,23 @@
+{
+  "dev-workflow/SKILL.md": {"source":"agent-skills/using-agent-skills","lines":"14"},
+  "dev-workflow/references/parallel.md": {"source":"superpowers/dispatching-parallel-agents","lines":"129-134,58-64"},
+  "dev-context/SKILL.md": {"source":"agent-skills/context-engineering","lines":"82,90,94-98,105"},
+  "dev-context/references/resume.md": {"source":"agent-skills/context-engineering","lines":"125-133,137"},
+  "dev-design-analysis/SKILL.md": {"source":"agent-skills/using-agent-skills","lines":"66-71"},
+  "dev-design-analysis/references/scope.md": {"source":"agent-skills/spec-driven-development","lines":"38-42"},
+  "dev-planning/SKILL.md": {"source":"agent-skills/planning-and-task-breakdown","lines":"26-31,244-250"},
+  "dev-planning/references/interfaces.md": {"source":"superpowers/writing-plans","lines":"36-41,167,171"},
+  "dev-implementation/SKILL.md": {"source":"agent-skills/incremental-implementation","lines":"117-124,137,145,211"},
+  "dev-implementation/references/refactor.md": {"source":"agent-skills/code-simplification","lines":"113-117,169,177-183"},
+  "dev-implementation/references/api.md": {"source":"agent-skills/source-driven-development","lines":"65-74,93-95"},
+  "dev-testing/SKILL.md": {"source":"superpowers/test-driven-development","lines":"71-73,121-124,130-132,176-181,195-202"},
+  "dev-testing/references/strategy.md": {"source":"agent-skills/test-driven-development","lines":"175-186,234-248"},
+  "dev-testing/references/runner.md": {"source":"agent-skills/test-driven-development","lines":"28-32"},
+  "dev-debugging/SKILL.md": {"source":"superpowers/systematic-debugging","lines":"48-68,143-155"},
+  "dev-debugging/references/localize.md": {"source":"agent-skills/debugging-and-error-recovery","lines":"91-101"},
+  "dev-debugging/references/intermittent.md": {"source":"agent-skills/debugging-and-error-recovery","lines":"55-70,75"},
+  "dev-review/SKILL.md": {"source":"agent-skills/code-review-and-quality","lines":"170-177,181,195"},
+  "dev-review/references/architecture.md": {"source":"agent-skills/code-review-and-quality","lines":"53-62"},
+  "dev-review/references/feedback.md": {"source":"superpowers/receiving-code-review","lines":"68-84"},
+  "dev-review/references/acceptance.md": {"source":"superpowers/verification-before-completion","lines":"27-33"}
+}

@@ -1,0 +1,6 @@
+[submodule "upstream/superpowers"]
+	path = upstream/superpowers
+	url = https://github.com/obra/superpowers.git
+[submodule "upstream/agent-skills"]
+	path = upstream/agent-skills
+	url = https://github.com/addyosmani/agent-skills.git

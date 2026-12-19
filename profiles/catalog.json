@@ -1,0 +1,33 @@
+{
+  "required": [
+    "dev-implementation",
+    "dev-testing",
+    "dev-review",
+    "dev-debugging",
+    "dev-context"
+  ],
+  "optional": [
+    "dev-workflow",
+    "dev-planning",
+    "dev-design-analysis"
+  ],
+  "profiles": {
+    "core": [],
+    "backend": [
+      "backend"
+    ],
+    "frontend": [
+      "frontend"
+    ],
+    "full-stack": [
+      "backend",
+      "frontend"
+    ],
+    "data-engineering": [
+      "data-engineering"
+    ],
+    "devops": [
+      "devops"
+    ]
+  }
+}

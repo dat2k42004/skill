@@ -1,0 +1,219 @@
+"""Validate this repository's deliberately small Agent Skills subset."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import bindings
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = r"dev-[a-z0-9]+(?:-[a-z0-9]+)*"
+REF = r"references/[a-z0-9]+(?:-[a-z0-9]+)*\.md"
+CORE = {"dev-" + s for s in "workflow context design-analysis planning implementation testing debugging review".split()}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def plain(path):
+    require(not (path.is_symlink() or path.is_junction()), f"Linked path: {path}")
+
+
+def read(path):
+    plain(path)
+    require(path.is_file(), f"Missing file: {path}")
+    return path.read_text(encoding="utf-8").encode("utf-8")
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def validate(files):
+    graph = {}
+    unique = set()
+    refs = set()
+    for path, data in files.items():
+        name, _, rel = path.partition("/")
+        require(len(name) <= 64 and re.fullmatch(NAME, name), f"Bad name: {path}")
+        text = data.decode("utf-8")
+        if rel.startswith("assets/"):
+            require(re.fullmatch(r"assets/(agent-skills|superpowers)-[a-z0-9-]+\.md", rel)
+                    and text.strip(), f"Invalid archive: {path}")
+            continue
+        require(text.strip() and not re.search(
+            r"(?i)\b(?:upstream|superpowers|TODO|FIXME|TBD)\b|[a-z]:[\\/]|(?<!\w)/(?:home|users|tmp|var|mnt|opt|etc)/|~[/\\]", text
+        ), f"Non-portable or unfinished text: {path}")
+        if rel == "SKILL.md":
+            header = re.fullmatch(r'---\nname: ([\w-]+)\ndescription: (".*")\n---\n([\s\S]+)', text)
+            require(header and header[1] == name, f"Invalid frontmatter: {path}")
+            description = json.loads(header[2])
+            body = header[3].strip()
+            require(0 < len(description.strip()) <= 1024 and body, f"Missing description/body: {name}")
+            for value in (description, body):
+                key = " ".join(value.casefold().split())
+                require(key not in unique, f"Duplicate workflow or description: {name}")
+                unique.add(key)
+            graph[name] = set()
+        else:
+            require(re.fullmatch(REF, rel), f"Unsupported runtime file: {path}")
+    for path, data in files.items():
+        name = path.split("/")[0]
+        require(name in graph, f"No SKILL.md: {name}")
+        if "/assets/" in path:
+            continue
+        text = data.decode("utf-8")
+        if path.endswith("/SKILL.md"):
+            text = text.split("\n---\n", 1)[1]
+        graph[name].update(re.findall(r"\b" + NAME + r"\b", text))
+        for target in re.findall(r"\]\(([^)]*)\)", text):
+            key = name + "/" + target
+            require(re.fullmatch(REF, target) and key in files and path.endswith("/SKILL.md"),
+                    f"Invalid reference in {path}: {target}")
+            refs.add(key)
+    require(graph and refs == {p for p in files if "/references/" in p}, "Empty set or orphan reference")
+    done = set()
+
+    def visit(node, stack):
+        require(node in graph, f"Missing dependency: {node}")
+        require(node not in stack, f"Dependency cycle: {stack + [node]}")
+        if node not in done:
+            for child in sorted(graph[node]):
+                visit(child, stack + [node])
+            done.add(node)
+
+    for node in graph:
+        visit(node, [])
+    return graph
+
+
+def catalog(root=ROOT):
+    plain(root / "profiles")
+    cfg = json.loads(read(root / "profiles/catalog.json"))
+    names = cfg["required"] + cfg["optional"]
+    require(set(names) == CORE and len(names) == len(CORE), "Incorrect core list")
+    require(set(cfg["profiles"]) >= {"core", "backend", "frontend", "full-stack", "data-engineering", "devops"},
+            "Missing standard profile")
+    for profile, extras in cfg["profiles"].items():
+        require(re.fullmatch(r"[a-z][a-z0-9-]*", profile) and isinstance(extras, list)
+                and len(extras) == len(set(extras)), f"Invalid profile: {profile}")
+        for extra in extras:
+            require(re.fullmatch(r"[a-z]+(?:-[a-z]+)*", extra), f"Invalid extension: {extra}")
+    return cfg
+
+
+def validate_sources(files, records):
+    archives = {p for p in files if "/assets/" in p}
+    require(archives == {r["archive"] for r in records.values()}, "Archive set mismatch")
+    routers = {}
+    for path, record in records.items():
+        owner = path.partition("/")[0]
+        key = record["archive"]
+        require(path in files and re.fullmatch(REF, path.partition("/")[2])
+                and key.startswith(owner + "/assets/"), "Invalid binding owner")
+        role = record["role"]
+        require(role in ("primary", "support", "default"), "Invalid route role")
+        routers.setdefault(owner, []).append((record["priority"], Path(path).stem, record))
+        raw = files[key]
+        require(digest(raw) == record["original_sha256"], "Original hash mismatch")
+        expected = bindings.excerpt(raw.decode(), record["lines"]).encode()
+        require(expected == files[path] and digest(expected) == record["sha256"], "Guide mismatch")
+    for owner, entries in routers.items():
+        routes = {key: record for _, key, record in sorted(entries)}
+        if owner == "dev-design-analysis":
+            trace = re.search(r"(?m)^- Default \[([^\n]+)\]\(references/trace\.md\)$",
+                              files[owner + "/SKILL.md"].decode())
+            require(trace, "Missing custom trace route")
+            routes["trace"] = dict(role="default", when=trace[1])
+        require(sum(r["role"] == "default" for r in routes.values()) == 1
+                and bindings.render(routes).encode() in files[owner + "/SKILL.md"],
+                f"Router mismatch: {owner}")
+    for path in files:
+        if "/references/" in path and path != "dev-design-analysis/references/trace.md":
+            if path not in records:
+                require(path.startswith("dev-implementation/references/") and
+                        b"[checklist](" + path.partition("/")[2].encode() + b")" in files["dev-implementation/SKILL.md"],
+                        f"Unbound guide: {path}")
+
+
+def assemble(profile, omit=(), root=ROOT, compiled=None):
+    cfg = catalog(root)
+    require(profile in cfg["profiles"], f"Unknown profile: {profile}")
+    require(set(omit) <= set(cfg["optional"]), "Can only omit optional skills")
+    base = root / "skills"
+    plain(base)
+    require({p.name for p in base.iterdir()} == CORE, "Unexpected or missing skill")
+    files = {}
+    for name in sorted(CORE - set(omit)):
+        folder = base / name
+        plain(folder)
+        require(folder.is_dir(), f"Not a directory: {folder}")
+        for path in folder.rglob("*"):
+            plain(path)
+            if path.is_dir():
+                require(path == folder / "references", f"Unexpected directory: {path}")
+            else:
+                files[path.relative_to(base).as_posix()] = read(path)
+    plain(root / "extensions")
+    for extra in cfg["profiles"][profile]:
+        rel = f"references/{extra}.md"
+        key = "dev-implementation/" + rel
+        require(key not in files, f"Extension collision: {key}")
+        files[key] = read(root / "extensions" / (extra + ".md"))
+        files["dev-implementation/SKILL.md"] += (
+            f"\nFor {extra} changes only use [checklist]({rel}).\n"
+        ).encode()
+    for key, content in files.items():
+        if key.endswith("/SKILL.md"):
+            for marker in (bindings.START, bindings.END):
+                content = content.replace((marker + "\n").encode(), b"")
+            files[key] = content
+    sources, archives = compiled if compiled is not None else bindings.compile_routes(root)
+    files.update({k: v for k, v in archives.items() if k.partition("/")[0] not in omit})
+    validate(files)
+    validate_sources(files, {k: v for k, v in sources.items() if k in files})
+    return files
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--upstream", action="store_true", help="Also compare local submodules to lock")
+    args = parser.parse_args()
+    print(f"{len(bindings.verify())} source bindings verified")
+    for name in catalog()["profiles"]:
+        files = assemble(name)
+        graph = validate(files)
+        print(f"{name}: {len(graph)} skills, {sum('/references/' in p for p in files)} references, {sum('/assets/' in p for p in files)} archives, OK")
+        if name == "core":
+            for node, edges in graph.items():
+                if edges:
+                    print(f"  {node} -> {', '.join(sorted(edges))}")
+    if args.upstream:
+        import subprocess
+
+        for name, record in json.loads(read(ROOT / "authoring/upstream.lock.json")).items():
+            path = "upstream/" + name
+
+            def git(*params, cwd=ROOT / path):
+                return subprocess.check_output(
+                    ["git", "-c", "core.fsmonitor=false", *params], cwd=cwd, text=True
+                ).strip()
+
+            head = git("rev-parse", "HEAD")
+            index = git("ls-files", "--stage", "--", path, cwd=ROOT)
+            require(index.startswith("160000 " + record["commit"] + " 0\t"), f"Gitlink changed: {name}")
+            require(git("remote", "get-url", "origin") == record["url"], f"Origin changed: {name}")
+            require(git("rev-parse", record["tag"] + "^{commit}") == record["commit"], f"Tag changed: {name}")
+            require(head == record["commit"] and not git("status", "--porcelain"), f"Checkout changed: {name} {head}")
+            require(read(ROOT / path / "LICENSE").strip() in read(ROOT / "NOTICE.txt"), f"License changed: {name}")
+            print(name, head, "OK")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, KeyError, TypeError) as error:
+        sys.exit(f"Validation failed: {error}")
