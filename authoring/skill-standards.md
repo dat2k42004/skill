@@ -1,11 +1,11 @@
 # Quy ước biên soạn
 
-Từ 0.3.0, [binding](decisions/003-routing.md) là bắt buộc cho từng điểm vào. Chỉ viết điều kiện chọn, ghép bước và giới hạn đặc thù ngoài khối routes. Không sửa thủ công nội dung sinh từ hai nguồn. Reference được đọc theo tình huống. Không thêm metadata binding vào prompt.
+Từ 0.4.0, [binding](decisions/004-distribution.md) là bắt buộc cho từng điểm vào. Chỉ viết điều kiện chọn, ghép bước và giới hạn đặc thù ngoài khối routes. Không sửa thủ công nội dung sinh từ hai nguồn. Reference được đọc theo tình huống. Không thêm metadata binding vào prompt. Hướng dẫn cần viết lại phải có `derived_from`. Nhánh ngắn dùng `inline`. Mỗi nhánh chỉ dựa trên một nguồn chính.
 
 Áp dụng [Agent Skills Specification](https://agentskills.io/specification). Dự án chọn tập con hẹp hơn để kiểm định bằng thư viện chuẩn. SKILL.md mã hóa UTF-8, dùng LF. Frontmatter gồm đúng name rồi description, cách nhau bằng dòng mới, description viết dưới dạng chuỗi JSON có dấu ngoặc kép, hợp lệ trong YAML. Tên trùng thư mục, dạng dev- với chữ thường ASCII, số, dấu gạch ngang đơn, tổng tối đa 64 ký tự. Description nêu đúng đối tượng và thời điểm sử dụng, tối đa 1024 ký tự. Phần thân dùng Markdown tiếng Anh. Không cần cấu hình giao diện riêng.
 
 - Mỗi skill có một sản phẩm quan sát được. Tạo ca dễ chọn nhầm trước khi thêm skill. Không thêm chỉ vì đổi ngôn ngữ hay framework.
-- Viết đường dẫn Markdown nội bộ dạng `[tên](references/ten-file.md)` ngay trong SKILL.md tại bước cần đến. Runtime phiên bản này chỉ cho Markdown và một cấp references cùng assets lưu nguyên văn để đối chiếu. Chưa có script runtime cần quyền thực thi. Nếu cần sau này, mở rộng allowlist kèm test, quyền và điều kiện chạy rõ ràng.
+- Viết đường dẫn Markdown nội bộ dạng `[tên](references/ten-file.md)` ngay trong SKILL.md tại bước cần đến. Runtime phiên bản này chỉ cho Markdown và một cấp references. Chưa có script runtime cần quyền thực thi. Nếu cần sau này, mở rộng allowlist kèm test, quyền và điều kiện chạy rõ ràng.
 - Tên dev-* trong thân bài và reference là cạnh phụ thuộc. Không nhắc tên skill khác để minh họa. Dùng tên đúng khi cần chuyển giao. Kiểm tra đồ thị sau khi bỏ skill tùy chọn. Mô tả hoặc thân bài giống hệt sau chuẩn hóa khoảng trắng và hoa thường bị chặn. Trùng ý nghĩa, đường dẫn viết tự do và hành vi tự gọi bằng ngôn ngữ tự nhiên vẫn cần review.
 - Ưu tiên mô tả ngắn, tham chiếu đúng điểm. Không phụ thuộc hook, lệnh gọi riêng, đường dẫn cố định, upstream hoặc hành động có tác dụng phụ để bắt đầu.
 - Dùng một ca dương và một ca âm theo [bộ đánh giá](../evals/README.md). Với thay đổi rủi ro cần kiểm độc lập trên tình huống thật hoặc fixture cách ly. Cập nhật phiên bản nếu payload khác.

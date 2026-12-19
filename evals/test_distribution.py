@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from install import install, warn_conflicts
-from validate import assemble, catalog, digest, validate, validate_sources
+from validate import assemble, catalog, digest, validate, validate_sources, quality
 import bindings
 
 build = runpy.run_path(str(ROOT / "tools/build-release.py"))["build"]
@@ -33,15 +33,18 @@ class Structure(unittest.TestCase):
         raw = build("core", [])[1]
         with ZipFile(io.BytesIO(raw)) as archive:
             mapping = json.loads(archive.read("manifest.json"))["bindings"]
-            self.assertEqual(set(mapping), {
-                f"{owner}/references/{key}.md" for owner, routes in bindings.registry().items()
-                for key, rule in routes.items() if rule["source"] != "custom"})
+            self.assertFalse(any("/assets/" in p for p in archive.namelist()))
+            self.assertEqual(len(mapping), sum(map(len, bindings.registry().values())))
             for path, record in mapping.items():
-                repo, source = record["source"].split("/", 1)
-                original = archive.read("skills/" + record["archive"])
-                self.assertEqual(original, bindings.blob(ROOT / "upstream" / repo, record["commit"], source))
+                if record["source"] == "project":
+                    continue
+                origin = record.get("derived_from", record)
+                repo, source = origin["source"].split("/", 1)
+                original = bindings.blob(ROOT / "upstream" / repo, origin["commit"], source)
                 self.assertEqual(digest(original), record["original_sha256"])
-                self.assertNotEqual(Path(record["archive"]).name.lower(), "skill.md")
+                if record["source"] == "custom":
+                    self.assertEqual(origin["commit"], record["commit"])
+                    continue
                 lines = original.decode().splitlines()
                 spans = []
                 for pair in record["lines"].split(","):
@@ -72,8 +75,7 @@ class Structure(unittest.TestCase):
 
     def test_corrupted_sources(self):
         records = bindings.verify()
-        path = next(iter(records))
-        for key in (path, records[path]["archive"]):
+        for key in ("dev-context/references/map.md", "dev-review/references/diff.md"):
             with self.assertRaises(ValueError):
                 validate_sources({**self.files, key: b"changed"}, records)
         with self.assertRaises(ValueError):
@@ -92,9 +94,10 @@ class Structure(unittest.TestCase):
 
     def test_route_policy(self):
         records = bindings.verify()
-        run = "dev-testing/references/run.md"
+        run = "dev-testing/SKILL.md"
         self.assertEqual(records[run]["role"], "primary")
-        self.assertNotIn(b"GREEN", self.files[run])
+        self.assertIn(records[run]["inline"].encode(), self.files[run])
+        self.assertNotIn("dev-testing/references/run.md", self.files)
         for key, data in self.files.items():
             if "/references/" in key:
                 self.assertNotIn(b"npm install", data)
@@ -102,6 +105,23 @@ class Structure(unittest.TestCase):
         records[run]["role"] = "support"
         with self.assertRaisesRegex(ValueError, "Router mismatch"):
             validate_sources(self.files, records)
+
+    def test_quality_gate(self):
+        for sample in ["a\nb\nc:", "too short\nagain", "### 3. Bad\nline\nline",
+                       "### Step 1: x\ntext\n### Step 3: y", "**1. A**\nx\n**3. C**",
+                       "one\ntwo\ntask-done", "one\ntwo\nthe brief", "one\ntwo\nmutation check"]:
+            with self.subTest(sample=sample), self.assertRaises(ValueError):
+                quality("sample", sample)
+        quality("good", "### 1. OK\n```\n### 4. example\n```\n### 2. OK")
+
+    def test_inventory_and_extensions(self):
+        inventory = bindings.inventory()
+        self.assertEqual(sum(map(len, inventory.values())), 41)
+        self.assertIn("brainstorming", inventory["superpowers"])
+        files = assemble("data-engineering")
+        for owner in ("dev-review", "dev-testing", "dev-implementation"):
+            self.assertIn(owner + "/references/data-engineering.md", files)
+            self.assertIn(b"(references/data-engineering.md)", files[owner + "/SKILL.md"])
 
     def test_cycle(self):
         self.files["dev-testing/SKILL.md"] += b"\ndev-implementation"
@@ -182,9 +202,90 @@ class Distribution(unittest.TestCase):
 
     def test_keep_existing_guide_with_routing(self):
         self.run_install(apply=True, with_routing=True)
-        self.assertEqual(self.rules.read_bytes(), b"private rules")
-        with self.assertRaisesRegex(ValueError, "routing rule absent"):
-            self.run_install(check=True, with_routing=True)
+        marked = self.rules.read_bytes()
+        self.assertTrue(marked.startswith(b"private rules"))
+        self.assertEqual(marked.count(b"custom-dev:routing:start"), 1)
+        self.rules.write_bytes(marked + b"more rules\n")
+        self.run_install(check=True, with_routing=True)
+        self.run_install(apply=True, uninstall=True)
+        self.assertEqual(self.rules.read_bytes(), b"private rules\n\nmore rules\n")
+        self.rules.write_bytes(b"private rules")
+
+    def test_windows_rules(self):
+        for agent, filename in (("claude", "CLAUDE.md"), ("codex", "AGENTS.md")):
+            guide = self.project / filename
+            guide.write_bytes(b"custom\r\nrules\r\n")
+            self.run_install(agent=agent, apply=True, with_routing=True)
+            self.assertIn(b"routing:start -->\r\n", guide.read_bytes())
+            self.run_install(agent=agent, check=True, with_routing=True)
+            self.run_install(agent=agent, uninstall=True, apply=True)
+            self.assertEqual(guide.read_bytes(), b"custom\r\nrules\r\n")
+        self.rules.write_bytes(b"private rules")
+
+    def test_upgrade_then_uninstall(self):
+        self.run_install(apply=True, with_routing=True)
+        private = self.target / "private/SKILL.md"
+        private.parent.mkdir()
+        private.write_bytes(b"mine")
+        key = self.target / "dev-testing/references/data-engineering.md"
+        self.package.write_bytes(build("data-engineering", ["dev-workflow"])[1])
+        self.run_install(upgrade=True)
+        self.assertFalse(key.exists())
+        self.run_install(upgrade=True, apply=True)
+        self.run_install(check=True, with_routing=True)
+        self.assertTrue(key.exists())
+        self.assertFalse((self.target / "dev-workflow").exists())
+        self.assertNotIn(b"dev-workflow", self.rules.read_bytes())
+        install(None, self.project, uninstall=True)
+        self.assertTrue(key.exists())
+        install(None, self.project, apply=True, uninstall=True)
+        self.assertEqual(list(self.target.iterdir()), [private.parent])
+        self.assertEqual(private.read_bytes(), b"mine")
+
+    def test_marker_drift(self):
+        self.run_install(apply=True, with_routing=True)
+        self.rules.write_bytes(self.rules.read_bytes().replace(b"dev-review", b"changed"))
+        for mode in (dict(uninstall=True, apply=True), dict(check=True, with_routing=True)):
+            with self.assertRaisesRegex(ValueError, "markers"):
+                self.run_install(**mode)
+        self.assertTrue((self.target / ".custom-dev.json").exists())
+        self.rules.write_bytes(b"private rules")
+
+    def test_reject_bad_receipt(self):
+        self.run_install(apply=True)
+        path = self.target / ".custom-dev.json"
+        receipt = json.loads(path.read_bytes())
+        receipt["files"]["skills/../../AGENTS.md"] = digest(b"private rules")
+        path.write_bytes((json.dumps(receipt, sort_keys=True, indent=2) + "\n").encode())
+        with self.assertRaisesRegex(ValueError, "Unsafe receipt"):
+            install(None, self.project, uninstall=True, apply=True)
+
+    def test_upgrade_local_previous_release(self):
+        previous = ROOT / "dist/custom-dev-0.3.0-core.zip"
+        if not previous.exists():
+            self.skipTest("Optional 0.3.0 ZIP absent")
+        install(previous, self.project, apply=True)
+        self.assertTrue((self.target / "dev-testing/assets").exists())
+        self.run_install(upgrade=True, apply=True)
+        self.run_install(check=True)
+        self.assertFalse(list(self.target.glob("dev-*/assets")))
+        self.assertTrue((self.target / "dev-review/references/backend.md").is_file())
+
+    def test_upgrade_rollback(self):
+        self.run_install(apply=True)
+        old = self.package.read_bytes()
+        self.package.write_bytes(build("data-engineering", [])[1])
+        real = Path.open
+
+        def fail(path, mode="r", *args, **kwargs):
+            if mode == "xb" and path.name == "data-engineering.md":
+                raise OSError("simulated failure")
+            return real(path, mode, *args, **kwargs)
+
+        with patch.object(Path, "open", fail), self.assertRaises(OSError):
+            self.run_install(upgrade=True, apply=True)
+        self.package.write_bytes(old)
+        self.run_install(check=True)
 
     def test_opt_in_guide_and_existing_installation(self):
         guide = self.project / "CLAUDE.md"
@@ -235,7 +336,8 @@ class Distribution(unittest.TestCase):
         self.run_install(apply=True)
         edited = self.target / "dev-review/SKILL.md"
         edited.write_bytes(b"local edit")
-        for mode in ({"check": True}, {"apply": True}):
+        for mode in ({"check": True}, {"apply": True}, {"upgrade": True, "apply": True},
+                     {"uninstall": True, "apply": True}):
             with self.assertRaisesRegex(ValueError, "drift"):
                 self.run_install(**mode)
         self.assertEqual(edited.read_bytes(), b"local edit")

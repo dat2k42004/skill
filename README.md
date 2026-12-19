@@ -1,4 +1,4 @@
-# Custom Dev Skills · 0.3.0
+# Custom Dev Skills · 0.4.0
 
 Bộ tám skill coding dùng chung cho nhiều dự án. Bản thử cục bộ có sáu profile, hướng dẫn agent bằng tiếng Anh và tài liệu vận hành bằng tiếng Việt. Có thể dùng mà không cần cài Superpowers hay Agent Skills. [Kết quả và giới hạn kiểm thử](evals/results.md).
 
@@ -6,9 +6,9 @@ Bộ tám skill coding dùng chung cho nhiều dự án. Bản thử cục bộ 
 
 ## Từ prompt đến hướng dẫn gốc
 
-Giao việc tự nhiên hoặc gọi một tên `dev-*`. Agent đọc `SKILL.md` rồi chọn đúng một hướng dẫn chính theo thứ tự điều kiện cho từng giai đoạn. Ví dụ `dev-testing` chọn `run.md` cho chạy test có sẵn, `strategy.md` cho thiết kế test hoặc `cycle.md` cho TDD. Chỉ mở tài liệu bổ trợ để xử lý phần còn thiếu.
+Giao việc tự nhiên hoặc gọi một tên `dev-*`. Agent đọc `SKILL.md` rồi chọn đúng một hướng dẫn chính theo thứ tự điều kiện cho từng giai đoạn. Ví dụ `dev-testing` chọn nhánh ngay trong `SKILL.md` cho chạy test có sẵn, `strategy.md` cho thiết kế test hoặc `cycle.md` cho TDD. Chỉ mở tài liệu bổ trợ để xử lý phần còn thiếu.
 
-[Bảng điều phối](routing/registry.json) có 28 liên kết nguồn và một nhánh riêng cho đối chiếu thiết kế. Bản cài giữ nguyên các file Markdown nguồn đã chọn trong `assets/` để đối chiếu. Agent làm việc với đoạn đã duyệt ở `references/`, không cần mạng hay skill cài toàn máy. Xem [quyết định kiến trúc](authoring/decisions/003-routing.md), [hướng dẫn sử dụng](HUONG-DAN-SU-DUNG.md) và [chi phí đọc theo tác vụ](evals/results.md).
+[Bảng điều phối](routing/registry.json) có 29 nhánh, gồm 21 đoạn trích, 7 hướng dẫn biên soạn từ nguồn đã khóa và một hướng dẫn đối chiếu tài liệu riêng. Build kiểm SHA-256 của blob Git. Gói chỉ chứa nội dung cần chạy cùng biên nhận và thông báo bản quyền. Xem [kiến trúc](authoring/decisions/004-distribution.md), [cách sử dụng](HUONG-DAN-SU-DUNG.md) và [kết quả thử nghiệm](evals/results.md).
 
 ## Tạo gói và xem trước
 
@@ -18,14 +18,14 @@ Dùng Python 3.12 trở lên và thư viện chuẩn. Kiểm nguồn và build c
 python tools/validate.py --upstream
 python -m unittest discover -s evals -v
 python tools/build-release.py --profile core
-python tools/install.py dist/custom-dev-0.3.0-core.zip --project ../my-project --agent codex
+python tools/install.py dist/custom-dev-0.4.0-core.zip --project ../my-project --agent codex
 ```
 
-Lệnh cuối chỉ xem trước. Build in ra SHA-256 của ZIP. Khi dùng gói chuyển từ máy khác, đối chiếu hash từ một nguồn tin cậy bằng `--sha256`. Ví dụ cho bản Core đã kiểm tra ở đây
+Lệnh cuối chỉ xem trước. Build in ra SHA-256 của ZIP. Khi dùng gói chuyển từ máy khác, đối chiếu hash từ một nguồn tin cậy bằng `--sha256`. Đặt biến `TRUSTED_SHA256` theo giá trị người phát hành cung cấp cho đúng gói trước khi dùng ví dụ shell sau.
 
 ```sh
-python tools/install.py dist/custom-dev-0.3.0-core.zip --project ../my-project --agent codex --sha256 caa522222d377864f64b412d1cd03fd2f966275f818f7be0617a26c6ae1ad648 --apply
-python tools/install.py dist/custom-dev-0.3.0-core.zip --project ../my-project --agent codex --check
+python tools/install.py dist/custom-dev-0.4.0-core.zip --project ../my-project --agent codex --sha256 "${TRUSTED_SHA256:?missing trusted digest}" --apply
+python tools/install.py dist/custom-dev-0.4.0-core.zip --project ../my-project --agent codex --check
 ```
 
 Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.custom-dev-notice.txt` trong thư mục đích. Mặc định trình cài giữ nguyên file quy tắc, không cài plugin gốc, không dùng symlink, không ghi đè và không tự nâng cấp. Nếu có skill trùng tên, khác phiên bản hoặc file đã sửa, công cụ báo lỗi. Cài lại đúng gói với file nguyên vẹn chỉ xác minh. Không giải nén ZIP thẳng vào dự án vì sẽ bỏ qua các bước kiểm tra.
@@ -35,12 +35,23 @@ Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.
 Mặc định ưu tiên cơ chế chọn theo metadata của agent để giảm chi phí mỗi lượt. Với dự án muốn nhắc agent phân loại từng prompt, thêm `--with-routing` vào lệnh preview rồi vào lệnh cài. Ví dụ
 
 ```sh
-python tools/install.py dist/custom-dev-0.3.0-core.zip --project ../my-project --agent codex --with-routing
-python tools/install.py dist/custom-dev-0.3.0-core.zip --project ../my-project --agent codex --with-routing --apply
-python tools/install.py dist/custom-dev-0.3.0-core.zip --project ../my-project --agent codex --with-routing --check
+python tools/install.py dist/custom-dev-0.4.0-core.zip --project ../my-project --agent codex --with-routing
+python tools/install.py dist/custom-dev-0.4.0-core.zip --project ../my-project --agent codex --with-routing --apply
+python tools/install.py dist/custom-dev-0.4.0-core.zip --project ../my-project --agent codex --with-routing --check
 ```
 
-Tùy chọn tạo AGENTS.md hoặc CLAUDE.md nếu chưa có. Có thể thêm sau khi đã cài cùng gói. Nếu file đã tồn tại, công cụ chỉ in đoạn gợi ý để chủ dự án cân nhắc hợp nhất. Khi dùng cùng --check, thiếu hoặc sửa đoạn gợi ý sẽ làm bước kiểm tra quy tắc báo lỗi. Bỏ --with-routing để chỉ xác minh gói. Đây là hướng dẫn cho model, không phải hook chạy bắt buộc. Nếu đổi profile, kiểm lại các tên skill và đường dẫn ghi trong quy tắc dự án.
+Tùy chọn `--with-routing` thêm một khối có dấu mốc vào AGENTS.md hoặc CLAUDE.md và giữ các quy tắc khác. Có thể thêm sau khi cài. Kiểm tra với `--check --with-routing`. Hành vi chọn skill vẫn phụ thuộc vào agent.
+
+## Đổi gói và gỡ
+
+Khi repo custom có commit mới, xem [mục 9 trong hướng dẫn cập nhật dự án đã cài](HUONG-DAN-SU-DUNG.md#9-cập-nhật-dự-án-đã-cài-khi-repo-custom-dev-skills-có-commit-mới). Quy trình đọc biên nhận cũ, kéo commit, đồng bộ submodule, build lại đúng profile và xác minh sau khi nâng cấp.
+
+Chạy thử các lệnh dưới đây, rồi thêm `--apply` vào lệnh muốn thực hiện. Mỗi lệnh độc lập. Công cụ từ chối ghi nếu phát hiện thay đổi riêng trong phần được quản lý.
+
+```sh
+python tools/install.py dist/custom-dev-0.4.0-data-engineering.zip --project ../my-project --agent codex --upgrade
+python tools/install.py --project ../my-project --agent codex --uninstall
+```
 
 ## Tích hợp nhiều agent
 
@@ -96,4 +107,4 @@ Workflow phụ thuộc bảy skill còn lại, vì vậy khi bỏ planning hoặ
 
 - [Danh mục 41 skill và phiên bản](authoring/source-inventory.md), [ma trận nguồn và quyết định](authoring/source-mapping.md), [xung đột](authoring/conflict-matrix.md).
 - [Kiến trúc và phương án phân phối](authoring/decisions/001-runtime.md), [quy ước biên soạn](authoring/skill-standards.md), [lộ trình](authoring/roadmap.md).
-- [Cách đánh giá](evals/README.md), [bảo trì và nâng cấp](authoring/maintenance.md), [thông báo giấy phép nguồn](NOTICE.txt). Hai bản MIT được giữ lại. Chưa đặt giấy phép phân phối công khai cho phần custom.
+- [Cách đánh giá](evals/README.md), [bảo trì và nâng cấp](authoring/maintenance.md), [thông báo giấy phép nguồn](NOTICE.txt). Hai bản MIT được giữ lại. [Phần custom chưa cấp phép phân phối công khai](LICENSE).

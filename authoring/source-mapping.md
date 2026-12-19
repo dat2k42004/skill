@@ -1,6 +1,6 @@
 # Ánh xạ và quyết định
 
-Ma trận nghiên cứu gốc ghi nhận cả ý tưởng lẫn quy trình đã loại. Từ 0.3.0, xem [định tuyến cụ thể](decisions/003-routing.md) và [các đoạn thực sự được chọn](../routing/registry.json) để biết nội dung runtime.
+Ma trận nghiên cứu gốc ghi nhận cả ý tưởng lẫn quy trình đã loại. Từ 0.4.0, xem [định tuyến cụ thể](decisions/004-distribution.md) và [các đoạn thực sự được chọn](../routing/registry.json) để biết nội dung runtime.
 
 Đọc cùng [danh mục và kích thước](source-inventory.md). Tên rút gọn của tám skill bỏ tiền tố dev-. Backend, frontend, devops là tài liệu theo profile. Quy tắc thuộc dự án hoặc quyền của người dùng. KEEP giữ nguyên nguyên tắc, ADAPT điều chỉnh phạm vi, MERGE gộp về một chủ sở hữu, REMOVE loại quy trình khỏi runtime, ADD bổ sung phần thiếu. Không sao chép script nguồn. Số dòng gắn với commit đã khóa.
 

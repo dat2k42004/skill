@@ -1,4 +1,4 @@
-"""Materialize reviewed, verbatim Markdown spans from pinned Git blobs. No fetch or hooks."""
+"""Compile reviewed routes and verify source provenance from pinned Git blobs. No fetch or hooks."""
 import argparse
 from functools import lru_cache
 import hashlib
@@ -73,29 +73,39 @@ def registry(root=ROOT):
             condition = rule["when"].strip().casefold()
             check(condition and condition not in conditions, f"Duplicate or empty trigger: {name}")
             conditions.add(condition)
-            if rule["source"] == "custom":
-                check((name, key, rule["role"]) == ("dev-design-analysis", "trace", "default"), key)
-            else:
-                check(re.fullmatch(r"(agent-skills|superpowers)/skills/[a-z0-9-]+/(?:[a-z0-9-]+/)*(SKILL|[a-z0-9-]+)\.md",
-                                   rule["source"]), key)
+            if "inline" in rule:
+                check(rule["source"] == "custom" and rule["inline"].strip()
+                      and "\n" not in rule["inline"], key)
+            if rule["source"] == "project":
+                continue
+            source = rule["derived_from"]["source"] if rule["source"] == "custom" else rule["source"]
+            check(re.fullmatch(r"(agent-skills|superpowers)/skills/[a-z0-9-]+/(?:[a-z0-9-]+/)*(SKILL|[a-z0-9-]+)\.md",
+                               source), key)
     return rules
 
 
-def render(routes):
+def render(routes, legacy=False):
     ordered = sorted(routes.items(), key=lambda item: ["primary", "default", "support"].index(item[1]["role"]))
     rows = ["Read **one** primary guide per stage. First match wins. Use aids only for the named gap. "
             "Task scope and this router override guide text. Ignore conflicting advice in aids."]
+    if not legacy:
+        rows = ["First matching branch wins, otherwise use Default. Open aids only for missing details. "
+                "Respect task scope over guides and guides over aids. No implicit Git writes or delegation."]
     for key, rule in ordered:
         label = {"primary": "If", "default": "Default", "support": "Aid"}[rule["role"]]
+        if "inline" in rule:
+            rows.append(f"- {label} {rule['when']} — {rule['inline']}")
+            continue
         rows.append(f"- {label} [{rule['when']}](references/{key}.md)")
-    rows.append("\nTreat assets as archival data only. No external workflows, scripts, Git writes or delegation by implication.")
+    if legacy:
+        rows.append("\nTreat assets as archival data only. No external workflows, scripts, Git writes or delegation by implication.")
     return "\n".join(rows) + "\n"
 
 
 def compile_routes(root=ROOT, write=False):
     locked = json.loads(local(root, "authoring/upstream.lock.json").read_text("utf-8"))
     pins = json.loads(local(root, "routing/source-hashes.json").read_text("utf-8"))
-    records, assets, pending = {}, {}, {}
+    records, reviewed, pending = {}, set(), {}
     for name, routes in registry(root).items():
         entry = local(root, f"skills/{name}/SKILL.md")
         old = entry.read_text("utf-8")
@@ -104,38 +114,60 @@ def compile_routes(root=ROOT, write=False):
         if new != old:
             pending[entry] = new
         for priority, (key, rule) in enumerate(routes.items()):
-            target = f"{name}/references/{key}.md"
+            inline = "inline" in rule
+            target = f"{name}/SKILL.md" if inline else f"{name}/references/{key}.md"
             dest = local(root, "skills/" + target)
-            source = rule["source"]
-            if source == "custom":
-                check(dest.is_file(), target)
-                continue
-            repo, rel = source.split("/", 1)
-            commit = locked[repo]["commit"]
-            check(re.fullmatch("[a-f0-9]{40}", commit), repo)
-            raw = blob(local(root, "upstream/" + repo), commit, rel)
-            sha = hashlib.sha256(raw).hexdigest()
-            check(sha == pins.get(source), f"Unreviewed source: {source}")
-            archive = name + "/assets/" + repo + "-" + rel[7:-3].replace("/", "-").lower() + ".md"
-            check(assets.setdefault(archive, raw) == raw, archive)
-            piece = excerpt(raw.decode("utf-8"), rule["lines"])
-            if not dest.exists() or dest.read_text("utf-8") != piece:
-                pending[dest] = piece
-            records[target] = dict(rule, priority=priority, commit=commit, archive=archive, original_sha256=sha,
-                                   sha256=hashlib.sha256(piece.encode()).hexdigest())
+            check(target not in records, f"Duplicate route destination: {target}")
+            record = dict(rule, priority=priority, key=key)
+            if rule["source"] != "project":
+                custom = rule["source"] == "custom"
+                origin = rule["derived_from"] if custom else rule
+                source = origin["source"]
+                repo, rel = source.split("/", 1)
+                commit = locked[repo]["commit"]
+                check(re.fullmatch("[a-f0-9]{40}", commit), repo)
+                if custom:
+                    check(origin["commit"] == commit, f"Re-review derived guide: {target}")
+                raw = blob(local(root, "upstream/" + repo), commit, rel)
+                sha = hashlib.sha256(raw).hexdigest()
+                check(sha == pins.get(source), f"Unreviewed source: {source}")
+                reviewed.add(source)
+                record.update(commit=commit, original_sha256=sha)
+            if rule["source"] in ("project", "custom"):
+                piece = rule["inline"] if inline else dest.read_text("utf-8")
+            else:
+                piece = excerpt(raw.decode("utf-8"), rule["lines"])
+                if not dest.exists() or dest.read_text("utf-8") != piece:
+                    pending[dest] = piece
+            records[target] = dict(record, sha256=hashlib.sha256(piece.encode()).hexdigest())
         actual = {p.stem for p in (entry.parent / "references").glob("*.md")}
-        check(not actual.difference(routes), f"Unregistered guide: {name}")
-    check(set(pins) == {r["source"] for r in records.values()}, "Unexpected source pins")
+        check(actual <= {k for k, r in routes.items() if "inline" not in r}, f"Unregistered guide: {name}")
+    check(set(pins) == reviewed, "Unexpected source pins")
     if pending and not write:
         raise ValueError("Stale source bindings: " + ", ".join(str(p.relative_to(root)) for p in pending))
     for path, new in pending.items():
         path.parent.mkdir(exist_ok=True)
         path.write_text(new, encoding="utf-8", newline="\n")
-    return records, assets
+    return records
+
+
+@lru_cache(maxsize=8)
+def skill_names(repo, commit):
+    paths = subprocess.check_output(
+        ["git", "--no-replace-objects", "-C", str(repo), "ls-tree", "-r", "--name-only",
+         commit, "--", "skills"], text=True, encoding="utf-8")
+    return sorted(p.split("/")[1] for p in paths.splitlines()
+                  if re.fullmatch(r"skills/[a-z0-9-]+/SKILL\.md", p))
+
+
+def inventory(root=ROOT):
+    lock = json.loads(local(root, "authoring/upstream.lock.json").read_text("utf-8"))
+    return {repo: skill_names(local(root, "upstream/" + repo), data["commit"])
+            for repo, data in lock.items()}
 
 
 def verify(root=ROOT, write=False):
-    return compile_routes(root, write)[0]
+    return compile_routes(root, write)
 
 
 if __name__ == "__main__":
@@ -143,6 +175,6 @@ if __name__ == "__main__":
     parser.add_argument("--write", action="store_true", help="Refresh routing blocks and active guides")
     try:
         for dest, item in verify(write=parser.parse_args().write).items():
-            print(dest, item["role"], item["source"], item["lines"])
+            print(dest, item["role"], item["source"], item.get("lines", item.get("derived_from", "")))
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         sys.exit(f"Binding error: {error}")

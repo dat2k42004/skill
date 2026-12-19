@@ -14,10 +14,10 @@ def build(profile, omit):
     version = read(ROOT / "VERSION").decode().strip()
     require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid VERSION")
     compiled = bindings.compile_routes()
-    sources = compiled[0]
+    sources = compiled
     payload = {"skills/" + key: data for key, data in assemble(profile, omit, compiled=compiled).items()}
     payload["NOTICE.txt"] = read(ROOT / "NOTICE.txt")
-    metadata = dict(version=version, profile=profile, omitted=sorted(set(omit)),
+    metadata = dict(version=version, upstream_skills=bindings.inventory(), profile=profile, omitted=sorted(set(omit)),
                     bindings={k: v for k, v in sources.items() if "skills/" + k in payload},
                     files={k: digest(v) for k, v in payload.items()})
     payload["manifest.json"] = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode()

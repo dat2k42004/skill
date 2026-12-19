@@ -1,58 +1,88 @@
-"""Count static skill text. Requires optional tiktoken, never used in installation."""
+"""Compare static instructions, not actual model cost. Use pinned local checkouts."""
 import argparse
+import json
 from pathlib import Path
 from zipfile import ZipFile
-import tiktoken
 
+import bindings
 from install import routing_rule
 
-ROUTES = {
-    "typo": [],
-    "map": ["context", "context/map"],
-    "plan": ["planning", "planning/slices"],
-    "review": ["review", "review/diff"],
-    "review-boundary": ["review", "review/diff", "review/architecture"],
-    "intermittent-diagnosis": ["debugging", "debugging/intermittent"],
-    "design-trace": ["design-analysis", "design-analysis/trace"],
-    "fix-known-runner": ["debugging", "debugging/investigate", "testing", "testing/cycle"],
-    "feature-known-runner": ["implementation", "implementation/increment", "testing", "testing/cycle"],
-    "run-tests": ["testing", "testing/run"],
-    "design-tests": ["testing", "testing/strategy"],
+# Explicit reference workloads. S+A reads both lists, including duplicate names.
+SCENARIOS = {
+    "01 typo": ("", "", ""),
+    "02 map": ("context context/map", "using-superpowers", "context-engineering"),
+    "03 trace": ("design-analysis design-analysis/trace", "brainstorming", "spec-driven-development"),
+    "04 feature": ("implementation implementation/increment testing testing/cycle",
+                   "test-driven-development", "incremental-implementation test-driven-development"),
+    "06 fix": ("debugging debugging/investigate testing testing/cycle",
+               "systematic-debugging test-driven-development", "debugging-and-error-recovery test-driven-development"),
+    "07 review": ("review review/diff review/architecture", "requesting-code-review", "code-review-and-quality"),
+    "09 dbt": ("implementation implementation/increment implementation/data-engineering testing testing/cycle testing/data-engineering",
+               "test-driven-development", "incremental-implementation test-driven-development"),
+    "10 plan": ("planning planning/slices", "writing-plans", "planning-and-task-breakdown"),
+    "12 design tests": ("testing testing/strategy", "test-driven-development", "test-driven-development"),
+    "run only": ("testing", "verification-before-completion", "test-driven-development"),
+    "coordinate": ("workflow", "using-superpowers", "using-agent-skills"),
 }
+
+
+def counter(name, estimate):
+    if not estimate:
+        try:
+            import tiktoken
+            encoder = tiktoken.get_encoding(name)
+            return lambda text: len(encoder.encode_ordinary(text)), name
+        except (ImportError, OSError, ValueError, RuntimeError):
+            pass
+    return lambda text: (len(text) + 3) // 4, "ESTIMATE: 4 characters/token"
+
+
+def sources(repo, names, commit):
+    return {key: bindings.blob(bindings.ROOT / "upstream" / repo, commit,
+                               f"skills/{key}/SKILL.md").decode().replace("\r\n", "\n")
+            for key in names}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("--encoding", default="o200k_base")
+    parser.add_argument("--estimate", action="store_true", help="Offline approximation without tiktoken")
     args = parser.parse_args()
-    encoder = tiktoken.get_encoding(args.encoding)
-
-    def count(text):
-        return len(encoder.encode_ordinary(text))
-
+    count, label = counter(args.encoding, args.estimate)
     with ZipFile(args.package) as package:
-        paths = [p for p in package.namelist() if p.startswith("skills/") and p.endswith(".md")]
-        docs = {p: package.read(p).decode() for p in paths}
-    archived = [docs.pop(p) for p in paths if "/assets/" in p]
-    print("archived text excluded", len(archived), "files")
-    names = sorted({p.split("/")[1] for p in docs})
-    print("encoding", args.encoding, "package", args.package.name)
-    headers = [v.split("\n---\n", 1)[0] + "\n---\n" for k, v in docs.items() if k.endswith("/SKILL.md")]
-    print("YAML headers", sum(map(count, headers)))
-    print("optional routing text", count(routing_rule("codex", names).decode()))
-    print("all entry points", sum(count(v) for k, v in docs.items() if k.endswith("/SKILL.md")))
-    print("all skill Markdown", sum(map(count, docs.values())))
-    print("route | files | tokens")
-    for label, route in ROUTES.items():
-        keys = []
-        for entry in route:
-            name, _, ref = entry.partition("/")
-            keys.append(f"skills/dev-{name}/" + (f"references/{ref}.md" if ref else "SKILL.md"))
-        if all(key in docs for key in keys):
-            print(label, len(keys), sum(count(docs[key]) for key in keys), sep=" | ")
+        custom = {}
+        for path in package.namelist():
+            if path.startswith("skills/dev-") and "/assets/" not in path:
+                key = path[11:].replace("/SKILL.md", "").replace("/references/", "/").removesuffix(".md")
+                custom[key] = package.read(path).decode()
+    lock = json.loads((bindings.ROOT / "authoring/upstream.lock.json").read_text())
+    inventory = bindings.inventory()
+    groups = [custom] + [sources(repo, inventory[repo], lock[repo]["commit"])
+                         for repo in ("superpowers", "agent-skills")]
+    print(args.package.name, label, "tokens/files (one read per file assumed)")
+    print("scenario | Custom | S | A | S+A")
+
+    def row(name, values):
+        if values[1] and values[2]:
+            values.append(tuple(x + y for x, y in zip(values[1], values[2])))
         else:
-            print(label, "N/A")
+            values.append(None)
+        print(name, *[f"{v[0]}/{v[1]}" if v else "N/A" for v in values], sep=" | ")
+
+    metadata = []
+    for group in groups:
+        headers = [v.split("\n---\n", 1)[0] + "\n---\n" for k, v in group.items() if "/" not in k]
+        metadata.append((sum(map(count, headers)), len(headers)))
+    row("catalog YAML", metadata)
+    for name, paths in SCENARIOS.items():
+        values = []
+        for group, route in zip(groups, paths):
+            keys = route.split()
+            values.append((sum(count(group[k]) for k in keys), len(keys))
+                          if all(k in group for k in keys) else None)
+        row(name, values)
+    print("Optional routing tokens", count(routing_rule("codex", {"dev-" + k for k in custom if "/" not in k}).decode()))
 
 
 if __name__ == "__main__":

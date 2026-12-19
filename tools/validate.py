@@ -32,7 +32,28 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def validate(files):
+def quality(path, text):
+    fence = False
+    numbers = {}
+    for line in text.splitlines():
+        if line.strip().startswith(("```", "~~~")):
+            fence = not fence
+        elif not fence and line.strip():
+            step = re.match(r"^(#{1,6} |[*][*])((?:Step |Phase )?)(\d+)(?:\. |:)", line)
+            if step:
+                group = step[1], step[2]
+                require(int(step[3]) == numbers.get(group, 0) + 1, f"Skipped step in {path}: {line}")
+                numbers[group] = int(step[3])
+    require(not fence and len([s for s in text.splitlines() if re.search(r"\w", s)]) >= 3,
+            f"Short or incomplete guide: {path}")
+    require(not text.rstrip().endswith((":", "：")), f"Dangling heading: {path}")
+    body = text.casefold()
+    require(not re.search(r"\btask-done\b|\bbrief\b", body)
+            and ("mutation check" not in body or "mentally mutate" in body),
+            f"Unresolved dependency: {path}")
+
+
+def validate(files, legacy=False):
     graph = {}
     unique = set()
     refs = set()
@@ -41,7 +62,7 @@ def validate(files):
         require(len(name) <= 64 and re.fullmatch(NAME, name), f"Bad name: {path}")
         text = data.decode("utf-8")
         if rel.startswith("assets/"):
-            require(re.fullmatch(r"assets/(agent-skills|superpowers)-[a-z0-9-]+\.md", rel)
+            require(legacy and re.fullmatch(r"assets/(agent-skills|superpowers)-[a-z0-9-]+\.md", rel)
                     and text.strip(), f"Invalid archive: {path}")
             continue
         require(text.strip() and not re.search(
@@ -60,6 +81,8 @@ def validate(files):
             graph[name] = set()
         else:
             require(re.fullmatch(REF, rel), f"Unsupported runtime file: {path}")
+            if not legacy:
+                quality(path, text)
     for path, data in files.items():
         name = path.split("/")[0]
         require(name in graph, f"No SKILL.md: {name}")
@@ -102,10 +125,40 @@ def catalog(root=ROOT):
                 and len(extras) == len(set(extras)), f"Invalid profile: {profile}")
         for extra in extras:
             require(re.fullmatch(r"[a-z]+(?:-[a-z]+)*", extra), f"Invalid extension: {extra}")
+            targets = cfg["targets"][extra]
+            require(isinstance(targets, list) and targets and set(targets) <= CORE
+                    and len(set(targets)) == len(targets), f"Invalid extension targets: {extra}")
     return cfg
 
 
 def validate_sources(files, records):
+    routers = {}
+    for path, record in records.items():
+        owner = path.partition("/")[0]
+        key = record["key"]
+        inline = "inline" in record
+        expected = owner + ("/SKILL.md" if inline else f"/references/{key}.md")
+        require(path in files and path == expected, "Invalid binding owner")
+        data = record["inline"].encode() if inline else files[path]
+        require(digest(data) == record["sha256"], "Guide mismatch")
+        require(record["role"] in ("primary", "default", "support"), "Invalid role")
+        if record["source"] == "custom":
+            require(record["derived_from"]["commit"] == record["commit"], "Invalid provenance")
+        routers.setdefault(owner, []).append((record["priority"], key, record))
+    require(set(routers) == {p.partition("/")[0] for p in files}, "Missing router")
+    for owner, entries in routers.items():
+        routes = {key: record for _, key, record in sorted(entries)}
+        require(len(routes) == len(entries) and sum(r["role"] == "default" for r in routes.values()) == 1
+                and bindings.render(routes).encode() in files[owner + "/SKILL.md"],
+                f"Router mismatch: {owner}")
+    for path in files:
+        if "/references/" in path and path not in records:
+            owner, _, rel = path.partition("/")
+            require(b"[checklist](" + rel.encode() + b")" in files[owner + "/SKILL.md"],
+                    f"Unbound guide: {path}")
+
+
+def validate_legacy_sources(files, records):
     archives = {p for p in files if "/assets/" in p}
     require(archives == {r["archive"] for r in records.values()}, "Archive set mismatch")
     routers = {}
@@ -129,7 +182,7 @@ def validate_sources(files, records):
             require(trace, "Missing custom trace route")
             routes["trace"] = dict(role="default", when=trace[1])
         require(sum(r["role"] == "default" for r in routes.values()) == 1
-                and bindings.render(routes).encode() in files[owner + "/SKILL.md"],
+                and bindings.render(routes, legacy=True).encode() in files[owner + "/SKILL.md"],
                 f"Router mismatch: {owner}")
     for path in files:
         if "/references/" in path and path != "dev-design-analysis/references/trace.md":
@@ -160,19 +213,22 @@ def assemble(profile, omit=(), root=ROOT, compiled=None):
     plain(root / "extensions")
     for extra in cfg["profiles"][profile]:
         rel = f"references/{extra}.md"
-        key = "dev-implementation/" + rel
-        require(key not in files, f"Extension collision: {key}")
-        files[key] = read(root / "extensions" / (extra + ".md"))
-        files["dev-implementation/SKILL.md"] += (
-            f"\nFor {extra} changes only use [checklist]({rel}).\n"
-        ).encode()
+        for owner in cfg["targets"][extra]:
+            if owner in omit:
+                continue
+            key = owner + "/" + rel
+            require(key not in files, f"Extension collision: {key}")
+            files[key] = read(root / "extensions" / (extra + ".md"))
+            files[owner + "/SKILL.md"] += (
+                f"\nFor {extra} work use this [checklist]({rel}) within scope. "
+                "For reviews only assess evidence.\n"
+            ).encode()
     for key, content in files.items():
         if key.endswith("/SKILL.md"):
             for marker in (bindings.START, bindings.END):
                 content = content.replace((marker + "\n").encode(), b"")
             files[key] = content
-    sources, archives = compiled if compiled is not None else bindings.compile_routes(root)
-    files.update({k: v for k, v in archives.items() if k.partition("/")[0] not in omit})
+    sources = compiled if compiled is not None else bindings.compile_routes(root)
     validate(files)
     validate_sources(files, {k: v for k, v in sources.items() if k in files})
     return files
@@ -182,7 +238,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", action="store_true", help="Also compare local submodules to lock")
     args = parser.parse_args()
-    print(f"{len(bindings.verify())} source bindings verified")
+    print(f"{len(bindings.verify())} routes verified")
     for name in catalog()["profiles"]:
         files = assemble(name)
         graph = validate(files)

@@ -29,5 +29,27 @@
     "devops": [
       "devops"
     ]
+  },
+  "targets": {
+    "backend": [
+      "dev-implementation",
+      "dev-testing",
+      "dev-review"
+    ],
+    "frontend": [
+      "dev-implementation",
+      "dev-testing",
+      "dev-review"
+    ],
+    "data-engineering": [
+      "dev-implementation",
+      "dev-testing",
+      "dev-review"
+    ],
+    "devops": [
+      "dev-implementation",
+      "dev-testing",
+      "dev-review"
+    ]
   }
 }

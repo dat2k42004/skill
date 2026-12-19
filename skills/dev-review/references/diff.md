@@ -1,40 +1,18 @@
-### Step 1: Understand the Context
+### Step 1: Establish scope
+Identify the base and changed behavior, requirements, callers and constraints. Stay read-only.
 
-Before looking at code, understand the intent:
+### Step 2: Review tests first
+Map changed behavior to assertions. Identify missing boundary and rejection cases. Explain which realistic regression each test would catch. Do not edit the snapshot to demonstrate it.
 
-```
-- What is this change trying to accomplish?
-- What spec or task does it implement?
-- What is the expected behavior change?
-```
+### Step 3: Inspect implementation
+- Correctness — trace success, empty and invalid inputs, failures, state transitions, retries and concurrent updates.
+- Security — check access at the resource boundary, tenant isolation, validation, parameter binding, secrets and sensitive logs.
+- Performance — bound repeated queries, loops, memory growth and blocking calls. Distinguish measurements from risks.
+- Readability — check names, branching, duplicated logic and whether a simpler implementation preserves behavior.
+- Architecture — check public contracts and dependency direction. Use the boundary checklist for cross-module changes.
 
-### Step 3: Review the Implementation
+### Step 4: Validate findings
+Check reachable inputs, callers, guards and tests. Separate pre-existing issues from regressions. Rank by severity and impact. Cite file and line, trigger, consequence and a concrete remedy. Report zero findings when appropriate.
 
-Walk through the code with the five axes in mind:
-
-```
-For each file changed:
-1. Correctness: Does this code do what the test says it should?
-2. Readability: Can I understand this without help?
-3. Architecture: Does this fit the system?
-4. Security: Any vulnerabilities?
-5. Performance: Any bottlenecks?
-```
-
-### Step 4: Categorize Findings
-
-Before reporting a finding, check it against the callers, guards and tests that reach the changed code, and drop it if they rule it out. Label defects that already exist in the base separately from regressions this change introduces. Zero findings is a valid result; do not invent one.
-
-**Lead with what matters.** Order findings by leverage: correctness and security first, then structural regressions and missed simplifications, then everything else. Don't bury a real issue under cosmetic nits — a few high-conviction comments beat a long list. If you have one structural problem and ten nits, the structural problem *is* the review.
-
-### Step 5: Verify the Verification
-
-Check the author's verification story:
-
-```
-- What tests were run?
-- Did the build pass?
-- Was the change tested manually?
-- Are there screenshots for UI changes?
-- Is there a before/after comparison?
-```
+### Step 5: Check evidence
+Compare required checks with observed runs, reported results and gaps. Flag missing build or test evidence even when the author reports success.

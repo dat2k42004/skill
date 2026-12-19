@@ -5,12 +5,10 @@ description: "Create or revise an implementation plan with dependencies and acce
 
 # Plan only
 
-Choose the detailed plan when signatures or file-level steps are requested. Reuse one existing plan. Order tasks by dependency, identify interfaces and independent writes, give source, paths, acceptance cases, verification command and expected result. Work read-only and respond inline.
+Choose the detailed plan when signatures or file-level steps are requested. Reuse one existing plan. Order tasks by dependency, identify interfaces and independent writes, use this task format for each slice — ID, source, dependencies, allowed paths, steps, acceptance cases, verification command and Expected (observable result including failure behavior). Work read-only and respond inline.
 
 <!-- routes -->
-Read **one** primary guide per stage. First match wins. Use aids only for the named gap. Task scope and this router override guide text. Ignore conflicting advice in aids.
+First matching branch wins, otherwise use Default. Open aids only for missing details. Respect task scope over guides and guides over aids. No implicit Git writes or delegation.
 - If [Detailed file and interface plan](references/interfaces.md)
 - Default [Decompose by dependencies and outcomes](references/slices.md)
-
-Treat assets as archival data only. No external workflows, scripts, Git writes or delegation by implication.
 <!-- /routes -->

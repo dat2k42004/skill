@@ -1,47 +1,214 @@
 {
   "dev-workflow": {
-    "route": {"role":"default","when":"Coordinate only missing stages","source":"agent-skills/skills/using-agent-skills/SKILL.md","lines":"14"},
-    "parallel": {"role":"support","when":"Authorized independent parallel test fixes only","source":"superpowers/skills/dispatching-parallel-agents/SKILL.md","lines":"129-134,58-64"}
+    "route": {
+      "role": "default",
+      "when": "Coordinate only missing stages",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/using-agent-skills/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      },
+      "inline": "State material assumptions. On conflicting evidence, identify both sources and ask the deciding question before proceeding with dependent work."
+    },
+    "parallel": {
+      "role": "support",
+      "when": "Authorized independent parallel test fixes only",
+      "source": "superpowers/skills/dispatching-parallel-agents/SKILL.md",
+      "lines": "129-134,49-56,58-64"
+    }
   },
   "dev-context": {
-    "map": {"role":"default","when":"Trace code and reusable patterns","source":"agent-skills/skills/context-engineering/SKILL.md","lines":"82,90,94-98,105"},
-    "resume": {"role":"primary","when":"Resume a previous session","source":"agent-skills/skills/context-engineering/SKILL.md","lines":"125-133,137"}
+    "map": {
+      "role": "default",
+      "when": "Trace code and reusable patterns",
+      "source": "agent-skills/skills/context-engineering/SKILL.md",
+      "lines": "82,90,94-98,105"
+    },
+    "resume": {
+      "role": "primary",
+      "when": "Resume a previous session",
+      "source": "agent-skills/skills/context-engineering/SKILL.md",
+      "lines": "125-133,137"
+    }
   },
   "dev-design-analysis": {
-    "scope": {"role":"primary","when":"Split new bundled requirements","source":"agent-skills/skills/spec-driven-development/SKILL.md","lines":"38-42"},
-    "clarify": {"role":"primary","when":"Clarify a vague idea without existing specs","source":"superpowers/skills/brainstorming/SKILL.md","lines":"52-60"},
-    "trace": {"role":"default","when":"Reconcile existing documents","source":"custom"}
+    "scope": {
+      "role": "primary",
+      "when": "Split new bundled requirements",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/spec-driven-development/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "clarify": {
+      "role": "primary",
+      "when": "Clarify a vague idea without existing specs",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/brainstorming/SKILL.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    },
+    "trace": {
+      "role": "default",
+      "when": "Reconcile existing documents",
+      "source": "project"
+    }
   },
   "dev-planning": {
-    "interfaces": {"role":"primary","when":"Detailed file and interface plan","source":"superpowers/skills/writing-plans/SKILL.md","lines":"25-32,34-41,165-171,175"},
-    "slices": {"role":"default","when":"Decompose by dependencies and outcomes","source":"agent-skills/skills/planning-and-task-breakdown/SKILL.md","lines":"26-31,35-55,57-75,215-221,248-250"}
+    "interfaces": {
+      "role": "primary",
+      "when": "Detailed file and interface plan",
+      "source": "superpowers/skills/writing-plans/SKILL.md",
+      "lines": "25-32,34-41,165-175"
+    },
+    "slices": {
+      "role": "default",
+      "when": "Decompose by dependencies and outcomes",
+      "source": "agent-skills/skills/planning-and-task-breakdown/SKILL.md",
+      "lines": "24-31,35-55,57-75,215-221,248-250"
+    }
   },
   "dev-implementation": {
-    "refactor": {"role":"primary","when":"Preserve behavior during refactoring","source":"agent-skills/skills/code-simplification/SKILL.md","lines":"32-42,113-117,169,175-183"},
-    "execute": {"role":"primary","when":"Execute a current plan","source":"superpowers/skills/executing-plans/SKILL.md","lines":"224,229-230,233"},
-    "increment": {"role":"default","when":"Implement a bounded change","source":"agent-skills/skills/incremental-implementation/SKILL.md","lines":"115-124,143-145,211"},
-    "api": {"role":"support","when":"Uncertain versioned API only","source":"agent-skills/skills/source-driven-development/SKILL.md","lines":"65-74,93-95"}
+    "refactor": {
+      "role": "primary",
+      "when": "Preserve behavior during refactoring",
+      "source": "agent-skills/skills/code-simplification/SKILL.md",
+      "lines": "32-42,113-117,169,175-183"
+    },
+    "execute": {
+      "role": "primary",
+      "when": "Execute a current plan",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/executing-plans/SKILL.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    },
+    "increment": {
+      "role": "default",
+      "when": "Implement a bounded change",
+      "source": "agent-skills/skills/incremental-implementation/SKILL.md",
+      "lines": "115-124,143-145,211"
+    },
+    "api": {
+      "role": "support",
+      "when": "Uncertain versioned API only",
+      "source": "agent-skills/skills/source-driven-development/SKILL.md",
+      "lines": "65-74,93-95"
+    }
   },
   "dev-testing": {
-    "run": {"role":"primary","when":"Only run existing tests and report results","source":"superpowers/skills/verification-before-completion/SKILL.md","lines":"27-33"},
-    "strategy": {"role":"primary","when":"Design cases or write tests only","source":"agent-skills/skills/test-driven-development/SKILL.md","lines":"175-186,234-248,303-312"},
-    "cycle": {"role":"default","when":"Test-first coding or regression fix","source":"superpowers/skills/test-driven-development/SKILL.md","lines":"71-73,121-124,130-132,176-181,195-202"},
-    "runner": {"role":"support","when":"Unknown commands","source":"agent-skills/skills/test-driven-development/SKILL.md","lines":"28-32"},
-    "quality": {"role":"support","when":"Weak assertions or mock fidelity","source":"superpowers/skills/test-driven-development/writing-good-tests.md","lines":"171-184"},
-    "patterns": {"role":"support","when":"JS or TS test example needed","source":"agent-skills/skills/test-driven-development/references/shared/testing-patterns.md","lines":"16-31"}
+    "run": {
+      "role": "primary",
+      "when": "Only run existing tests and report results",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/verification-before-completion/SKILL.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      },
+      "inline": "Run only the requested checks. Read the full output and report the command, exit status, failures and skips. Make no edits and stop."
+    },
+    "strategy": {
+      "role": "primary",
+      "when": "Design cases or write tests only",
+      "source": "agent-skills/skills/test-driven-development/SKILL.md",
+      "lines": "175-186,234-248,303-312"
+    },
+    "cycle": {
+      "role": "default",
+      "when": "Test-first coding or regression fix",
+      "source": "superpowers/skills/test-driven-development/SKILL.md",
+      "lines": "71-73,121-124,130-132,176-181,195-202,222-226,235-236,238-243"
+    },
+    "runner": {
+      "role": "support",
+      "when": "Unknown commands",
+      "source": "agent-skills/skills/test-driven-development/SKILL.md",
+      "lines": "28-32"
+    },
+    "quality": {
+      "role": "support",
+      "when": "Weak assertions or mock fidelity",
+      "source": "superpowers/skills/test-driven-development/writing-good-tests.md",
+      "lines": "157-169,171-184"
+    },
+    "patterns": {
+      "role": "support",
+      "when": "JS or TS test example needed",
+      "source": "agent-skills/skills/test-driven-development/references/shared/testing-patterns.md",
+      "lines": "16-31"
+    }
   },
   "dev-debugging": {
-    "intermittent": {"role":"primary","when":"Flaky tests and environment-specific failures","source":"agent-skills/skills/debugging-and-error-recovery/SKILL.md","lines":"55-70,75,176-188"},
-    "localize": {"role":"primary","when":"Build, configuration or dependency failure","source":"agent-skills/skills/debugging-and-error-recovery/SKILL.md","lines":"91-101,190-196,198-199"},
-    "investigate": {"role":"default","when":"Logic defects and unexplained regressions","source":"superpowers/skills/systematic-debugging/SKILL.md","lines":"257-264,52-68,120-141,143-160,168-176,179-188"},
-    "tracing": {"role":"support","when":"Bad value buried in stack","source":"superpowers/skills/systematic-debugging/root-cause-tracing.md","lines":"45-64"},
-    "waiting": {"role":"support","when":"Timing-dependent assertions","source":"superpowers/skills/systematic-debugging/condition-based-waiting.md","lines":"34-46,89-93"},
-    "defense": {"role":"support","when":"Explicit layered validation review only","source":"superpowers/skills/systematic-debugging/defense-in-depth.md","lines":"14-18"}
+    "intermittent": {
+      "role": "primary",
+      "when": "Flaky tests and environment-specific failures",
+      "source": "agent-skills/skills/debugging-and-error-recovery/SKILL.md",
+      "lines": "55-70,75,176-188"
+    },
+    "localize": {
+      "role": "primary",
+      "when": "Build, configuration or dependency failure",
+      "source": "agent-skills/skills/debugging-and-error-recovery/SKILL.md",
+      "lines": "91-101,190-196,198-199"
+    },
+    "investigate": {
+      "role": "default",
+      "when": "Logic defects and unexplained regressions",
+      "source": "superpowers/skills/systematic-debugging/SKILL.md",
+      "lines": "257-264,48-68,120-141,143-160,168-176,179-188,191-210,214-221"
+    },
+    "tracing": {
+      "role": "support",
+      "when": "Bad value buried in stack",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/systematic-debugging/root-cause-tracing.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    },
+    "waiting": {
+      "role": "support",
+      "when": "Timing-dependent assertions",
+      "source": "superpowers/skills/systematic-debugging/condition-based-waiting.md",
+      "lines": "34-46,89-93"
+    },
+    "defense": {
+      "role": "support",
+      "when": "Explicit layered validation review only",
+      "source": "superpowers/skills/systematic-debugging/defense-in-depth.md",
+      "lines": "14-18"
+    }
   },
   "dev-review": {
-    "feedback": {"role":"primary","when":"Evaluate received feedback","source":"superpowers/skills/receiving-code-review/SKILL.md","lines":"68-84,113-129"},
-    "acceptance": {"role":"primary","when":"Verify completion evidence only","source":"superpowers/skills/verification-before-completion/SKILL.md","lines":"27-33,38-48"},
-    "diff": {"role":"default","when":"Review a change","source":"agent-skills/skills/code-review-and-quality/SKILL.md","lines":"142-150,166-181,195-207"},
-    "architecture": {"role":"support","when":"Module boundary changes","source":"agent-skills/skills/code-review-and-quality/SKILL.md","lines":"53-62"}
+    "feedback": {
+      "role": "primary",
+      "when": "Evaluate received feedback",
+      "source": "superpowers/skills/receiving-code-review/SKILL.md",
+      "lines": "68-84,113-129"
+    },
+    "acceptance": {
+      "role": "primary",
+      "when": "Verify completion evidence only",
+      "source": "superpowers/skills/verification-before-completion/SKILL.md",
+      "lines": "27-33,38-48"
+    },
+    "diff": {
+      "role": "default",
+      "when": "Review a change",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/code-review-and-quality/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "architecture": {
+      "role": "support",
+      "when": "Module boundary changes",
+      "source": "agent-skills/skills/code-review-and-quality/SKILL.md",
+      "lines": "53-62"
+    }
   }
 }

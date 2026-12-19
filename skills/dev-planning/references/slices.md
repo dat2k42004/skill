@@ -1,3 +1,5 @@
+### Step 1: Enter Plan Mode
+
 Before writing any code, operate in read-only mode:
 
 - Read the spec and relevant codebase sections
