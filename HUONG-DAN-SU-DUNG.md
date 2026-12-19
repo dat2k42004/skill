@@ -1,84 +1,85 @@
-# Hướng dẫn sử dụng Custom Dev Skills 0.4.0
+# Cài đặt và sử dụng Custom Dev Skills 0.6.0
 
-Bộ này cung cấp tám skill cho các công việc từ đọc thiết kế đến nghiệm thu. Bạn cài một lần ở thư mục gốc của từng dự án, sau đó giao việc trong cửa sổ chat của agent. Không cần khai báo API key riêng cho bộ skill hoặc cài plugin Superpowers và Agent Skills.
+**Mở file chạy của hệ điều hành bạn dùng, điền các biến ở đầu file rồi lưu và chạy file đó.** Không truyền tham số trên dòng lệnh. Xem [ví dụ cài đặt](#3-cài-vào-dự-án) và [ví dụ cập nhật](#9-cập-nhật-dự-án-đã-cài).
 
-**Đã có gói ZIP?** Chọn profile ở mục 2, chạy ba bước ở mục 3 rồi thử prompt ở mục 5. Ví dụ chính dùng PowerShell trên Windows.
+| Công việc | Windows PowerShell | Linux Bash |
+|---|---|---|
+| Cài mới hoặc đổi cấu hình | [install.ps1](install.ps1) | [install.sh](install.sh) |
+| Kéo code và cập nhật bản đã cài | [update.ps1](update.ps1) | [update.sh](update.sh) |
 
-## 1. Lấy bộ skill về máy
+## 1. Chuẩn bị hai thư mục cùng cấp
 
-Phân biệt **thư mục bộ skill** chứa `tools/`, `profiles/`, `dist/` với **dự án đích** chứa code bạn muốn agent làm việc. Hãy đặt hai thư mục tách nhau. Trong hướng dẫn này, các lệnh cài chạy từ thư mục bộ skill, còn prompt được gửi trong dự án đích.
-
-### Cách A. Dùng gói có sẵn
-
-Mở PowerShell ở thư mục cha của repo, thay `./skill` nếu thư mục có tên khác.
-
-```powershell
-Set-Location -LiteralPath ./skill
-python --version
-Get-ChildItem -Path 'dist/custom-dev-0.4.0-*.zip' -Name
-```
-
-Nếu nhận bộ cài từ đồng đội, cần một gói ZIP và ba file công cụ cùng phiên bản, giữ cấu trúc như sau. Có thể chọn ZIP khác thay cho Core.
+Ví dụ bạn đã có dự án `sales-management` và repo skill bên cạnh.
 
 ```text
-skill/
-├── dist/
-│   └── custom-dev-0.4.0-core.zip
-└── tools/
-    ├── install.py
-    ├── validate.py
-    └── bindings.py
+workspace/
+├── skill/                 ← chạy các lệnh ở đây
+│   ├── install.ps1        update.ps1
+│   ├── install.sh         update.sh
+│   ├── tools/             skills/
+│   └── upstream/
+└── sales-management/      ← mở IDE và chat với agent ở đây
 ```
 
-Dùng Python 3.12 trở lên. Nếu Windows chỉ nhận lệnh `py`, kiểm tra bằng `py -3 --version` và thay `python` trong các lệnh bằng `py -3` khi phiên bản phù hợp. Không cần chạy pip cho trình cài. Sau khi cài, agent đọc các file Markdown mà không cần Python. Dự án vẫn cần công cụ build và test riêng.
+Cần Git, Python 3.12 trở lên và quyền đọc các kho Git. Windows dùng `py -3` khi máy có Python Launcher, nếu thiếu sẽ dùng `python.exe`. Linux dùng `python3`. Không cần pip, plugin nguồn hay API key riêng cho bộ skill. Chỉ chạy code từ repo mà bạn tin cậy.
 
-### Cách B. Clone mã nguồn rồi tự tạo ZIP
+Nếu chưa clone, mở terminal tại `workspace` và chạy một lần. Nếu đã clone thì chỉ cần chuyển vào thư mục repo.
 
-Dùng khi có URL Git của **repo Custom Dev Skills**. Hai URL trong `.gitmodules` chỉ là nguồn đầu vào. Nếu chưa có URL repo cha, dùng cách A.
-
-Trên máy mới có Git và Python 3.12+, mở PowerShell tại thư mục muốn chứa bộ skill. Thay chuỗi trong dấu nháy bằng URL thật. Chỉ clone khi chưa có thư mục `skill`.
-
-```powershell
-$RepoUrl = 'THAY_BANG_URL_GIT_CUA_REPO_CUSTOM'
-git clone --recurse-submodules "$RepoUrl" skill
-Set-Location -LiteralPath ./skill
-Get-Content VERSION
+```sh
+git clone https://github.com/dat2k42004/skill.git skill
+cd skill
 ```
 
-Nếu đã clone nhưng thiếu hai submodule, chạy lệnh sau từ repo bộ skill sau khi kiểm tra không có chỉnh sửa riêng trong các submodule.
+Kiểm tra bằng `git --version` và `py -3 --version`, `python --version` hoặc `python3 --version` theo máy. Lần đầu file cài tự tải sáu submodule theo commit đã khóa. Hãy để đủ dung lượng và kết nối mạng. Dùng bản clone Git để có thể cập nhật về sau.
 
-```powershell
-git submodule update --init --recursive
-```
+## 2. Điền biến cấu hình
 
-Kiểm tra nguồn, chạy test và đóng gói. Chạy lần lượt và xử lý lỗi trước khi chuyển bước. Thư mục `dist/` bị Git bỏ qua nên bản clone mới thường chưa có ZIP.
+Mọi biến ban đầu đều để trống. Chỉ sửa nội dung giữa hai dấu nháy đơn ở đầu file. Giữ nguyên tên biến và cú pháp. Dùng chữ thường cho các lựa chọn, phân cách nhiều tên bằng khoảng trắng. Giữ nguyên định dạng xuống dòng LF của file Bash.
 
-```powershell
-python tools/validate.py --upstream
-python -m unittest discover -s evals -v
-python tools/build-release.py
-```
-
-Với bản 0.4.0, kết quả dự kiến là 29 nhánh hợp lệ, 33 test (một ca nâng cấp cần có ZIP Core 0.3.0, nếu thiếu sẽ ghi skipped) và sáu gói chuẩn trong `dist/`. Muốn chỉ tạo một gói, dùng `python tools/build-release.py --profile full-stack`. Nếu VERSION khác, dùng đúng tên ZIP và tài liệu của phiên bản đó.
-
-## 2. Chọn profile và agent
-
-### Chọn một profile cho dự án
-
-| Giá trị profile | Khi nên chọn | Hướng dẫn bổ sung |
+| Biến | File | Giá trị cần điền |
 |---|---|---|
-| `core` | Dự án nhỏ, chưa rõ công nghệ hoặc mới dùng thử | Tám skill cơ bản |
-| `backend` | API, dịch vụ, database | Contract, phân quyền, giao dịch, migration |
-| `frontend` | React, Vue, Angular hoặc giao diện khác | Trạng thái giao diện, tích hợp API, kiểm tra trình duyệt |
+| `PROJECT` | Cả hai | Thư mục dự án cùng cấp, ví dụ `../sales-management` hoặc `../Sales Management`. Đường dẫn tính từ repo skill. |
+| `AGENTS` | Cả hai | Một hoặc nhiều agent, ví dụ `codex claude`. Xem bảng agent bên dưới. |
+| `MODE` | Cả hai | `apply` để ghi và kiểm tra ngay. `preview` để chỉ xem trước thay đổi ở dự án. Cả hai chế độ đều có thể tải nguồn và tạo ZIP, riêng update vẫn pull và chạy code mới. |
+| `SKILL_GROUPS` | Install | Một hoặc nhiều nhóm trong bảng dưới, hoặc `all` đứng riêng để cài đủ 17 skill. |
+| `DEV` | Install | Chọn một chuyên môn nếu có nhóm `development` hoặc `all`. Để trống khi chọn các nhóm khác. |
+| `ROUTING` | Install | `yes` thêm hướng dẫn tự chọn skill vào file quy tắc. `no` hoặc trống giữ nguyên cơ chế hiện tại. |
+| `RECONFIGURE` | Install | `yes` để thay cấu hình đang cài. `no` hoặc trống để cài mới. |
+
+Không đưa mật khẩu hay token vào file. Giữ thay đổi cấu hình trên máy cá nhân, tránh đưa các file đã điền vào commit.
+
+### Chọn nhóm skill
+
+Xem [bảng tra từng skill và công việc](skills/README.md). Các thư mục trong `skills/` trùng tên nhóm.
+
+| Nhóm | Skill | Prompt thử |
+|---|---|---|
+| analysis | dev-context, dev-design-analysis, dev-qa-triage, dev-clarify | QA báo lỗi ở ngày 30, FR và UC ghi khác nhau. Đối chiếu với code và hỏi tôi các điểm cần chốt trước plan. |
+| architecture | dev-solution, dev-code-standards | So sánh hai phương án xử lý import, tìm module mẫu và đề xuất chuẩn backend kèm cách kiểm tra. |
+| development | dev-workflow, dev-planning, dev-implementation, dev-testing, dev-debugging, dev-review | Tạo plan theo quyết định đã chốt. Chỉ rõ file, giới hạn thay đổi và test. |
+| security | dev-security | Xác định yêu cầu phân quyền theo tenant và kiểm tra bảo vệ dữ liệu cho chức năng xuất báo cáo. |
+| ui-ux | dev-ui-ux | Thiết kế form nhập hàng, xử lý lỗi quyền, dữ liệu chưa lưu và thao tác bàn phím. |
+| operations | dev-release, dev-operations | Xác minh trạng thái theo môi trường, điều kiện dừng và cách khoanh vùng độ trễ tăng. |
+| documentation | dev-handover | Soạn bàn giao cho QA và vận hành từ diff, artifact và kết quả kiểm tra. |
+
+Nhóm `development` có sáu skill và tự thêm `dev-context`, `dev-design-analysis` để chạy workflow. Nếu chọn thêm `analysis` thì các skill chung chỉ xuất hiện một lần. Những nhóm khác có thể cài độc lập.
+
+### Chọn chuyên môn phát triển
+
+| Giá trị `DEV` | Khi nên chọn | Hướng dẫn bổ sung |
+|---|---|---|
+| `core` | Dự án nhỏ, chưa rõ công nghệ hoặc mới dùng thử | Giữ nguyên các nhóm đã chọn, không thêm checklist |
+| `backend` hoặc `be` | API, dịch vụ, database | Contract, phân quyền, giao dịch, migration |
+| `frontend` hoặc `fe` | React, Vue, Angular hoặc giao diện khác | Trạng thái giao diện, tích hợp API, kiểm tra trình duyệt |
 | `full-stack` | Ví dụ Spring Boot + React + PostgreSQL | Cả backend và frontend |
 | `data-engineering` | Python, SQL, dbt, pipeline | Khóa dữ liệu, dữ liệu đến trễ, kiểm tra chạy lặp |
 | `devops` | Pipeline, CI/CD, vận hành | Quyền, tín hiệu lỗi, phục hồi |
 
-Sáu gói chuẩn đều có tám skill. Profile quyết định tài liệu bổ sung mà agent có thể mở khi cần. Chọn Full-stack nếu cần cả backend và frontend. Trình cài không ghép hai ZIP vào cùng một thư mục. Người sử dụng thông thường không cần sửa `catalog.json`, `routing/registry.json` hoặc `SKILL.md`.
+Chuyên môn thêm checklist cho `dev-implementation`, `dev-testing` và `dev-review`. Ví dụ `DEV` bằng `fe` thêm checklist frontend. Chọn thêm nhóm `ui-ux` nếu cần skill thiết kế giao diện. Tương tự, `DEV devops` và nhóm `operations` phục vụ hai nhu cầu riêng.
 
-### Chọn đích cài
+### Chọn agent
 
-| Agent | Giá trị `--agent` | Đường dẫn trong dự án | File quy tắc tùy chọn |
+| Agent | Giá trị `AGENTS` | Đường dẫn trong dự án | File quy tắc tùy chọn |
 |---|---|---|---|
 | Codex | `codex` | `.agents/skills/` | `AGENTS.md` |
 | Google Antigravity | `antigravity` | `.agents/skills/` | `AGENTS.md` |
@@ -86,91 +87,67 @@ Sáu gói chuẩn đều có tám skill. Profile quyết định tài liệu b�
 | Cursor | `cursor` hoặc `cursor-native` | `.agents/skills/` hoặc `.cursor/skills/` | `AGENTS.md` |
 | Agent khác | `standard` | `.agents/skills/` | `AGENTS.md` |
 
-Codex và Antigravity dùng chung một lần cài. Nếu dùng cả Claude Code, chạy lại mục 3 với cùng ZIP và `$Agent = 'claude'`. Với Cursor, kiểm tra đường dẫn được phiên bản đang dùng nhận diện và chỉ chọn một đích. Agent khác cần hỗ trợ việc tìm skill tại đường dẫn đã chọn.
+Các tên trỏ đến cùng thư mục dùng chung một cấu hình và chỉ ghi một lần. Codex và Claude có thể dùng hai cấu hình riêng bằng cách cài từng đích. Nếu dùng Cursor cùng Codex, chọn `cursor`. Tránh ghép `cursor-native` với các agent dùng `.agents` vì cùng quản lý `AGENTS.md` và có thể bị nhận diện trùng.
 
 ## 3. Cài vào dự án
 
-### Bước 1. Khai báo và xem trước
+Ví dụ cài 11 skill cho mỗi đích Codex và Claude Code. Chọn một trong hai hệ điều hành bên dưới. Điền vào phần biến có sẵn, giữ phần lệnh phía dưới. Chạy tại `workspace/skill`.
 
-Ví dụ cài Full-stack cho Codex. Đổi `$Project` thành thư mục gốc dự án **đã tồn tại** trên máy. Chạy các khối lệnh trong cùng cửa sổ PowerShell.
-
-```powershell
-$Project = (Resolve-Path -LiteralPath '../sales-management').Path
-$SkillProfile = 'full-stack'
-$Agent = 'codex'
-$Zip = "dist/custom-dev-0.4.0-$SkillProfile.zip"
-
-Test-Path -LiteralPath $Project -PathType Container
-Test-Path -LiteralPath $Zip -PathType Leaf
-python tools/install.py "$Zip" --project "$Project" --agent "$Agent" --with-routing
-```
-
-Cả hai lệnh Test-Path phải trả về `True`. Kiểm tra dòng `Target`, danh sách `CREATE` và nội dung quy tắc dự kiến. Chưa có file nào được ghi. Nếu nhận gói từ bên ngoài, đối chiếu `Get-FileHash -Algorithm SHA256 -LiteralPath $Zip` với hash từ nguồn tin cậy. Có thể truyền thêm `--sha256` kèm chuỗi hash tin cậy vào lệnh cài để trình cài tự từ chối khi sai.
-
-### Bước 2. Ghi file
+**Windows** — mở [install.ps1](install.ps1), điền và lưu.
 
 ```powershell
-python tools/install.py "$Zip" --project "$Project" --agent "$Agent" --with-routing --apply
+$PROJECT = '../sales-management'
+$AGENTS = 'codex claude'
+$SKILL_GROUPS = 'architecture development security'
+$DEV = 'be'
+$ROUTING = 'yes'
+$RECONFIGURE = ''
+$MODE = 'apply'
 ```
 
-- `--apply` mới thực sự ghi file. Không dùng cờ này nếu chỉ muốn xem trước.
-- `--with-routing` thêm khối nằm giữa `<!-- custom-dev:routing:start -->` và `<!-- custom-dev:routing:end -->` vào AGENTS.md hoặc CLAUDE.md. Viết quy tắc riêng bên ngoài khối. Nếu đã có hướng dẫn cũ được chỉnh tay, kiểm tra và hợp nhất trước khi bật tùy chọn này.
-- Bỏ `--with-routing` ở cả hai bước nếu chỉ muốn agent tự chọn theo mô tả skill. Cách này giảm phần hướng dẫn luôn được nạp. Có thể bổ sung quy tắc sau bằng cách chạy lại đúng gói với `--with-routing --apply`.
-- Trình cài không tự nâng cấp, ghi đè skill riêng hoặc cài global. Không giải nén thẳng ZIP vào dự án.
-
-### Bước 3. Xác minh
+Chạy trong PowerShell.
 
 ```powershell
-python tools/install.py "$Zip" --project "$Project" --agent "$Agent" --check
+.\install.ps1
 ```
 
-Kết quả mong đợi là `Verified existing package.`. Để kiểm luôn đoạn quy tắc sinh tự động, thêm `--with-routing` vào lệnh trên. Nếu đã chỉnh quy tắc bằng tay, phép kiểm bổ sung có thể báo khác dù gói skill còn nguyên vẹn.
-
-Ví dụ cây thư mục sau khi cài cho Codex
-
-```text
-sales-management/
-├── AGENTS.md
-└── .agents/skills/
-    ├── .custom-dev.json
-    ├── .custom-dev-notice.txt
-    ├── dev-context/
-    ├── dev-design-analysis/
-    ├── dev-planning/
-    ├── dev-implementation/
-    ├── dev-testing/
-    ├── dev-debugging/
-    ├── dev-review/
-    └── dev-workflow/
-```
-
-Mỗi thư mục `dev-*` chứa `SKILL.md`. Hướng dẫn bổ sung nằm trong `references/`. Bản 0.4.0 không chép toàn văn nguồn vào dự án. File `.custom-dev.json` lưu phiên bản, profile, hash và nguồn từng đoạn. Kiểm nhanh bản đang cài cho Codex hoặc Antigravity bằng lệnh sau.
-
-```powershell
-Get-Content -Raw -LiteralPath (Join-Path $Project '.agents/skills/.custom-dev.json') |
-    ConvertFrom-Json | Select-Object version, profile, omitted, archive_sha256
-```
-
-### Nếu dùng Linux
-
-Chạy từ repo bộ skill. Thay đường dẫn đích, chọn profile và agent theo bảng trên. Ví dụ này dùng Core và để agent tự chọn theo mô tả.
+**Linux** — mở [install.sh](install.sh), điền và lưu. Không thêm khoảng trắng quanh dấu bằng.
 
 ```bash
-project="$HOME/projects/sales-management"
-package="dist/custom-dev-0.4.0-core.zip"
-python3 --version
-python3 tools/install.py "$package" --project "$project" --agent codex
-python3 tools/install.py "$package" --project "$project" --agent codex --apply
-python3 tools/install.py "$package" --project "$project" --agent codex --check
+PROJECT='../sales-management'
+AGENTS='codex claude'
+SKILL_GROUPS='architecture development security'
+DEV='be'
+ROUTING='yes'
+RECONFIGURE=''
+MODE='apply'
 ```
 
-Các lệnh Linux là hướng dẫn tương đương. Bản này đã được kiểm tra cục bộ trên Windows.
+Chạy trong Bash.
+
+```bash
+bash install.sh
+```
+
+### Gợi ý chọn cấu hình
+
+| Công việc | SKILL_GROUPS | DEV | Số skill mỗi đích |
+|---|---|---|---:|
+| Phản biện BA và QA | `analysis` | Để trống | 4 |
+| Backend và tổ chức code | `development architecture` | `backend` | 10 |
+| Frontend và UI/UX | `development ui-ux` | `fe` | 9 |
+| Triển khai, vận hành, bàn giao | `operations documentation` | Để trống | 3 |
+| Đủ bộ | `all` | `full-stack` | 17 |
+
+Nếu muốn xem trước, đặt `MODE` thành `preview`, chạy file và kiểm tra `Target`, `CREATE`, `UPDATE`, `REMOVE`. Đổi sang `apply` rồi chạy lại để ghi. Bộ chạy đồng bộ nguồn, kiểm tra binding, đóng gói, kiểm tra các đích trước khi ghi và xác minh lại từng đích. Khi thành công, mỗi đích báo `Verified existing package.`
+
+Mỗi đích chứa các thư mục `dev-*/SKILL.md`, tài liệu bổ trợ, thông báo bản quyền và biên nhận `.custom-dev.json`. Giữ biên nhận để cập nhật. Agent đọc skill trực tiếp trong dự án.
 
 ## 4. Cấu hình theo dự án và thử lần đầu
 
-Mở **dự án đích** trong IDE, bắt đầu phiên chat mới. Với Codex, dùng `/skills` hoặc gõ `$` và tìm `dev-context`. Nếu chưa thấy, xem mục 7.
+Mở **dự án đích** trong IDE, bắt đầu phiên chat mới. Với Codex, dùng `/skills` hoặc gõ `$` và tìm tên một skill vừa cài. Nếu chưa thấy, xem mục 7.
 
-Gửi prompt khảo sát chỉ đọc sau để kiểm tra agent có hiểu dự án không.
+Nếu đã cài `dev-context`, thử prompt khảo sát chỉ đọc bên dưới. Với nhóm khác, dùng prompt tương ứng ở mục 2.
 
 ```text
 Sử dụng dev-context khảo sát dự án này. Chỉ đọc, chưa sửa file.
@@ -210,7 +187,7 @@ Các dòng trên là **prompt gửi vào chat**, không chạy trong PowerShell.
 
 ### Tám prompt có thể dùng ngay
 
-Thay tên chức năng, mã tài liệu và đường dẫn bằng dữ liệu của dự án. Các ví dụ dùng cú pháp Codex.
+Thay tên chức năng, mã tài liệu và đường dẫn bằng dữ liệu của dự án. Các ví dụ dùng cú pháp Codex và giả định đã cài nhóm `development`.
 
 #### 1. Tìm code và quy ước bằng dev-context
 
@@ -283,7 +260,7 @@ Báo kết quả test và tiêu chí chưa xác minh. Không commit, push hoặc
 
 ## 6. Bộ skill lấy hướng dẫn ở đâu?
 
-Bản cài chạy độc lập với hai repo nguồn. `SKILL.md` chọn một nhánh chính cho mỗi giai đoạn. Agent xét các dòng **If** từ trên xuống, dùng **Default** khi không có điều kiện phù hợp. **Aid** chỉ bổ sung chi tiết còn thiếu. Khi có mâu thuẫn, giữ giới hạn công việc, bỏ chỉ dẫn bổ trợ trái với nhánh chính. Nếu chưa thể giải quyết thì báo rõ điểm vướng.
+Bản cài chạy độc lập với sáu repo nguồn. `SKILL.md` chọn một nhánh chính cho mỗi giai đoạn. Agent xét các dòng **If** từ trên xuống, dùng **Default** khi không có điều kiện phù hợp. **Aid** chỉ bổ sung chi tiết còn thiếu. Khi có mâu thuẫn, giữ giới hạn công việc, bỏ chỉ dẫn bổ trợ trái với nhánh chính. Nếu chưa thể giải quyết thì báo rõ điểm vướng.
 
 |Prompt thử|File chính trong dev-testing|Nguồn|
 |---|---|---|
@@ -294,6 +271,7 @@ Bản cài chạy độc lập với hai repo nguồn. `SKILL.md` chọn một n
 Nếu chưa biết lệnh chạy thì mở thêm `runner.md`. Để kiểm tra, yêu cầu agent liệt kê file đã đọc và đối chiếu với nhật ký công cụ. Ví dụ dưới đây tra nguồn đã đóng gói cho Codex bằng PowerShell. Thay `.agents` theo đích cài nếu cần.
 
 ```powershell
+$Project = '../sales-management'
 $Receipt = Get-Content -Raw -LiteralPath (Join-Path $Project '.agents/skills/.custom-dev.json') | ConvertFrom-Json
 $Receipt.bindings.'dev-testing/references/cycle.md' | Format-List
 ```
@@ -304,140 +282,76 @@ Muốn xem nguồn tại repo phát triển, chạy `python tools/bindings.py`. 
 
 ## 7. Xử lý lỗi thường gặp
 
-| Hiện tượng | Cách kiểm tra và xử lý |
+| Hiện tượng | Cách xử lý |
 |---|---|
-| Không tìm thấy `tools/install.py` | Kiểm tra `Get-Location`. Chuyển về thư mục bộ skill. Nếu chỉ có ZIP, lấy thêm ba file công cụ ở mục 1. |
-| Không thấy ZIP hoặc `dist/` | Kiểm tra phiên bản và tên profile. Nếu clone từ Git, tự build theo mục 1B. |
-| Build lỗi Git, thiếu blob hoặc `Stale source bindings` | Kiểm tra hai submodule đúng phiên bản bằng `python tools/validate.py --upstream`. Dùng bản đồng bộ từ người quản lý. Không tự ghi đè binding. |
-| `Choose an existing project directory` | Kiểm tra đường dẫn đích. Tránh chọn thư mục người dùng, gốc ổ đĩa hoặc chính repo bộ skill. |
-| `Preview only` | Bạn mới xem trước. Kiểm tra đích rồi chạy lại với `--apply`. |
-| `Wrong ZIP SHA-256` | Dừng cài, kiểm tra đúng profile, phiên bản và nguồn gói. |
-| `Existing file or private skill` | Có thư mục trùng tên chưa được bộ cài quản lý. Xác định chủ sở hữu trước khi đổi tên hay di chuyển. |
-| `Version or local drift` hoặc `Extra file` | Đối chiếu biên nhận, gói cũ và thay đổi riêng. Xem mục 8. |
-| `Optional routing rule absent or customized` | Chạy `--check` không kèm `--with-routing` để kiểm riêng gói. Đọc quy tắc hiện có trước khi hợp nhất. |
+| Không thấy file chạy | Kiểm tra đang đứng ở `workspace/skill`, đúng phiên bản có bốn file chạy. Nếu bản clone cũ chưa có file update, dùng hướng dẫn ở mục 9. |
+| PowerShell chặn script | Kiểm tra chính sách chạy script của máy. Dùng PowerShell được phép chạy script theo quy định của đơn vị. |
+| `Use an existing sibling` hoặc `Choose an existing project directory` | Kiểm tra thư mục dự án cùng cấp. Đặt đường dẫn có khoảng trắng trong dấu nháy. |
+| `Supply --dev` | Chỉ điền `DEV` khi có nhóm `development` hoặc `all`. |
+| `Use a clean skill checkout` hoặc Git từ chối pull | Kiểm tra `git status` tại repo skill, nhánh main và remote origin. Giữ nguyên công việc đang làm. Có thể dùng một clone sạch ở cùng cấp. |
+| Lỗi submodule hoặc binding | Kiểm tra mạng, quyền đọc, `git submodule status` và `python tools/validate.py --upstream` (Linux dùng `python3`). Tránh tự kéo nhánh mới nhất trong từng nguồn. |
+| `Different build exists` | Cùng phiên bản nhưng ZIP đã khác. Đối chiếu với người quản lý bản phát hành trước khi tiếp tục. |
+| `No matching installation` | Kiểm tra tên dự án, agent và biên nhận. Cài mới bằng file install cho đích chưa có. |
+| `Existing file or private skill`, `Extra file`, `drift` hoặc lỗi dấu mốc | Sao lưu và đối chiếu chỉnh sửa riêng với bản gốc. Hợp nhất thủ công các thay đổi cần giữ trước khi chạy lại. Chỉ dùng `RECONFIGURE` để đổi một cấu hình đã cài nguyên vẹn. |
 | `Possible overlapping skills` | Đọc tên và đường dẫn cảnh báo. Với Codex hoặc Antigravity, kiểm tra danh mục đang bật và bản trùng trong .agents/skills. Với Claude Code kiểm tra cả plugin và .claude/skills. Với Cursor chỉ giữ một đích discovery giữa .cursor/skills và .agents/skills. Dùng cấu hình agent để tắt plugin trùng trong workspace hoặc cách ly thư mục skill cá nhân trước khi thử lại. Bộ cài không tự tắt hoặc gỡ skill khác. |
 | Cài thành công nhưng agent không tìm thấy | Kiểm tra đúng thư mục đích, mở phiên mới ở gốc dự án và thử gọi đích danh. Với Cursor, kiểm tra hỗ trợ đường dẫn của phiên bản đang dùng. |
-| Gọi tên được nhưng agent tự chọn sai | Nêu rõ kết quả cần nhận, phạm vi sửa và điều kiện dừng. Xem lại quy tắc dự án và cân nhắc `--with-routing`. |
+| Gọi tên được nhưng agent tự chọn sai | Nêu rõ kết quả cần nhận, phạm vi sửa và điều kiện dừng. Xem lại quy tắc dự án và cân nhắc `ROUTING`. |
 | Chọn đúng skill nhưng chạy sai lệnh | Cập nhật thư mục thực thi và lệnh đã kiểm chứng ở mục 4. Kiểm tra dependency của chính dự án. |
 
-## 8. Đổi profile, nâng cấp và gỡ cài đặt
+## 8. Đổi nhóm, chuyên môn hoặc gỡ cài đặt
 
-Dùng bộ công cụ 0.4.0 cho cả hai thao tác. Trước tiên sao lưu phần đã tùy chỉnh. Khi có ZIP cũ, kiểm tra bằng `--check` với chính gói đó. Công cụ đối chiếu từng file trong biên nhận cũ và dừng nếu có chỉnh sửa, thiếu file hoặc có file lạ trong skill đang quản lý. Giải quyết khác biệt trước khi chạy lại. Không có chế độ ép ghi.
+**Đổi cấu hình** bằng cách đặt `RECONFIGURE` thành `yes` trong file install. Điền toàn bộ nhóm muốn giữ. Ví dụ chuyển Codex sang Frontend với `AGENTS` bằng `codex`, `SKILL_GROUPS` bằng `development ui-ux` và `DEV` bằng `fe`. Xem trước các dòng `REMOVE` bằng chế độ `preview`. Đặt `MODE` thành `apply` rồi chạy lại file ở mục 3 để ghi. Khi cài mới cho dự án khác, nhớ xóa giá trị `RECONFIGURE`.
 
-### Đổi profile hoặc nâng phiên bản
+Khối định tuyến đang quản lý tự cập nhật theo danh sách skill mới. Để thêm đích mới, dùng file install cho riêng đích đó. Bỏ tên một agent khỏi cấu hình giữ nguyên các đích khác.
 
-Dùng lại `$Project` và `$Agent` ở mục 3. Ví dụ đổi sang Data Engineering.
+**Gỡ cài đặt** dùng trình cài cấp thấp. Chạy ở repo skill, thay `codex` theo đích cài. Linux thay `python` bằng `python3`.
 
-```powershell
-$NewZip = 'dist/custom-dev-0.4.0-data-engineering.zip'
-python tools/install.py "$NewZip" --project "$Project" --agent "$Agent" --upgrade
-python tools/install.py "$NewZip" --project "$Project" --agent "$Agent" --upgrade --apply
-python tools/install.py "$NewZip" --project "$Project" --agent "$Agent" --check
+```sh
+python tools/install.py --project ../sales-management --agent codex --uninstall
+python tools/install.py --project ../sales-management --agent codex --uninstall --apply
 ```
 
-Đọc danh sách thay đổi trước khi chạy dòng có `--apply`. Khối định tuyến được quản lý sẽ tự cập nhật. Thêm `--with-routing` khi cần tạo khối mới. Hướng dẫn trơn 0.3.0 chỉ tự chuyển đổi khi toàn bộ file khớp mẫu cũ. Khi nâng từ 0.3.0, bản lưu nguồn thuộc gói cũ cũng được dọn. Checklist theo profile có mặt ở phần triển khai, kiểm thử và review.
+Chỉ gỡ dựa trên biên nhận tin cậy. Gỡ một đích dùng chung ảnh hưởng mọi agent cùng đọc thư mục đó. Có thể truyền thêm ZIP cũ ngay sau `tools/install.py` để đối chiếu. Không chạy đồng thời các tiến trình sửa dự án. Nếu bị ngắt giữa chừng, kiểm tra các file `.custom-dev-*.bak` và bản sao lưu.
 
-### Gỡ cài đặt
+## 9. Cập nhật dự án đã cài
 
-```powershell
-python tools/install.py --project "$Project" --agent "$Agent" --uninstall
-python tools/install.py --project "$Project" --agent "$Agent" --uninstall --apply
-```
+Chỉ điền ba biến trong file update của hệ điều hành đang dùng. Chọn đúng dự án và các agent đã cài. Công cụ đọc lại nhóm, chuyên môn và danh sách skill đã loại từ biên nhận của từng đích. Nếu đã chọn `all`, bản cập nhật sẽ theo toàn bộ danh mục mới.
 
-Có thể thêm đường dẫn ZIP đang cài để đối chiếu biên nhận với gói tin cậy. Không gỡ dựa riêng vào biên nhận ở dự án không đáng tin cậy. Giữ nguyên các file ngoài phạm vi quản lý, bao gồm nội dung riêng sau khối định tuyến. Không chạy song song với tiến trình sửa dự án. Nếu bị ngắt giữa chừng, kiểm tra các file `.custom-dev-*.bak` và bản sao lưu trước khi tiếp tục.
-
-## 9. Cập nhật dự án đã cài khi repo Custom Dev Skills có commit mới
-
-**Kéo code trong repo bộ skill chỉ cập nhật công cụ và nguồn để build.** Dự án đã cài vẫn dùng bản cũ đến khi bạn chạy `--upgrade --apply` cho đúng thư mục đích. Nếu đã nhận ZIP mới và bộ công cụ tương ứng, dùng trực tiếp mục 8.
-
-Chạy các khối PowerShell theo thứ tự trong **cùng cửa sổ tại thư mục gốc repo bộ skill**. Mỗi khi gặp lỗi, dừng và xử lý trước khi chạy khối tiếp. Ví dụ dùng nhánh `main`, remote `origin` và công cụ từ bản 0.4.0 trở lên. Thay tên nhánh nếu nhóm phát hành trên nhánh khác.
-
-### Bước 1. Xác định bản đang cài
-
-Chỉ cần đổi hai dòng đầu. Dùng đúng agent ở mục 2. Với Codex và Antigravity dùng chung `.agents/skills`, chỉ nâng cấp một lần. Nếu dự án còn dùng Claude Code thì lặp lại cho `claude`.
+**Windows** — điền vào [update.ps1](update.ps1).
 
 ```powershell
-$Project = (Resolve-Path -LiteralPath '../sales-management' -ErrorAction Stop).Path
-$Agent = 'codex'
-$Target = @{
-    codex = '.agents'; antigravity = '.agents'; cursor = '.agents'
-    standard = '.agents'; claude = '.claude'; 'cursor-native' = '.cursor'
-}[$Agent]
-if (-not $Target) { throw 'Kiểm tra lại tên agent ở mục 2.' }
-$ReceiptPath = Join-Path $Project "$Target/skills/.custom-dev.json"
-if (-not (Test-Path -LiteralPath $ReceiptPath -PathType Leaf)) {
-    throw 'Thiếu biên nhận. Kiểm tra dự án và đích cài. Nếu chưa cài, dùng mục 3.'
-}
-$Installed = Get-Content -LiteralPath $ReceiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$Installed | Select-Object version, profile, omitted, archive_sha256
+$PROJECT = '../sales-management'
+$AGENTS = 'codex claude'
+$MODE = 'apply'
 ```
 
-Xác nhận đúng dự án và profile. Giữ ZIP cũ, sao lưu nội dung riêng và kiểm tra bằng `--check` với ZIP cũ nếu có. Các bước sau sử dụng lại `profile` và danh sách `omitted` để tránh vô tình cài lại skill đã loại.
-
-### Bước 2. Kéo commit mới và đồng bộ hai nguồn đã khóa
+Chạy từ thư mục `skill`.
 
 ```powershell
-$Branch = git branch --show-current
-if ($LASTEXITCODE -ne 0 -or $Branch -ne 'main') { throw 'Kiểm tra repo và nhánh main.' }
-$Changes = git status --porcelain
-if ($LASTEXITCODE -ne 0 -or $Changes) { throw 'Kiểm tra git status trước khi kéo bản mới.' }
-git log -1 --oneline
-git pull --ff-only origin main
-if ($LASTEXITCODE -ne 0) { throw 'Pull thất bại. Kiểm tra remote, quyền truy cập và lịch sử nhánh.' }
-git submodule update --init --recursive
-if ($LASTEXITCODE -ne 0) { throw 'Không đồng bộ được submodule.' }
-git log -1 --oneline
-Get-Content -LiteralPath VERSION
+.\update.ps1
 ```
 
-- Nếu repo có thay đổi chưa lưu vào Git, giữ nguyên công việc và dùng một bản clone sạch theo mục 1B khi cần. Không dùng `reset --hard` để vượt lỗi.
-- `Already up to date.` chỉ nói về repo nguồn. Nếu dự án đích vẫn đang dùng gói cũ, tiếp tục bước 3.
-- Không dùng `git submodule update --remote` hoặc tự pull trong `upstream/`. Hai nguồn phải theo commit mà repo custom đã duyệt. Khi chỉ repo upstream có commit mới, xem [quy trình bảo trì](authoring/maintenance.md).
-- Commit chỉ sửa tài liệu có thể giữ nguyên phiên bản ZIP. Nếu bản vừa kéo chưa hỗ trợ `--upgrade`, chờ bản công cụ từ 0.4.0 hoặc lấy bộ cài tương ứng từ người quản lý.
+**Linux** — điền vào [update.sh](update.sh).
 
-### Bước 3. Kiểm tra, build đúng gói và xem trước
-
-```powershell
-python tools/validate.py --upstream
-if ($LASTEXITCODE -ne 0) { throw 'Nguồn hoặc binding chưa hợp lệ.' }
-python -m unittest discover -s evals
-if ($LASTEXITCODE -ne 0) { throw 'Kiểm thử thất bại.' }
-
-$Version = (Get-Content -Raw -LiteralPath VERSION -ErrorAction Stop).Trim()
-$SkillProfile = $Installed.profile
-$BuildArgs = @('--profile', $SkillProfile)
-$Suffix = ''
-foreach ($Skill in ($Installed.omitted | Sort-Object -Unique)) {
-    $BuildArgs += @('--omit', $Skill)
-    $Suffix += "-no-$Skill"
-}
-python tools/build-release.py @BuildArgs
-if ($LASTEXITCODE -ne 0) { throw 'Build thất bại. Không dùng lại ZIP cũ.' }
-$NewZip = "dist/custom-dev-$Version-$SkillProfile$Suffix.zip"
-$Digest = (Get-FileHash -LiteralPath $NewZip -Algorithm SHA256 -ErrorAction Stop).Hash
-$InstallArgs = @($NewZip, '--project', $Project, '--agent', $Agent, '--sha256', $Digest)
-python tools/install.py @InstallArgs --upgrade
-if ($LASTEXITCODE -ne 0) { throw 'Không thể nâng cấp. Xem lỗi ở mục 7.' }
+```bash
+PROJECT='../sales-management'
+AGENTS='codex claude'
+MODE='apply'
 ```
 
-Đối chiếu `Target` và các dòng `CREATE`, `UPDATE`, `REMOVE`. Nếu thấy `Verified existing package.` thì bản cài đã khớp, có thể bỏ qua bước ghi. Hash tính ở đây giữ nguyên gói giữa lúc xem trước và lúc ghi. Với ZIP nhận từ bên ngoài, dùng hash từ kênh tin cậy theo mục 3.
+Chạy từ thư mục `skill`.
 
-Nếu báo `Different build exists, bump VERSION`, hãy kiểm tra bản phát hành với người quản lý. Không sửa VERSION hay xóa ZIP để ép build. Nếu báo `local drift`, xử lý theo mục 8 trước khi nâng cấp.
-
-### Bước 4. Ghi và xác minh tại dự án cũ
-
-```powershell
-python tools/install.py @InstallArgs --upgrade --apply
-if ($LASTEXITCODE -ne 0) { throw 'Nâng cấp thất bại.' }
-python tools/install.py @InstallArgs --check
-if ($LASTEXITCODE -ne 0) { throw 'Bản cài chưa khớp ZIP.' }
-Get-Content -Raw -Encoding UTF8 -LiteralPath $ReceiptPath |
-    ConvertFrom-Json | Select-Object version, profile, omitted, archive_sha256
+```bash
+bash update.sh
 ```
 
-Kết quả mong đợi là `Verified existing package.`, phiên bản khớp `VERSION` và profile cùng danh sách loại trừ không đổi. Nếu dùng khối định tuyến được quản lý, chạy thêm `python tools/install.py @InstallArgs --check --with-routing`. Khối cũ sẽ được cập nhật trong lượt nâng cấp. Để tạo mới khối khi chưa có, thêm `--with-routing` vào cả lệnh xem trước và lệnh ghi.
+Các lần sau, nếu vẫn cùng dự án và agent, chỉ cần chạy lại file update đã lưu. Mở phiên chat mới sau khi cập nhật.
 
-Mở phiên agent mới trong dự án đích. Thử prompt chỉ đọc như “Dùng dev-context tìm nơi xử lý đơn hàng, liệt kê file hướng dẫn đã đọc và không sửa code”. Với dự án khác, đọc lại biên nhận của chính dự án đó ở bước 1. Có thể bỏ qua bước 2 nếu vẫn dùng cùng commit nguồn.
+1. Công cụ kiểm tra biên nhận và thay đổi riêng tại các đích.
+2. Trong repo skill trên nhánh `main`, công cụ pull `origin/main` theo chế độ fast-forward rồi nạp lại code vừa kéo. Chỉ dùng nguồn tin cậy. Repo phần mềm của bạn không bị pull.
+3. Công cụ đồng bộ sáu submodule theo commit đã duyệt, kiểm tra nguồn, đóng gói và so sánh. Với `MODE` bằng `apply`, công cụ ghi và xác minh từng đích, kể cả khi repo skill đã ở commit mới nhất.
+
+**Lưu ý về Git.** Update cho phép sửa riêng giá trị các biến trong bốn file chạy khi chưa đưa vào staging. Các thay đổi khác sẽ chặn pull. Nếu commit mới cũng sửa chính file bạn đã điền, Git có thể dừng để giữ cấu hình. Khi đó sao lưu các giá trị, dùng một bản clone mới cùng cấp và điền lại file update theo mẫu mới. Đây cũng là cách lấy file chạy nếu bản clone cũ chưa hỗ trợ cấu hình trực tiếp.
 
 ## Tài liệu ứng dụng
 

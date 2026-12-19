@@ -11,6 +11,19 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 START, END = "<!-- routes -->", "<!-- /routes -->"
 
+# Shared with the standalone ZIP installer, which cannot inspect the authoring tree.
+GROUPS = {
+    "analysis": {"dev-context", "dev-design-analysis", "dev-clarify", "dev-qa-triage"},
+    "architecture": {"dev-solution", "dev-code-standards"},
+    "development": {"dev-workflow", "dev-planning", "dev-implementation", "dev-testing",
+                    "dev-debugging", "dev-review"},
+    "security": {"dev-security"},
+    "ui-ux": {"dev-ui-ux"},
+    "operations": {"dev-release", "dev-operations"},
+    "documentation": {"dev-handover"},
+}
+GROUP_OF = {name: group for group, names in GROUPS.items() for name in names}
+
 
 def check(test, error):
     if not test:
@@ -59,10 +72,23 @@ def unique_keys(pairs):
     return result
 
 
+def skill_folder(root, name):
+    return local(root, f"skills/{GROUP_OF[name]}/{name}")
+
+
+def check_layout(root):
+    base = local(root, "skills")
+    check(len(GROUP_OF) == sum(map(len, GROUPS.values())), "Skill belongs to multiple groups")
+    check({p.name for p in base.iterdir()} == set(GROUPS) | {"README.md"}, "Unexpected skill groups")
+    for group, names in GROUPS.items():
+        folder = local(base, group)
+        check({p.name for p in folder.iterdir()} == names, f"Unexpected or missing skill in {group}")
+
+
 def registry(root=ROOT):
+    check_layout(root)
     rules = json.loads(local(root, "routing/registry.json").read_text("utf-8"), object_pairs_hook=unique_keys)
-    check(set(rules) == {p.name for p in (root / "skills").iterdir() if p.is_dir()},
-          "Every skill needs a router")
+    check(rules.keys() == GROUP_OF.keys(), "Every skill needs a router")
     for name, routes in rules.items():
         check(re.fullmatch(r"dev-[a-z0-9-]+", name), name)
         check(sum(r["role"] == "default" for r in routes.values()) == 1, f"Single fallback required: {name}")
@@ -79,7 +105,7 @@ def registry(root=ROOT):
             if rule["source"] == "project":
                 continue
             source = rule["derived_from"]["source"] if rule["source"] == "custom" else rule["source"]
-            check(re.fullmatch(r"(agent-skills|superpowers)/skills/[a-z0-9-]+/(?:[a-z0-9-]+/)*(SKILL|[a-z0-9-]+)\.md",
+            check(re.fullmatch(r"[a-z0-9-]+/(?:[a-z0-9-]+|\.claude)/(?:[a-z0-9-]+/)+(SKILL|[a-z0-9-]+)\.md",
                                source), key)
     return rules
 
@@ -105,18 +131,28 @@ def render(routes, legacy=False):
 def compile_routes(root=ROOT, write=False):
     locked = json.loads(local(root, "authoring/upstream.lock.json").read_text("utf-8"))
     pins = json.loads(local(root, "routing/source-hashes.json").read_text("utf-8"))
+    principles = local(root, "authoring/engineering-principles.md").read_text("utf-8").strip()
+    check(principles, "Missing engineering principles")
+    for repo, spec in locked.items():
+        check(re.fullmatch("[a-z0-9-]+", repo) and re.fullmatch("[a-f0-9]{40}", spec["commit"]),
+              "Invalid source lock")
+        if "license_sha256" in spec:
+            license_text = blob(local(root, "upstream/" + repo), spec["commit"], "LICENSE")
+            check(hashlib.sha256(license_text).hexdigest() == spec["license_sha256"]
+                  and license_text.decode().strip() in local(root, "NOTICE.txt").read_text("utf-8"),
+                  f"License mismatch: {repo}")
     records, reviewed, pending = {}, set(), {}
     for name, routes in registry(root).items():
-        entry = local(root, f"skills/{name}/SKILL.md")
+        entry = local(skill_folder(root, name), "SKILL.md")
         old = entry.read_text("utf-8")
         check(old.count(START) == old.count(END) == 1 and old.index(START) < old.index(END), name)
-        new = old.split(START)[0] + START + "\n" + render(routes) + END + old.split(END)[1]
+        new = old.split(START)[0] + START + "\n" + principles + "\n\n" + render(routes) + END + old.split(END)[1]
         if new != old:
             pending[entry] = new
         for priority, (key, rule) in enumerate(routes.items()):
             inline = "inline" in rule
             target = f"{name}/SKILL.md" if inline else f"{name}/references/{key}.md"
-            dest = local(root, "skills/" + target)
+            dest = local(entry.parent, target.split("/", 1)[1])
             check(target not in records, f"Duplicate route destination: {target}")
             record = dict(rule, priority=priority, key=key)
             if rule["source"] != "project":
@@ -155,9 +191,9 @@ def compile_routes(root=ROOT, write=False):
 def skill_names(repo, commit):
     paths = subprocess.check_output(
         ["git", "--no-replace-objects", "-C", str(repo), "ls-tree", "-r", "--name-only",
-         commit, "--", "skills"], text=True, encoding="utf-8")
-    return sorted(p.split("/")[1] for p in paths.splitlines()
-                  if re.fullmatch(r"skills/[a-z0-9-]+/SKILL\.md", p))
+         commit], text=True, encoding="utf-8")
+    return sorted({p.split("/")[-2] for p in paths.splitlines()
+                   if re.fullmatch(r"(?:[.a-z0-9-]+/)*skills/(?:[a-z0-9-]+/)+SKILL\.md", p)})
 
 
 def inventory(root=ROOT):

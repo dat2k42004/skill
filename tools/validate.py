@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import bindings
+from bindings import GROUPS
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = r"dev-[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -16,6 +17,36 @@ CORE = {"dev-" + s for s in "workflow context design-analysis planning implement
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+AVAILABLE = set(bindings.GROUP_OF)
+OPTIONAL = {"dev-workflow", "dev-planning", "dev-design-analysis"}
+DEPENDENCIES = {
+    "dev-workflow": CORE - {"dev-workflow"},
+    "dev-debugging": {"dev-testing"},
+    "dev-implementation": {"dev-testing"},
+}
+
+
+def selection(groups=(), omit=()):
+    require(isinstance(groups, (list, tuple)) and len(groups) == len(set(groups)), "Duplicate group")
+    require(set(omit) <= OPTIONAL, "Can only omit optional skills")
+    if not groups:
+        names = CORE.copy()
+    elif list(groups) == ["all"]:
+        names = AVAILABLE.copy()
+    else:
+        require(set(groups) <= GROUPS.keys(), "Invalid groups or mixed all")
+        names = set.union(*(GROUPS[group] for group in groups))
+    names.difference_update(omit)
+    pending = list(names)
+    while pending:
+        for dep in DEPENDENCIES.get(pending.pop(), ()):
+            require(dep not in omit, f"Missing dependency: {dep}")
+            if dep not in names:
+                names.add(dep)
+                pending.append(dep)
+    return names
 
 
 def plain(path):
@@ -126,7 +157,7 @@ def catalog(root=ROOT):
         for extra in extras:
             require(re.fullmatch(r"[a-z]+(?:-[a-z]+)*", extra), f"Invalid extension: {extra}")
             targets = cfg["targets"][extra]
-            require(isinstance(targets, list) and targets and set(targets) <= CORE
+            require(isinstance(targets, list) and targets and set(targets) <= AVAILABLE
                     and len(set(targets)) == len(targets), f"Invalid extension targets: {extra}")
     return cfg
 
@@ -192,29 +223,26 @@ def validate_legacy_sources(files, records):
                         f"Unbound guide: {path}")
 
 
-def assemble(profile, omit=(), root=ROOT, compiled=None):
+def assemble(profile, omit=(), root=ROOT, compiled=None, groups=()):
     cfg = catalog(root)
     require(profile in cfg["profiles"], f"Unknown profile: {profile}")
-    require(set(omit) <= set(cfg["optional"]), "Can only omit optional skills")
-    base = root / "skills"
-    plain(base)
-    require({p.name for p in base.iterdir()} == CORE, "Unexpected or missing skill")
+    selected = selection(groups, omit)
+    bindings.check_layout(root)
     files = {}
-    for name in sorted(CORE - set(omit)):
-        folder = base / name
-        plain(folder)
+    for name in sorted(selected):
+        folder = bindings.skill_folder(root, name)
         require(folder.is_dir(), f"Not a directory: {folder}")
         for path in folder.rglob("*"):
             plain(path)
             if path.is_dir():
                 require(path == folder / "references", f"Unexpected directory: {path}")
             else:
-                files[path.relative_to(base).as_posix()] = read(path)
+                files[path.relative_to(folder.parent).as_posix()] = read(path)
     plain(root / "extensions")
     for extra in cfg["profiles"][profile]:
         rel = f"references/{extra}.md"
         for owner in cfg["targets"][extra]:
-            if owner in omit:
+            if owner not in selected:
                 continue
             key = owner + "/" + rel
             require(key not in files, f"Extension collision: {key}")
@@ -229,6 +257,10 @@ def assemble(profile, omit=(), root=ROOT, compiled=None):
                 content = content.replace((marker + "\n").encode(), b"")
             files[key] = content
     sources = compiled if compiled is not None else bindings.compile_routes(root)
+    if "dev-workflow" in selected:
+        extra = sorted(selected - CORE)
+        if extra:
+            files["dev-workflow/SKILL.md"] += ("\nSpecialists available by task: " + ", ".join(extra) + ".\n").encode()
     validate(files)
     validate_sources(files, {k: v for k, v in sources.items() if k in files})
     return files
@@ -240,7 +272,7 @@ def main():
     args = parser.parse_args()
     print(f"{len(bindings.verify())} routes verified")
     for name in catalog()["profiles"]:
-        files = assemble(name)
+        files = assemble(name, groups=["all"])
         graph = validate(files)
         print(f"{name}: {len(graph)} skills, {sum('/references/' in p for p in files)} references, {sum('/assets/' in p for p in files)} archives, OK")
         if name == "core":
@@ -262,7 +294,8 @@ def main():
             index = git("ls-files", "--stage", "--", path, cwd=ROOT)
             require(index.startswith("160000 " + record["commit"] + " 0\t"), f"Gitlink changed: {name}")
             require(git("remote", "get-url", "origin") == record["url"], f"Origin changed: {name}")
-            require(git("rev-parse", record["tag"] + "^{commit}") == record["commit"], f"Tag changed: {name}")
+            if "tag" in record:
+                require(git("rev-parse", record["tag"] + "^{commit}") == record["commit"], f"Tag changed: {name}")
             require(head == record["commit"] and not git("status", "--porcelain"), f"Checkout changed: {name} {head}")
             require(read(ROOT / path / "LICENSE").strip() in read(ROOT / "NOTICE.txt"), f"License changed: {name}")
             print(name, head, "OK")

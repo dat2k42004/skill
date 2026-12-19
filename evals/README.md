@@ -2,6 +2,10 @@
 
 Chạy `python -m unittest discover -s evals -v` từ thư mục gốc. Test distribution tạo dự án tạm với tên ngẫu nhiên bên trong workspace rồi dọn đúng thư mục đó. Test credit chỉ kiểm ví dụ nghiệp vụ bằng Python. Cả hai không đo khả năng chọn skill của model.
 
+## Thử file chạy theo hệ điều hành
+
+Chạy `python evals/smoke_launchers.py` trên Windows hoặc `python3 evals/smoke_launchers.py` trên Linux từ repo đã có đủ sáu submodule. Ca này dùng Git cục bộ, tạo kho nguồn tạm từ các blob đã khóa, một repo cha, một bản clone và dự án cùng cấp. Các commit chỉ được tạo trong thư mục tạm. Kiểm tra cả xem trước, cài, pull, nạp lại công cụ và cập nhật file thực tế cho hai đích.
+
 ## Thử hành vi
 
 1. Chọn một [đề bài](test-cases/scenarios.md) và tạo bản sao fixture sạch. Lưu baseline, lệnh kiểm bắt buộc, quyền và trạng thái ban đầu. Các tình huống mô tả React, dbt cần fixture có toolchain thật trước khi chấm kết quả chạy.

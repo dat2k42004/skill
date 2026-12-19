@@ -55,3 +55,41 @@ Ma trận nghiên cứu gốc ghi nhận cả ý tưởng lẫn quy trình đã 
 ## Chi phí và phạm vi tái sử dụng
 
 Các nguyên tắc tra cứu, giả thuyết, bằng chứng, phân rã và nghiệm thu dùng được trên nhiều stack. Ví dụ JS, công cụ trình duyệt, worktree và script shell cần thay bằng công cụ của dự án. Chi phí đọc tệp lớn xem ở danh mục. Chi phí lặp lớn nhất về mặt thiết kế đến từ việc gọi thêm người thực hiện, review và nạp lại tài liệu cho mỗi task. Đây là rủi ro cần đo, chưa có số liệu token. Chỉ dùng một biểu mẫu đối soát và checklist theo lĩnh vực. Kiến trúc được kiểm tại review dựa vào quy định dự án, không buộc một pattern.
+
+## Bổ sung 0.5.0
+
+Các dòng sau là hướng dẫn biên soạn có nguồn gốc. Đối chiếu [registry](../routing/registry.json) để xem commit và điều kiện. Quy tắc chung áp dụng cả khi người dùng gọi một skill trực tiếp.
+
+| Điểm vào | Nhánh | File gốc |
+|---|---|---|
+| dev-design-analysis | challenge (support) | [agent-skills · doubt-driven-development](../upstream/agent-skills/skills/doubt-driven-development/SKILL.md) |
+| dev-qa-triage | verdict (default) | [mattpocock-skills · triage](../upstream/mattpocock-skills/skills/engineering/triage/SKILL.md) |
+| dev-qa-triage | pushback (support) | [superpowers · receiving-code-review](../upstream/superpowers/skills/receiving-code-review/SKILL.md) |
+| dev-clarify | goal (primary) | [agent-skills · interview-me](../upstream/agent-skills/skills/interview-me/SKILL.md) |
+| dev-clarify | round (default) | [mattpocock-skills · grilling](../upstream/mattpocock-skills/skills/productivity/grilling/SKILL.md) |
+| dev-solution | api (primary) | [agent-skills · api-and-interface-design](../upstream/agent-skills/skills/api-and-interface-design/SKILL.md) |
+| dev-solution | migration (primary) | [agent-skills · deprecation-and-migration](../upstream/agent-skills/skills/deprecation-and-migration/SKILL.md) |
+| dev-solution | boundary (default) | [wshobson-agents · architecture-patterns](../upstream/wshobson-agents/plugins/backend-development/skills/architecture-patterns/SKILL.md) |
+| dev-solution | map (support) | [github-awesome-copilot · architecture-blueprint-generator](../upstream/github-awesome-copilot/skills/architecture-blueprint-generator/SKILL.md) |
+| dev-solution | improve (support) | [mattpocock-skills · improve-codebase-architecture](../upstream/mattpocock-skills/skills/engineering/improve-codebase-architecture/SKILL.md) |
+| dev-code-standards | layout (primary) | [github-awesome-copilot · folder-structure-blueprint-generator](../upstream/github-awesome-copilot/skills/folder-structure-blueprint-generator/SKILL.md) |
+| dev-code-standards | standard (default) | [agent-skills · constraint-driven-development](../upstream/agent-skills/skills/constraint-driven-development/SKILL.md) |
+| dev-security | model (primary) | [github-awesome-copilot · threat-model-analyst](../upstream/github-awesome-copilot/skills/threat-model-analyst/SKILL.md) |
+| dev-security | deploy (primary) | [agent-skills · ci-cd-and-automation](../upstream/agent-skills/skills/ci-cd-and-automation/SKILL.md) |
+| dev-security | baseline (default) | [agent-skills · security-and-hardening](../upstream/agent-skills/skills/security-and-hardening/SKILL.md) |
+| dev-ui-ux | visual (primary) | [github-awesome-copilot · web-design-reviewer](../upstream/github-awesome-copilot/skills/web-design-reviewer/SKILL.md) |
+| dev-ui-ux | system (primary) | [wshobson-agents · design-system-patterns](../upstream/wshobson-agents/plugins/ui-design/skills/design-system-patterns/SKILL.md) |
+| dev-ui-ux | screen (default) | [agent-skills · frontend-ui-engineering](../upstream/agent-skills/skills/frontend-ui-engineering/SKILL.md) |
+| dev-ui-ux | access (support) | [agent-skills · accessibility-engineering](../upstream/agent-skills/skills/accessibility-engineering/SKILL.md) |
+| dev-ui-ux | browser (support) | [agent-skills · browser-testing-with-devtools](../upstream/agent-skills/skills/browser-testing-with-devtools/SKILL.md) |
+| dev-ui-ux | style (support) | [nextlevelbuilder-ui-ux-pro-max-skill · ui-ux-pro-max](../upstream/nextlevelbuilder-ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/SKILL.md) |
+| dev-release | pipeline (primary) | [wshobson-agents · deployment-pipeline-design](../upstream/wshobson-agents/plugins/cicd-automation/skills/deployment-pipeline-design/SKILL.md) |
+| dev-release | rollout (default) | [agent-skills · shipping-and-launch](../upstream/agent-skills/skills/shipping-and-launch/SKILL.md) |
+| dev-operations | incident (primary) | [wshobson-agents · incident-runbook-templates](../upstream/wshobson-agents/plugins/incident-response/skills/incident-runbook-templates/SKILL.md) |
+| dev-operations | postmortem (primary) | [wshobson-agents · postmortem-writing](../upstream/wshobson-agents/plugins/incident-response/skills/postmortem-writing/SKILL.md) |
+| dev-operations | resources (primary) | [agent-skills · performance-optimization](../upstream/agent-skills/skills/performance-optimization/SKILL.md) |
+| dev-operations | monitor (default) | [agent-skills · observability-and-instrumentation](../upstream/agent-skills/skills/observability-and-instrumentation/SKILL.md) |
+| dev-operations | slo (support) | [wshobson-agents · slo-implementation](../upstream/wshobson-agents/plugins/observability-monitoring/skills/slo-implementation/SKILL.md) |
+| dev-operations | cost (support) | [wshobson-agents · cost-optimization](../upstream/wshobson-agents/plugins/cloud-infrastructure/skills/cost-optimization/SKILL.md) |
+| dev-handover | session (primary) | [mattpocock-skills · handoff](../upstream/mattpocock-skills/skills/productivity/handoff/SKILL.md) |
+| dev-handover | delivery (default) | [agent-skills · documentation-and-adrs](../upstream/agent-skills/skills/documentation-and-adrs/SKILL.md) |

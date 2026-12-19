@@ -1,6 +1,8 @@
 # Quy ước biên soạn
 
-Từ 0.4.0, [binding](decisions/004-distribution.md) là bắt buộc cho từng điểm vào. Chỉ viết điều kiện chọn, ghép bước và giới hạn đặc thù ngoài khối routes. Không sửa thủ công nội dung sinh từ hai nguồn. Reference được đọc theo tình huống. Không thêm metadata binding vào prompt. Hướng dẫn cần viết lại phải có `derived_from`. Nhánh ngắn dùng `inline`. Mỗi nhánh chỉ dựa trên một nguồn chính.
+Từ 0.6.0 đặt mỗi skill trong đúng một thư mục `skills/<nhóm>/dev-<tên>/`. Khi thêm skill, cập nhật `GROUPS` trong [bindings.py](../tools/bindings.py), [bảng công việc](../skills/README.md), điều kiện điều phối, danh sách phụ thuộc và ca kiểm thử. Công cụ build bỏ tầng nhóm khi tạo ZIP để giữ nguyên đường dẫn biên nhận và discovery của agent.
+
+Từ 0.4.0, [binding](decisions/004-distribution.md) là bắt buộc cho từng điểm vào. Chỉ viết điều kiện chọn, ghép bước và giới hạn đặc thù ngoài khối routes. Không sửa thủ công nội dung sinh từ sáu nguồn. Reference được đọc theo tình huống. Không thêm metadata binding vào prompt. Hướng dẫn cần viết lại phải có `derived_from`. Nhánh ngắn dùng `inline`. Mỗi nhánh chỉ dựa trên một nguồn chính.
 
 Áp dụng [Agent Skills Specification](https://agentskills.io/specification). Dự án chọn tập con hẹp hơn để kiểm định bằng thư viện chuẩn. SKILL.md mã hóa UTF-8, dùng LF. Frontmatter gồm đúng name rồi description, cách nhau bằng dòng mới, description viết dưới dạng chuỗi JSON có dấu ngoặc kép, hợp lệ trong YAML. Tên trùng thư mục, dạng dev- với chữ thường ASCII, số, dấu gạch ngang đơn, tổng tối đa 64 ký tự. Description nêu đúng đối tượng và thời điểm sử dụng, tối đa 1024 ký tự. Phần thân dùng Markdown tiếng Anh. Không cần cấu hình giao diện riêng.
 
@@ -9,6 +11,8 @@ Từ 0.4.0, [binding](decisions/004-distribution.md) là bắt buộc cho từng
 - Tên dev-* trong thân bài và reference là cạnh phụ thuộc. Không nhắc tên skill khác để minh họa. Dùng tên đúng khi cần chuyển giao. Kiểm tra đồ thị sau khi bỏ skill tùy chọn. Mô tả hoặc thân bài giống hệt sau chuẩn hóa khoảng trắng và hoa thường bị chặn. Trùng ý nghĩa, đường dẫn viết tự do và hành vi tự gọi bằng ngôn ngữ tự nhiên vẫn cần review.
 - Ưu tiên mô tả ngắn, tham chiếu đúng điểm. Không phụ thuộc hook, lệnh gọi riêng, đường dẫn cố định, upstream hoặc hành động có tác dụng phụ để bắt đầu.
 - Dùng một ca dương và một ca âm theo [bộ đánh giá](../evals/README.md). Với thay đổi rủi ro cần kiểm độc lập trên tình huống thật hoặc fixture cách ly. Cập nhật phiên bản nếu payload khác.
+
+Từ 0.5.0 [quy tắc phản biện chung](engineering-principles.md) được sinh vào từng điểm vào. Xem [các nhóm bổ sung](decisions/005-groups.md).
 
 ## Ranh giới cần review thủ công
 

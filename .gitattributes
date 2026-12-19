@@ -2,3 +2,4 @@
 /extensions/** text eol=lf
 /profiles/** text eol=lf
 /NOTICE.txt text eol=lf
+/*.sh text eol=lf

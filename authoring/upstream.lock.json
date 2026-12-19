@@ -8,5 +8,25 @@
     "url": "https://github.com/obra/superpowers.git",
     "tag": "v7.1.0",
     "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "mattpocock-skills": {
+    "url": "https://github.com/mattpocock/skills.git",
+    "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "license_sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+  },
+  "wshobson-agents": {
+    "url": "https://github.com/wshobson/agents.git",
+    "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+    "license_sha256": "f89abb55d9f073f38f1703e4518f0613c788c6174be7f13b8dfe48a1c076c746"
+  },
+  "github-awesome-copilot": {
+    "url": "https://github.com/github/awesome-copilot.git",
+    "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b",
+    "license_sha256": "e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823"
+  },
+  "nextlevelbuilder-ui-ux-pro-max-skill": {
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git",
+    "commit": "0e3b53b6ee21e4c5e7c2b8a0a2daf55238f98eb2",
+    "license_sha256": "738f69dfa83db5c347c678fb9d90e560877059f0de93a327c39001bff92dc014"
   }
 }

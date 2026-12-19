@@ -14,23 +14,68 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from install import install, warn_conflicts
-from validate import assemble, catalog, digest, validate, validate_sources, quality
+from validate import GROUPS, selection, assemble, catalog, digest, validate, validate_sources, quality
 import bindings
+import project as launcher
 
 build = runpy.run_path(str(ROOT / "tools/build-release.py"))["build"]
 
 
 class Structure(unittest.TestCase):
     def setUp(self):
-        self.files = assemble("core")
+        self.files = assemble("core", groups=["all"])
 
     def test_unknown_reference(self):
         self.files["dev-context/SKILL.md"] += b"\n[missing](references/gone.md)"
         with self.assertRaisesRegex(ValueError, "Invalid reference"):
             validate(self.files)
 
+    def test_authoring_groups_flatten_only_for_runtime(self):
+        index = (ROOT / "skills/README.md").read_text("utf8")
+        for group, names in GROUPS.items():
+            for name in names:
+                path = f"{group}/{name}/SKILL.md"
+                self.assertTrue((ROOT / "skills" / path).is_file())
+                self.assertIn(f"]({path})", index)
+                self.assertIn(f"{name}/SKILL.md", self.files)
+                self.assertNotIn(path, self.files)
+
+    def test_launcher_arguments(self):
+        argv = "install --project ../example --agents codex antigravity claude --groups".split()
+        for dev, expected in [("fe", "frontend"), ("be", "backend"), ("full-stack", "full-stack")]:
+            args = launcher.parse_args(argv + ["development", "--dev", dev])
+            self.assertEqual(args.dev, expected)
+            self.assertEqual(len(args.agents), 2)
+        self.assertEqual(launcher.parse_args(argv + ["security"]).dev, "core")
+        for extra in [[], ["development"], ["all"], ["analysis", "--dev", "be"],
+                      ["analysis", "--agents", "cursor-native", "codex"]]:
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                launcher.parse_args(argv + extra)
+
+    def test_blank_or_invalid_launcher_settings(self):
+        base = ["configured-install", "PROJECT=../sample app", "AGENTS=codex", "MODE=preview",
+                "SKILL_GROUPS=analysis", "ROUTING=", "RECONFIGURE=", "DEV="]
+        self.assertFalse(launcher.parse_args(launcher.configured_args(base)).apply)
+        for invalid in ("PROJECT=", "AGENTS=", "MODE=", "MODE=write", "SKILL_GROUPS=",
+                        "ROUTING=maybe", "RECONFIGURE=true", "AGENTS=codex --apply"):
+            args = [invalid if x.partition("=")[0] == invalid.partition("=")[0] else x for x in base]
+            with self.assertRaises(ValueError):
+                launcher.configured_args(args)
+
+    def test_reject_launcher_code_edits(self):
+        with patch.object(launcher, "git", side_effect=[" M install.sh", "PROJECT=''"]):
+            with self.assertRaisesRegex(ValueError, "Only edit"):
+                launcher.check_local_settings()
+
+    def test_pull_requires_clean_main(self):
+        for branch, dirty in [("topic", ""), ("main", " M tools/install.py")]:
+            with patch.object(launcher, "git", side_effect=[str(ROOT), branch, dirty]) as git:
+                with self.assertRaises(ValueError):
+                    launcher.pull()
+                self.assertFalse(any(call.args[0] == "pull" for call in git.call_args_list))
+
     def test_release_uses_exact_pinned_spans(self):
-        raw = build("core", [])[1]
+        raw = build("core", [], ["all"])[1]
         with ZipFile(io.BytesIO(raw)) as archive:
             mapping = json.loads(archive.read("manifest.json"))["bindings"]
             self.assertFalse(any("/assets/" in p for p in archive.namelist()))
@@ -63,7 +108,15 @@ class Structure(unittest.TestCase):
         for ranges in ["0", "1-3", "1,1", "2-1", "1,"]:
             with self.subTest(ranges=ranges), self.assertRaises(ValueError):
                 bindings.excerpt("a\nb", ranges)
-        with patch.object(bindings, "blob", return_value=b"unreviewed\n" * 400):
+        original = bindings.blob
+
+        def drift(repo, commit, path):
+            return original(repo, commit, path) if path == "LICENSE" else b"unreviewed\n" * 400
+
+        with patch.object(bindings, "blob", return_value=b"changed license"):
+            with self.assertRaisesRegex(ValueError, "License mismatch"):
+                build("core", [])
+        with patch.object(bindings, "blob", side_effect=drift):
             with self.assertRaisesRegex(ValueError, "Unreviewed source"):
                 build("core", [])
 
@@ -116,12 +169,32 @@ class Structure(unittest.TestCase):
 
     def test_inventory_and_extensions(self):
         inventory = bindings.inventory()
-        self.assertEqual(sum(map(len, inventory.values())), 41)
+        self.assertEqual(len(inventory), 6)
+        self.assertIn("grilling", inventory["mattpocock-skills"])
+        self.assertIn("architecture-patterns", inventory["wshobson-agents"])
+        self.assertIn("threat-model-analyst", inventory["github-awesome-copilot"])
+        self.assertIn("ui-ux-pro-max", inventory["nextlevelbuilder-ui-ux-pro-max-skill"])
         self.assertIn("brainstorming", inventory["superpowers"])
         files = assemble("data-engineering")
         for owner in ("dev-review", "dev-testing", "dev-implementation"):
             self.assertIn(owner + "/references/data-engineering.md", files)
             self.assertIn(b"(references/data-engineering.md)", files[owner + "/SKILL.md"])
+
+    def test_group_closure_and_rules(self):
+        principles = (ROOT / "authoring/engineering-principles.md").read_text("utf8").strip().encode()
+        for group in [*GROUPS, "all"]:
+            files = assemble("full-stack", groups=[group])
+            self.assertEqual(set(validate(files)), selection([group]))
+            for path in files:
+                if path.endswith("/SKILL.md"):
+                    self.assertEqual(files[path].count(principles), 1)
+        self.assertEqual(len(selection(["all"])), 17)
+        self.assertIn("dev-context", selection(["development"]))
+        self.assertEqual(selection(["security"]), {"dev-security"})
+        self.assertEqual(build("core", [], ["ui-ux", "analysis"]), build("core", [], ["analysis", "ui-ux"]))
+        for bad in [["all", "security"], ["analysis", "analysis"], ["other"]]:
+            with self.assertRaises(ValueError):
+                selection(bad)
 
     def test_cycle(self):
         self.files["dev-testing/SKILL.md"] += b"\ndev-implementation"
@@ -200,6 +273,47 @@ class Distribution(unittest.TestCase):
         self.run_install()
         self.assertEqual(list(self.project.iterdir()), [self.rules])
 
+    def test_sibling_project_only(self):
+        source = self.root / "skill"
+        source.mkdir()
+        self.assertEqual(launcher.sibling(Path("../project"), source), self.project)
+        for path in [source, self.root, source / "missing", ROOT]:
+            with self.assertRaises(ValueError):
+                launcher.sibling(path, source)
+
+    def test_multi_agent_upgrade_preserves_each_selection(self):
+        selections = {"codex": ("frontend", ["development", "ui-ux"], ["dev-workflow"]),
+                      "claude": ("core", ["analysis"], [])}
+        def save(filename, data):
+            path = self.root / filename
+            path.write_bytes(data)
+            return path
+
+        with patch.object(launcher.runpy, "run_path", return_value={"build": build, "save": save}):
+            launcher.deploy(self.project, selections, False, False)
+            self.assertEqual(list(self.project.iterdir()), [self.rules])
+            launcher.deploy(self.project, selections, True, False)
+            before = {agent: launcher.previous(self.project, agent) for agent in selections}
+            self.assertEqual(before, selections)
+            launcher.deploy(self.project, before, True, True)
+            self.assertTrue((self.target / "dev-testing/references/frontend.md").is_file())
+            self.assertFalse((self.target / "dev-workflow").exists())
+            self.assertFalse((self.project / ".claude/skills/dev-testing").exists())
+
+    def test_drift_in_second_agent_prevents_first_write(self):
+        self.run_install(agent="claude", apply=True)
+        changed = self.project / ".claude/skills/dev-testing/SKILL.md"
+        changed.write_bytes(b"private")
+        self.run_install(apply=True)
+        before = (self.target / ".custom-dev.json").read_bytes()
+        self.package.write_bytes(build("core", [], ["security"])[1])
+        with self.assertRaisesRegex(ValueError, "drift"):
+            plans = [launcher.install.plan_install(self.package, self.project, agent, upgrade=True)
+                     for agent in ("codex", "claude")]
+            launcher.install.commit_plans(plans, self.project, True)
+        self.assertEqual((self.target / ".custom-dev.json").read_bytes(), before)
+        self.assertEqual(changed.read_bytes(), b"private")
+
     def test_keep_existing_guide_with_routing(self):
         self.run_install(apply=True, with_routing=True)
         marked = self.rules.read_bytes()
@@ -270,6 +384,20 @@ class Distribution(unittest.TestCase):
         self.run_install(check=True)
         self.assertFalse(list(self.target.glob("dev-*/assets")))
         self.assertTrue((self.target / "dev-review/references/backend.md").is_file())
+
+    def test_upgrade_group_selection(self):
+        previous = ROOT / "dist/custom-dev-0.4.0-core.zip"
+        if previous.exists():
+            install(previous, self.project, apply=True, with_routing=True)
+        else:
+            self.run_install(apply=True, with_routing=True)
+        for groups, expected in [(["all"], 17), (["security", "operations"], 3), ([], 8)]:
+            self.package.write_bytes(build("backend", [], groups)[1])
+            self.run_install(upgrade=True, apply=True)
+            self.run_install(check=True, with_routing=True)
+            self.assertEqual(len(list(self.target.glob("dev-*/SKILL.md"))), expected)
+            self.assertEqual(b"dev-security" in self.rules.read_bytes(), bool(groups))
+        self.run_install(uninstall=True, apply=True)
 
     def test_upgrade_rollback(self):
         self.run_install(apply=True)

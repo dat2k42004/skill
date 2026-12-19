@@ -7,17 +7,23 @@ import sys
 from zipfile import ZipFile, ZipInfo
 import bindings
 
-from validate import ROOT, assemble, catalog, digest, plain, read, require
+from validate import ROOT, GROUPS, assemble, catalog, digest, plain, read, require
 
 
-def build(profile, omit):
+def build(profile, omit, groups=()):
     version = read(ROOT / "VERSION").decode().strip()
     require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid VERSION")
     compiled = bindings.compile_routes()
     sources = compiled
-    payload = {"skills/" + key: data for key, data in assemble(profile, omit, compiled=compiled).items()}
+    payload = {"skills/" + key: data for key, data in assemble(profile, omit, compiled=compiled, groups=groups).items()}
     payload["NOTICE.txt"] = read(ROOT / "NOTICE.txt")
-    metadata = dict(version=version, upstream_skills=bindings.inventory(), profile=profile, omitted=sorted(set(omit)),
+    # Warn about both original collections and only the selected external skills.
+    inventory = bindings.inventory()
+    for repo in inventory.keys() - {"superpowers", "agent-skills"}:
+        paths = (v.get("derived_from", v)["source"] for k, v in sources.items() if "skills/" + k in payload)
+        inventory[repo] = sorted({p.split("/")[-2] for p in paths if p.startswith(repo + "/")})
+    metadata = dict(version=version, upstream_skills=inventory, profile=profile,
+                    groups=sorted(groups), omitted=sorted(set(omit)),
                     bindings={k: v for k, v in sources.items() if "skills/" + k in payload},
                     files={k: digest(v) for k, v in payload.items()})
     payload["manifest.json"] = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode()
@@ -29,27 +35,36 @@ def build(profile, omit):
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data)
     suffix = "".join("-no-" + name for name in metadata["omitted"])
+    if groups:
+        suffix = "-groups-" + "+".join(sorted(groups)) + suffix
     return f"custom-dev-{version}-{profile}{suffix}.zip", buf.getvalue()
+
+
+def save(filename, data):
+    output = ROOT / "dist"
+    plain(output)
+    output.mkdir(exist_ok=True)
+    path = output / filename
+    plain(path)
+    if path.exists():
+        require(path.read_bytes() == data, f"Different build exists, bump VERSION: {path}")
+    else:
+        with path.open("xb") as handle:
+            handle.write(data)
+    print(digest(data), filename)
+    return path
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=catalog()["profiles"], help="Default builds all profiles")
     parser.add_argument("--omit", action="append", default=[], choices=catalog()["optional"])
+    parser.add_argument("--groups", nargs="+", choices=[*GROUPS, "all"], default=[],
+                        help="Select skill groups and dependencies. Defaults to the original eight.")
     args = parser.parse_args()
-    results = [build(p, args.omit) for p in ([args.profile] if args.profile else catalog()["profiles"])]
-    output = ROOT / "dist"
-    plain(output)
-    output.mkdir(exist_ok=True)
+    results = [build(p, args.omit, args.groups) for p in ([args.profile] if args.profile else catalog()["profiles"])]
     for filename, data in results:
-        path = output / filename
-        plain(path)
-        if path.exists():
-            require(path.read_bytes() == data, f"Different build exists, bump VERSION: {path}")
-        else:
-            with path.open("xb") as handle:
-                handle.write(data)
-        print(digest(data), filename)
+        save(filename, data)
 
 
 if __name__ == "__main__":

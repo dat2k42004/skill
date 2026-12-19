@@ -4,3 +4,15 @@
 [submodule "upstream/agent-skills"]
 	path = upstream/agent-skills
 	url = https://github.com/addyosmani/agent-skills.git
+[submodule "upstream/mattpocock-skills"]
+	path = upstream/mattpocock-skills
+	url = https://github.com/mattpocock/skills.git
+[submodule "upstream/wshobson-agents"]
+	path = upstream/wshobson-agents
+	url = https://github.com/wshobson/agents.git
+[submodule "upstream/github-awesome-copilot"]
+	path = upstream/github-awesome-copilot
+	url = https://github.com/github/awesome-copilot.git
+[submodule "upstream/nextlevelbuilder-ui-ux-pro-max-skill"]
+	path = upstream/nextlevelbuilder-ui-ux-pro-max-skill
+	url = https://github.com/nextlevelbuilder/ui-ux-pro-max-skill.git

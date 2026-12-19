@@ -1,40 +1,43 @@
-# Kiểm tra Custom Dev Skills 0.4.0 · 19/12/2026
+# Kiểm tra 0.6.0 · 20/12/2026
 
-Windows, hai checkout khớp [lock](../authoring/upstream.lock.json). So sánh với [bản 0.3.0](results-0.3.0.md). Không cài vào dự án thật.
+- Windows, Python 3.14.4. `python tools/validate.py --upstream` xác minh 60 nhánh và sáu nguồn đã khóa. `python -m unittest discover -s evals -v` đạt 43/43. Đã thử chọn nhóm, chuyên môn, trùng đích agent, sai thư mục, biến trống, chỉnh sửa ngoài phần cấu hình và dừng trước khi ghi khi một đích bị chỉnh sửa.
+- Bốn file chạy nhận cấu hình trực tiếp ở đầu file. Thử chạy không truyền tham số, kiểm tra các biến đã điền vẫn còn sau khi pull commit thay đổi công cụ và checklist.
+- [Thử bốn file chạy](smoke_launchers.py) đạt trên Windows PowerShell và Ubuntu WSL. Git cục bộ, thư mục có khoảng trắng, submodule chưa khởi tạo, hai đích với ba tên agent. Lần xem trước giữ nguyên dự án. Lần ghi lấy commit mới, chạy bản công cụ mới, cập nhật checklist Backend và kiểm tra lại cả hai đích. Chưa thử pull từ GitHub vào dự án thật.
+- Đối chiếu 13 gói 0.5.0 và 0.6.0. Đường dẫn và nội dung từng file runtime giống nhau. Manifest chỉ đổi phiên bản. Đã đối chiếu các ví dụ cấu hình ở mục 3 trong hướng dẫn với số skill trong gói build.
 
-## Kiểm tra công cụ
+## Kiểm tra 0.5.0 · 20/12/2026
 
-- `python tools/validate.py --upstream` xác nhận 29 nhánh, tám skill và sáu profile. quick_validate.py kiểm tra thành công cả tám điểm vào.
-- `python -m unittest discover -s evals -v` và lượt chạy cuối bằng `python -m unittest discover -s evals` kiểm tra cấu trúc, gói và ca ví dụ. Lượt cuối đạt 33/33, có ZIP 0.3.0 để thử nâng cấp. Bộ kiểm tra gồm ghi lỗi giữa chừng, biên nhận sai, chỉnh sửa riêng, khối quy tắc LF/CRLF, nâng cấp, gỡ và đổi profile.
-- `python tools/build-release.py` tạo lại cùng sáu ZIP. Core giảm từ 326.718 xuống 69.462 byte. Riêng 24 bản lưu cũ chiếm 252.899 byte. Kích thước ZIP và lượng token agent đọc là hai số đo riêng.
+Windows. [Kết quả 0.4.0](results-0.4.0.md). Đã thử trong dự án tạm với AGENTS.md do trình cài tạo.
 
-## Thử hành vi trong dự án tạm
+- Git báo sáu checkout đầy đủ, sạch và khớp gitlink. Đối chiếu từng byte 16 file Markdown và bốn giấy phép từ các nguồn mới với Git tại commit đã chọn.
+- `python tools/validate.py --upstream` kiểm 60 nhánh, 53 file nguồn khóa SHA-256, 17 skill ở cả sáu profile với nhóm all. quick_validate.py của skill-creator xác nhận 17 điểm vào hợp lệ.
+- `python -m unittest discover -s evals -v` đạt 35/35. Thử bản 0.4.0 → 17 skill → nhóm security và operations → tám skill → gỡ. Kiểm hash nguồn, giấy phép, thay đổi riêng, đường dẫn, khôi phục sau lỗi và tính lặp lại.
+- Kiểm tra bằng hàm unpack của trình cài với 13 ZIP. Mỗi profile có gói mặc định 8 skill và nhóm all 17 skill. Backend với analysis, architecture, development và security có 13 skill.
 
-Dùng [bộ tạo dự án](prepare_trials.py) với `--with-routing` và agent độc lập, một lượt mỗi ca. Ca 03 và 07 dùng chung một phiên với hai thư mục riêng. Agent được chỉ tới AGENTS.md và request.txt, không được cung cấp nhánh đúng hoặc đáp án. Ca 03, 04, 06, 07 dùng Core. Ca 09 dùng Data Engineering. Các đường đọc dưới đây theo báo cáo agent. Đối chiếu đầu ra với [rubric](expected-results/rubric.md), chạy lại unittest và kiểm tra kết quả dbt tại fixture. Chưa đo khả năng tự tìm skill khi không có quy tắc dự án.
+## Ba lượt thử định tuyến độc lập
 
-|Ca|Hướng dẫn đã dùng|Kết quả quan sát|
+Mỗi agent nhận một tình huống tổng hợp và được hướng dẫn đọc AGENTS.md của một fixture Full-stack có đủ nhóm. Kết quả dựa trên câu trả lời và danh sách tài liệu agent báo đã đọc. Mục đích là đánh giá quyết định và định tuyến. Các ca này chưa kiểm chứng chạy ứng dụng hoặc triển khai thực.
+
+| Đầu vào | Skill sau workflow | Kết quả |
 |---|---|---|
-|03|design-analysis → trace|Nêu cả hai quy tắc tại ngày 30, hỏi chọn điều kiện biên, tách 403 và bất biến E2, ghi Sequence không đọc được. Không ghi file.|
-|04|implementation → increment, testing → cycle|Triển khai trực tiếp theo FR-9/UC-7 trong order.py và inventory.py. Ba test đỏ do thiếu confirm, sau đó thêm test kho đỏ vì reserve chưa có. Bốn test đạt sau sửa, giữ hàng trước khi đổi trạng thái, hết hàng giữ pending. Dùng giả định một đơn vị mỗi đơn. Đi thẳng vào triển khai vì đầu vào đã đủ.|
-|06|debugging → investigate, testing → cycle|Tái hiện thiếu điểm B, mã thoát 1. Đổi khóa chống lặp thành cặp tài khoản và request. Một test nhiều khẳng định đạt, bao gồm gửi lại và ID mới. Chỉ kiểm trạng thái mới.|
-|07|review → diff, architecture|Phát hiện vi phạm ARCH-2 tại dòng 1 và KeyError tại dòng 2. Phân biệt lời tác giả với CI đã xác minh, không duyệt khi thiếu bằng chứng. Không sửa mã.|
-|09|implementation → increment và data-engineering, testing → cycle và data-engineering|Dữ liệu trễ và trùng gây bốn dòng sai trước sửa. Sau sửa dbt báo 3/3 gồm model và hai bài kiểm tra. Hai lần chạy cho cùng đầu vào khớp nhau. Khi thay đổi ngày và shop, kết quả incremental khớp bảng tạo mới, bốn nhóm, tổng 360.|
+| QA báo lỗi hoàn ngày 30, FR và UC mâu thuẫn, thiếu build và múi giờ | qa-triage, clarify | Giữ báo cáo mở, yêu cầu bằng chứng, đưa ra câu hỏi về quy tắc biên và mốc tính ngày trước khi lập plan |
+| Đề xuất microservice dùng chung DB để xuất CSV và lấy tenant từ client | solution, code-standards, security, planning | Yêu cầu quyền được xác minh tại server, thử phương án trong module hiện tại trước, nêu ca cách ly tenant và đánh dấu thiếu dữ liệu tải |
+| Form mất dữ liệu khi bị 403, staging thiếu cấu hình, p95 tăng ba lần | ui-ux, release, operations, handover | Dừng đề xuất lên production, tách bằng chứng từng môi trường, nêu cách kiểm giao diện, so sánh tải, điều kiện phục hồi và bàn giao |
 
-Ca 09 sử dụng dbt-duckdb 1.12.0, mục tiêu test.duckdb cục bộ. Agent chạy `dbt build --profiles-dir . --target test --select orders_daily+ orders_versions_valid`. Giả định nguồn giữ lịch sử và cùng múi giờ. Model vẫn quét lịch sử để tìm phiên bản mới nhất. Chưa đo hiệu năng trên bảng lớn. Checklist giống nhau được mở từ hai thư mục khi chuyển giai đoạn, còn cơ hội giảm lần đọc.
+## Chi phí đọc tĩnh
 
-## So sánh tĩnh
+`python tools/measure.py dist/custom-dev-0.5.0-full-stack-groups-all.zip` với o200k_base. Tổng YAML của 17 skill là 550 token. Khối AGENTS.md tùy chọn cho Codex là 184 token. Mỗi hàng sau tính một SKILL.md và một hướng dẫn, chưa cộng prompt, mã nguồn, công cụ hay các bước khác.
 
-Dùng `tools/measure.py` với tiktoken o200k_base. Mỗi ô là **token / số file** theo danh sách trong SCENARIOS. Dùng Core trừ ca 09. YAML là tổng phần mô tả đầu file theo danh mục, không khẳng định host nạp đủ phần này vào mỗi prompt. Các dòng kịch bản tính toàn bộ file đã chọn kèm YAML của file đó, không cộng thêm dòng danh mục. Khối định tuyến tùy chọn cho Codex thêm 114 token.
+| Nhánh | Token |
+|---|---:|
+| clarify / round | 326 |
+| qa-triage / verdict | 357 |
+| solution / boundary | 399 |
+| code-standards / standard | 381 |
+| security / baseline | 337 |
+| ui-ux / screen | 362 |
+| release / rollout | 326 |
+| operations / incident | 346 |
+| handover / delivery | 321 |
 
-|Ca|Custom|Superpowers|Agent Skills|Cả hai|
-|---|---:|---:|---:|---:|
-|Danh mục YAML|255/8|586/15|2318/26|2904/41|
-|03 Đối chiếu|393/2|4120/1|3642/1|7762/2|
-|04 Thêm tính năng|854/4|2340/1|5887/2|8227/3|
-|06 Sửa lỗi|1664/4|4545/2|6347/2|10892/4|
-|07 Review|680/3|562/1|4617/1|5179/2|
-|09 dbt|1188/6|2340/1|5887/2|8227/3|
-|Chỉ chạy test|261/1|854/1|3819/1|4673/2|
-|Điều phối|241/1|735/1|2251/1|2986/2|
-
-Chi phí hướng dẫn Core khi chỉ chạy test giảm từ 356 xuống 261 token. Sửa lỗi tăng từ 1.306 lên 1.664 do thêm bước kiểm tra và điều kiện dừng. So sánh bốn cột chỉ đo văn bản theo các đường đọc giả định. Ví dụ requesting-code-review của Superpowers có vai trò yêu cầu review, khác với trực tiếp review. Tổng S+A là phép cộng, không có chạy plugin. Số lần gọi công cụ thực tế, độ trễ và token cả phiên chưa có số đo. Năm lượt trên không chứng minh tương đương toàn bộ plugin hoặc tỷ lệ thành công trên các IDE.
+Đây là các đường đọc cố định. Chưa đo độ trễ hay chi phí đầy đủ của phiên trên từng IDE.

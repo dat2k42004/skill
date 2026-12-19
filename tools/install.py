@@ -10,7 +10,7 @@ import uuid
 import bindings
 from zipfile import BadZipFile, ZipFile, ZIP_STORED
 
-from validate import CORE, digest, plain, require, validate, validate_sources, validate_legacy_sources, REF
+from validate import AVAILABLE, selection, digest, plain, require, validate, validate_sources, validate_legacy_sources, REF
 
 TARGETS = {"codex": ".agents", "antigravity": ".agents", "cursor": ".agents",
            "standard": ".agents", "claude": ".claude", "cursor-native": ".cursor"}
@@ -69,8 +69,8 @@ def verify_package(meta, files):
     else:
         require(not any("/assets/" in p for p in files), "Unexpected archive")
     omitted = set(meta["omitted"])
-    require(omitted <= {"dev-workflow", "dev-planning", "dev-design-analysis"} and
-            set(graph) == CORE - omitted, "Incomplete package")
+    groups = meta["groups"] if version >= (0, 5, 0) else []
+    require(set(graph) == selection(groups, omitted), "Incomplete package")
 
 
 START = b"<!-- custom-dev:routing:start -->"
@@ -81,7 +81,10 @@ def routing_rule(agent, names, legacy=False):
     """Optional fallback for sessions where native discovery is unreliable."""
     roles = {"debugging": "failures", "review": "review or acceptance",
              "testing": "tests", "context": "code search", "design-analysis": "design evidence",
-             "planning": "plan", "implementation": "code changes", "workflow": "multiple stages"}
+             "planning": "plan", "implementation": "code changes", "workflow": "multiple stages",
+             "clarify": "decision Q&A", "qa-triage": "QA reports", "solution": "architecture options",
+             "code-standards": "coding conventions", "security": "security controls", "ui-ux": "UI design",
+             "release": "rollout", "operations": "incidents or resources", "handover": "delivery docs"}
     table = ", ".join(f"{role} -> dev-{name}" for name, role in roles.items()
                       if "dev-" + name in names)
     body = (f"## Custom Dev Skills\n\nFor each development request choose the closest match from "
@@ -112,7 +115,7 @@ def installed(target):
         else:
             prefix, _, key = path.partition("/")
             name, _, rel = key.partition("/")
-            require(prefix == "skills" and name in CORE and
+            require(prefix == "skills" and name in AVAILABLE and
                     (rel == "SKILL.md" or re.fullmatch(REF, rel) or
                      re.fullmatch(r"assets/(agent-skills|superpowers)-[a-z0-9-]+\.md", rel)),
                     "Unsafe receipt path")
@@ -201,17 +204,26 @@ def transact(changes, project):
         backup.unlink()
 
 
-def install(package, project, agent="standard", apply=False, check=False, expected=None,
-            with_routing=False, upgrade=False, uninstall=False):
-    require(not (upgrade and uninstall) and not (check and (upgrade or uninstall or apply)), "Invalid mode")
-    require(package is not None or (uninstall and expected is None), "Supply the package ZIP")
+def project_root(project):
     require(project.is_dir(), "Choose an existing project directory")
     project = project.resolve(strict=True)
     require(project != Path.home().resolve() and project.parent != project, "Refusing home or filesystem root")
+    return project
+
+
+def skill_target(project, agent):
     target = project / TARGETS[agent] / "skills"
     for folder in (target.parent, target):
         plain(folder)
         require(not folder.exists() or folder.is_dir(), f"Not a folder: {folder}")
+    return target
+
+
+def plan_install(package, project, agent="standard", check=False, expected=None,
+                 with_routing=False, upgrade=False, uninstall=False):
+    require(not (upgrade and uninstall) and not (check and (upgrade or uninstall)), "Invalid mode")
+    require(package is not None or (uninstall and expected is None), "Supply the package ZIP")
+    target = skill_target(project, agent)
     print("Target", target)
     supplied = unpack(package, expected) if package else {}
     old = installed(target)
@@ -248,6 +260,14 @@ def install(package, project, agent="standard", apply=False, check=False, expect
                 print(routing_rule(agent, owners(new)).decode())
             changes[guide] = (before, after or None)
     require(not check or not changes, "Optional routing rule absent or customized")
+    return changes, target, old
+
+
+def commit_plans(plans, project, apply):
+    changes = {}
+    for batch, _, _ in plans:
+        require(not changes.keys() & batch.keys(), "Conflicting project files across agents")
+        changes.update(batch)
     if not changes:
         print("Verified existing package.")
         return
@@ -257,6 +277,12 @@ def install(package, project, agent="standard", apply=False, check=False, expect
         print("Preview only. Use --apply to write.")
         return
     transact(changes, project)
+    for _, target, old in plans:
+        prune_empty(target, old)
+    print("Applied", len(changes), "changes")
+
+
+def prune_empty(target, old):
     # Only prune empty managed directories. Never recurse into private skills.
     for name in owners(old):
         for suffix in ("references", "assets", ""):
@@ -265,7 +291,14 @@ def install(package, project, agent="standard", apply=False, check=False, expect
             folder = target / name / suffix
             if folder.is_dir() and not any(folder.iterdir()):
                 folder.rmdir()
-    print("Applied", len(changes), "changes")
+
+
+def install(package, project, agent="standard", apply=False, check=False, expected=None,
+            with_routing=False, upgrade=False, uninstall=False):
+    require(not (check and apply), "Invalid mode")
+    project = project_root(project)
+    plan = plan_install(package, project, agent, check, expected, with_routing, upgrade, uninstall)
+    commit_plans([plan], project, apply)
 
 
 def main():

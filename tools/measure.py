@@ -82,6 +82,11 @@ def main():
             values.append((sum(count(group[k]) for k in keys), len(keys))
                           if all(k in group for k in keys) else None)
         row(name, values)
+    for skill, guide in [("clarify", "round"), ("qa-triage", "verdict"), ("solution", "boundary"),
+                         ("code-standards", "standard"), ("security", "baseline"), ("ui-ux", "screen"),
+                         ("release", "rollout"), ("operations", "incident"), ("handover", "delivery")]:
+        if skill in custom:
+            row(skill, [(count(custom[skill]) + count(custom[skill + "/" + guide]), 2), None, None])
     print("Optional routing tokens", count(routing_rule("codex", {"dev-" + k for k in custom if "/" not in k}).decode()))
 
 

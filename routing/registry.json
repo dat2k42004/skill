@@ -54,6 +54,15 @@
       "role": "default",
       "when": "Reconcile existing documents",
       "source": "project"
+    },
+    "challenge": {
+      "role": "support",
+      "when": "Feasibility, conflicting rules or costly side effects",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/doubt-driven-development/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
     }
   },
   "dev-planning": {
@@ -209,6 +218,294 @@
       "when": "Module boundary changes",
       "source": "agent-skills/skills/code-review-and-quality/SKILL.md",
       "lines": "53-62"
+    }
+  },
+  "dev-qa-triage": {
+    "verdict": {
+      "role": "default",
+      "when": "Classify the report and reply",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/triage/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "pushback": {
+      "role": "support",
+      "when": "Disputed fix or inconsistent feedback",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/receiving-code-review/SKILL.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    }
+  },
+  "dev-clarify": {
+    "goal": {
+      "role": "primary",
+      "when": "Objective or user outcome still unclear",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/interview-me/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "round": {
+      "role": "default",
+      "when": "Resolve design or plan choices",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/productivity/grilling/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    }
+  },
+  "dev-solution": {
+    "api": {
+      "role": "primary",
+      "when": "Public API or module contract",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/api-and-interface-design/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "migration": {
+      "role": "primary",
+      "when": "Schema evolution or replacing a contract",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/deprecation-and-migration/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "boundary": {
+      "role": "default",
+      "when": "Choose module and persistence boundaries",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/backend-development/skills/architecture-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "map": {
+      "role": "support",
+      "when": "Existing architecture is undocumented",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/architecture-blueprint-generator/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "improve": {
+      "role": "support",
+      "when": "Refactor a leaky or fragmented boundary",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/improve-codebase-architecture/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    }
+  },
+  "dev-code-standards": {
+    "layout": {
+      "role": "primary",
+      "when": "Discover folder conventions in an existing repository",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/folder-structure-blueprint-generator/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "standard": {
+      "role": "default",
+      "when": "Define or check enforceable rules",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/constraint-driven-development/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    }
+  },
+  "dev-security": {
+    "model": {
+      "role": "primary",
+      "when": "Design review or changed trust boundaries",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/threat-model-analyst/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "deploy": {
+      "role": "primary",
+      "when": "Deployment permissions or pipeline safeguards",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/ci-cd-and-automation/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "baseline": {
+      "role": "default",
+      "when": "Application security requirements and checks",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/security-and-hardening/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    }
+  },
+  "dev-ui-ux": {
+    "visual": {
+      "role": "primary",
+      "when": "Review an existing screen visually",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/web-design-reviewer/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "system": {
+      "role": "primary",
+      "when": "Create or evolve a component library",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/ui-design/skills/design-system-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "screen": {
+      "role": "default",
+      "when": "Design a screen or user journey",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/frontend-ui-engineering/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "access": {
+      "role": "support",
+      "when": "Keyboard or accessibility checks",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/accessibility-engineering/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "browser": {
+      "role": "support",
+      "when": "Browser evidence for integration states",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/browser-testing-with-devtools/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "style": {
+      "role": "support",
+      "when": "Explore a visual direction for a new surface",
+      "source": "custom",
+      "derived_from": {
+        "source": "nextlevelbuilder-ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/SKILL.md",
+        "commit": "0e3b53b6ee21e4c5e7c2b8a0a2daf55238f98eb2"
+      }
+    }
+  },
+  "dev-release": {
+    "pipeline": {
+      "role": "primary",
+      "when": "Design pipeline stages and approvals",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/cicd-automation/skills/deployment-pipeline-design/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "rollout": {
+      "role": "default",
+      "when": "Package or verify a release",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/shipping-and-launch/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    }
+  },
+  "dev-operations": {
+    "incident": {
+      "role": "primary",
+      "when": "Active incident or recovery procedure",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/incident-response/skills/incident-runbook-templates/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "postmortem": {
+      "role": "primary",
+      "when": "Review a resolved incident",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/incident-response/skills/postmortem-writing/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "resources": {
+      "role": "primary",
+      "when": "Find resource or latency bottlenecks",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/performance-optimization/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "monitor": {
+      "role": "default",
+      "when": "Define observability for a service",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/observability-and-instrumentation/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "slo": {
+      "role": "support",
+      "when": "Reliability targets and alert thresholds",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/observability-monitoring/skills/slo-implementation/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "cost": {
+      "role": "support",
+      "when": "Cloud spending or rightsizing",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/cloud-infrastructure/skills/cost-optimization/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    }
+  },
+  "dev-handover": {
+    "session": {
+      "role": "primary",
+      "when": "Continue work in another agent session",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/productivity/handoff/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "delivery": {
+      "role": "default",
+      "when": "Hand over a feature or release",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/documentation-and-adrs/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
     }
   }
 }

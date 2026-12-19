@@ -1,4 +1,8 @@
-# Khảo sát nguồn ngày 19/12/2026
+# Danh mục nguồn
+
+Bản 0.5.0 sử dụng [sáu submodule đầy đủ](decisions/005-groups.md). Bảng bên dưới ghi lại hai nguồn của đợt khảo sát đầu tiên.
+
+## Khảo sát nguồn ngày 19/12/2026
 
 Git index của thư mục cha chưa có commit đầu tiên. Hai gitlink trong index khớp HEAD của từng checkout và cả hai working tree con sạch. Mốc để tái lập nằm trong [upstream.lock.json](upstream.lock.json). Phiên bản bên dưới là tag tại HEAD, không khẳng định là mới nhất trên mạng.
 
