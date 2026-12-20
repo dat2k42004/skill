@@ -21,8 +21,13 @@ Từ 0.5.0 [quy tắc phản biện chung](engineering-principles.md) được s
 |dev-workflow|Lộ trình tối thiểu, trạng thái chuyển giao|Việc một bước|
 |dev-context|Bản đồ file, symbol, phiên bản và giả định|Không sửa quy tắc dự án|
 |dev-design-analysis|Quy tắc kèm nguồn, điểm chặn|Không tái thiết kế|
+|dev-qa-triage|Từng nhận định gắn quy tắc áp dụng, bằng chứng tái hiện, ảnh hưởng, severity, priority và phản hồi BA/QA|Không mặc định bên nào đúng, không dùng code làm chuẩn nghiệp vụ, không gửi phản hồi hay sửa hệ thống|
 |dev-planning|Task có thứ tự, điều kiện và cách đo|Không ghi code hay kế hoạch trùng|
-|dev-implementation|Lát cắt chạy được, kiểm chứng|Không làm thêm tính năng|
-|dev-testing|Ca kiểm tra và kết quả thực|Không sửa production khi chỉ hỏi test|
-|dev-debugging|Nguyên nhân và bằng chứng hồi quy|Không sửa nếu chỉ hỏi nguyên nhân|
-|dev-review|Finding có tác động và trạng thái nghiệm thu|Không sửa diff|
+|dev-implementation|Quy tắc → symbol → luồng → test. Kiểm chứng hành vi, dữ liệu và consumer trong phạm vi task.|Không tự đổi thiết kế, thêm dependency, abstraction hoặc tính năng.|
+|dev-testing|Quy tắc → ca → kết quả và ảnh hưởng. Chỉ cycle điều phối TDD, tái sử dụng ca lỗi có sẵn.|Audit và thiết kế chỉ đọc. Không sửa production khi chỉ hỏi test, không lặp TDD theo nguồn hay công nghệ.|
+|dev-debugging|Ca tái hiện, đối chứng, điểm sai đầu tiên, bằng chứng sau khi dọn đo đạc tạm|Chỉ điều tra thì không sửa file. Không chạy thử trên hệ thống thật, tự đổi revision hoặc mở thêm vòng TDD.|
+|dev-review|Một báo cáo theo phạm vi và rủi ro, tách đặc tả, tiêu chuẩn và bằng chứng nghiệm thu. Xác định rõ phiên bản và tính độc lập.|Không sửa diff, chạy mutation, tự chia bảy agent hoặc xem lượt tự kiểm là xác nhận độc lập.|
+|dev-solution|Quyết định có nguồn, sai lệch, phương án hợp lệ, đường gọi và tiêu chí kiểm chứng|Không tự phê duyệt ngoại lệ, viết code hay đưa thiết kế trái quyết định vào kế hoạch thực hiện|
+|dev-code-standards|Quy tắc theo ID, trạng thái, phạm vi, căn cứ và cách kiểm tra trong `.custom-dev/standards.md`|Không đưa dữ liệu dự án vào ZIP, ghi khi chỉ audit, suy ra phê duyệt từ số ví dụ hay thay kiến trúc|
+|dev-security|Checklist nền backend, kiểm soát theo luồng, ca cho phép và từ chối, bằng chứng cùng phiên bản|Không tự chạy thử trên hệ thống thật, cấp quyền, thay dependency hoặc tạo vòng TDD mới. Quyền triển khai thuộc dev-release.|
+|dev-database|Hợp đồng dữ liệu, grain, khóa, hiện vật được yêu cầu và sai lệch có bằng chứng. Tái sử dụng phạm vi của bước gọi.|Sửa mô tả không sinh migration. Tách quyền tạo file, sửa schema gốc, chạy migration, backfill và rollback. Không ghi hệ thống dùng chung.|

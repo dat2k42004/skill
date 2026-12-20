@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+STANDARDS_PATH = ".custom-dev/standards.md"
 START, END = "<!-- routes -->", "<!-- /routes -->"
 
 # Shared with the standalone ZIP installer, which cannot inspect the authoring tree.
@@ -17,6 +18,7 @@ GROUPS = {
     "architecture": {"dev-solution", "dev-code-standards"},
     "development": {"dev-workflow", "dev-planning", "dev-implementation", "dev-testing",
                     "dev-debugging", "dev-review"},
+    "database": {"dev-database"},
     "security": {"dev-security"},
     "ui-ux": {"dev-ui-ux"},
     "operations": {"dev-release", "dev-operations"},
@@ -39,7 +41,8 @@ def local(root, relative):
     return path
 
 
-@lru_cache(maxsize=64)
+# Keep one complete pass over the pinned sources and licenses hot across profiles.
+@lru_cache(maxsize=128)
 def blob(repo, commit, path):
     # Cache only immutable objects, never working files.
     return subprocess.check_output(

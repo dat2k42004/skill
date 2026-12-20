@@ -75,7 +75,16 @@ def main():
         headers = [v.split("\n---\n", 1)[0] + "\n---\n" for k, v in group.items() if "/" not in k]
         metadata.append((sum(map(count, headers)), len(headers)))
     row("catalog YAML", metadata)
-    for name, paths in SCENARIOS.items():
+    scenarios = SCENARIOS.copy()
+    if "database" in custom:
+        _, s, a = scenarios["09 dbt"]
+        scenarios["09 dbt"] = ("implementation implementation/increment implementation/data-engineering "
+                               "database database/transform testing testing/cycle testing/data", s, a)
+    if "review/business" in custom:
+        _, s, a = scenarios["07 review"]
+        scenarios["07 review"] = ("review review/diff review/business review/architecture review/code review/tests", s, a)
+        scenarios["code only"] = ("review review/diff review/code", s, a)
+    for name, paths in scenarios.items():
         values = []
         for group, route in zip(groups, paths):
             keys = route.split()
@@ -84,7 +93,8 @@ def main():
         row(name, values)
     for skill, guide in [("clarify", "round"), ("qa-triage", "verdict"), ("solution", "boundary"),
                          ("code-standards", "standard"), ("security", "baseline"), ("ui-ux", "screen"),
-                         ("release", "rollout"), ("operations", "incident"), ("handover", "delivery")]:
+                         ("database", "reconcile"), ("release", "rollout"), ("operations", "incident"),
+                         ("handover", "delivery")]:
         if skill in custom:
             row(skill, [(count(custom[skill]) + count(custom[skill + "/" + guide]), 2), None, None])
     print("Optional routing tokens", count(routing_rule("codex", {"dev-" + k for k in custom if "/" not in k}).decode()))

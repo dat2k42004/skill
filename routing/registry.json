@@ -106,6 +106,123 @@
       "when": "Uncertain versioned API only",
       "source": "agent-skills/skills/source-driven-development/SKILL.md",
       "lines": "65-74,93-95"
+    },
+    "mapping": {
+      "role": "support",
+      "when": "Design to symbol or flow gaps",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/spec-driven-development/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "service": {
+      "role": "support",
+      "when": "Backend validation and persistence",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/backend-development/skills/architecture-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "contract": {
+      "role": "support",
+      "when": "Consumer compatibility",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/backend-development/skills/api-design-principles/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "queries": {
+      "role": "support",
+      "when": "SQL and query cost",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "migration": {
+      "role": "support",
+      "when": "Explicitly requested migration only",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/framework-migration/skills/database-migration/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "transaction": {
+      "role": "support",
+      "when": "Atomicity and lost updates",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "replay": {
+      "role": "support",
+      "when": "Duplicate requests or events",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/api-and-interface-design/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "failure": {
+      "role": "support",
+      "when": "Exceptions and partial failures",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/python-development/skills/python-error-handling/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "python": {
+      "role": "support",
+      "when": "Python structure or reuse",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/python-development/skills/python-design-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "minimal": {
+      "role": "support",
+      "when": "ASP.NET Minimal API only",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/aspnet-minimal-api-openapi/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "ef": {
+      "role": "support",
+      "when": "EF Core only",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/ef-core/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "spring": {
+      "role": "support",
+      "when": "Java Spring Boot only",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-springboot/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "jpa": {
+      "role": "support",
+      "when": "Hibernate or JPA only",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
     }
   },
   "dev-testing": {
@@ -119,17 +236,26 @@
       },
       "inline": "Run only the requested checks. Read the full output and report the command, exit status, failures and skips. Make no edits and stop."
     },
+    "audit": {
+      "role": "primary",
+      "when": "Audit test coverage or quality only",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/test-gap-audit/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
     "strategy": {
       "role": "primary",
-      "when": "Design cases or write tests only",
+      "when": "Design cases or write tests without production changes",
       "source": "agent-skills/skills/test-driven-development/SKILL.md",
       "lines": "175-186,234-248,303-312"
     },
     "cycle": {
       "role": "default",
-      "when": "Test-first coding or regression fix",
+      "when": "Authorized test-first change or fix only",
       "source": "superpowers/skills/test-driven-development/SKILL.md",
-      "lines": "71-73,121-124,130-132,176-181,195-202,222-226,235-236,238-243"
+      "lines": "71-73,113,121-124,130-132,168,176-181,195-202"
     },
     "runner": {
       "role": "support",
@@ -148,14 +274,134 @@
       "when": "JS or TS test example needed",
       "source": "agent-skills/skills/test-driven-development/references/shared/testing-patterns.md",
       "lines": "16-31"
+    },
+    "requirements": {
+      "role": "support",
+      "when": "FR, use case or scenario coverage",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/spec-driven-development/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "partitions": {
+      "role": "support",
+      "when": "Equivalence classes and boundary values",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/breakdown-test/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "decisions": {
+      "role": "support",
+      "when": "Interacting rules and decision tables",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/breakdown-test/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "states": {
+      "role": "support",
+      "when": "Business state transitions",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/breakdown-test/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "unit": {
+      "role": "support",
+      "when": "Unit behavior and public interfaces",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/tdd/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "integration": {
+      "role": "support",
+      "when": "API, storage and dependency wiring",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/test-driven-development/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "contract": {
+      "role": "support",
+      "when": "Consumer and provider contracts",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/api-and-interface-design/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "transaction": {
+      "role": "support",
+      "when": "Commit, rollback and atomicity",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "data": {
+      "role": "support",
+      "when": "Data quality and transformations",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/data-engineering/skills/data-quality-frameworks/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "regression": {
+      "role": "support",
+      "when": "Bug reproducer and regression scope",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/test-driven-development/SKILL.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    },
+    "python": {
+      "role": "support",
+      "when": "Python fixtures and parameterization",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/python-development/skills/python-testing-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "spring": {
+      "role": "support",
+      "when": "Spring Boot test scope",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/spring-boot-testing/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "containers": {
+      "role": "support",
+      "when": "Java Testcontainers when supported",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-testcontainers/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
     }
   },
   "dev-debugging": {
     "intermittent": {
       "role": "primary",
       "when": "Flaky tests and environment-specific failures",
-      "source": "agent-skills/skills/debugging-and-error-recovery/SKILL.md",
-      "lines": "55-70,75,176-188"
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/debugging-and-error-recovery/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
     },
     "localize": {
       "role": "primary",
@@ -167,7 +413,7 @@
       "role": "default",
       "when": "Logic defects and unexplained regressions",
       "source": "superpowers/skills/systematic-debugging/SKILL.md",
-      "lines": "257-264,48-68,120-141,143-160,168-176,179-188,191-210,214-221"
+      "lines": "48-68,120-141,143-160,168-170,180-183,186-188"
     },
     "tracing": {
       "role": "support",
@@ -189,12 +435,102 @@
       "when": "Explicit layered validation review only",
       "source": "superpowers/skills/systematic-debugging/defense-in-depth.md",
       "lines": "14-18"
+    },
+    "feedback": {
+      "role": "support",
+      "when": "Slow or missing reproducer, temporary instrumentation",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "debug-api": {
+      "role": "support",
+      "when": "Request, response or API contract mismatch",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/api-and-interface-design/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "debug-database": {
+      "role": "support",
+      "when": "Wrong rows, constraints or transactions",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "debug-concurrency": {
+      "role": "support",
+      "when": "Deadlock, race, lost update or duplicate effect",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "debug-performance": {
+      "role": "support",
+      "when": "Bottleneck, N+1 queries or execution plans",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "debug-integration": {
+      "role": "support",
+      "when": "Cross-module or service failures",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/systematic-debugging/SKILL.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
+    },
+    "debug-regression": {
+      "role": "support",
+      "when": "Compare known-good and failing versions",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "java-debugging": {
+      "role": "support",
+      "when": "Java exception or unexpected control flow",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-debugging/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "java-diagnostics": {
+      "role": "support",
+      "when": "JVM stalls, CPU, memory or GC symptoms",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-diagnostics/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "java-hibernate-jpa": {
+      "role": "support",
+      "when": "Confirmed Hibernate or JPA persistence path",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
     }
   },
   "dev-review": {
     "feedback": {
       "role": "primary",
-      "when": "Evaluate received feedback",
+      "when": "Evaluate received feedback only",
       "source": "superpowers/skills/receiving-code-review/SKILL.md",
       "lines": "68-84,113-129"
     },
@@ -206,33 +542,126 @@
     },
     "diff": {
       "role": "default",
-      "when": "Review a change",
+      "when": "Review a change or a selected dimension",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/code-review/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "business": {
+      "role": "support",
+      "when": "Business rules and specification",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/code-review/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "architecture": {
+      "role": "support",
+      "when": "Architecture, modules and dependency direction",
       "source": "custom",
       "derived_from": {
         "source": "agent-skills/skills/code-review-and-quality/SKILL.md",
         "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
       }
     },
-    "architecture": {
+    "code": {
       "role": "support",
-      "when": "Module boundary changes",
-      "source": "agent-skills/skills/code-review-and-quality/SKILL.md",
-      "lines": "53-62"
+      "when": "Correctness, readability and maintainability",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/code-review-and-quality/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "database": {
+      "role": "support",
+      "when": "Schema, SQL, indexes and transactions",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/sql-code-review/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "tests": {
+      "role": "support",
+      "when": "Test coverage, weak assertions and missing scenarios",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/test-gap-audit/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "security": {
+      "role": "support",
+      "when": "Authorization and data protection",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/security-and-hardening/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "performance": {
+      "role": "support",
+      "when": "Bottlenecks, query counts and performance claims",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/performance-optimization/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "independent": {
+      "role": "support",
+      "when": "Important change or explicitly independent review",
+      "source": "custom",
+      "derived_from": {
+        "source": "superpowers/skills/requesting-code-review/SKILL.md",
+        "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+      }
     }
   },
   "dev-qa-triage": {
     "verdict": {
       "role": "default",
-      "when": "Classify the report and reply",
+      "when": "Compare approved rules with observed outcomes and draft replies",
       "source": "custom",
       "derived_from": {
         "source": "mattpocock-skills/skills/engineering/triage/SKILL.md",
         "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
       }
     },
+    "report": {
+      "role": "support",
+      "when": "Full or incomplete bug report",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/bug-reproduction-brief/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "reproduce": {
+      "role": "support",
+      "when": "Check reproduction, build or data differences",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "impact": {
+      "role": "support",
+      "when": "Business scope, severity or priority disputed",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/incident-response/skills/incident-runbook-templates/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
     "pushback": {
       "role": "support",
-      "when": "Disputed fix or inconsistent feedback",
+      "when": "QA proposes a remedy",
       "source": "custom",
       "derived_from": {
         "source": "superpowers/skills/receiving-code-review/SKILL.md",
@@ -261,27 +690,81 @@
     }
   },
   "dev-solution": {
-    "api": {
+    "impact": {
       "role": "primary",
-      "when": "Public API or module contract",
+      "when": "Change impact or dependency trace",
       "source": "custom",
       "derived_from": {
-        "source": "agent-skills/skills/api-and-interface-design/SKILL.md",
-        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+        "source": "github-awesome-copilot/skills/sql-object-impact-analysis/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "improve": {
+      "role": "primary",
+      "when": "Architecture review or conformance audit",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/improve-codebase-architecture/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
       }
     },
     "migration": {
       "role": "primary",
-      "when": "Schema evolution or replacing a contract",
+      "when": "Migration or contract retirement plan",
       "source": "custom",
       "derived_from": {
         "source": "agent-skills/skills/deprecation-and-migration/SKILL.md",
         "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
       }
     },
+    "transaction": {
+      "role": "primary",
+      "when": "Transaction, locking or concurrency design",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "database": {
+      "role": "primary",
+      "when": "Schema, data ownership or access design",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/sql-code-review/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "api": {
+      "role": "primary",
+      "when": "API contract, retries or compatibility",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/api-and-interface-design/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "module": {
+      "role": "primary",
+      "when": "Module responsibility, interface or dependency direction",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/engineering/codebase-design/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "quality": {
+      "role": "primary",
+      "when": "Non-functional requirements or capacity targets",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/observability-monitoring/skills/slo-implementation/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
     "boundary": {
       "role": "default",
-      "when": "Choose module and persistence boundaries",
+      "when": "System shape and architectural trade-offs",
       "source": "custom",
       "derived_from": {
         "source": "wshobson-agents/plugins/backend-development/skills/architecture-patterns/SKILL.md",
@@ -290,27 +773,45 @@
     },
     "map": {
       "role": "support",
-      "when": "Existing architecture is undocumented",
+      "when": "Missing implementation evidence",
       "source": "custom",
       "derived_from": {
         "source": "github-awesome-copilot/skills/architecture-blueprint-generator/SKILL.md",
         "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
       }
     },
-    "improve": {
+    "web": {
       "role": "support",
-      "when": "Refactor a leaky or fragmented boundary",
+      "when": "REST or GraphQL protocol details",
       "source": "custom",
       "derived_from": {
-        "source": "mattpocock-skills/skills/engineering/improve-codebase-architecture/SKILL.md",
-        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+        "source": "wshobson-agents/plugins/backend-development/skills/api-design-principles/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
       }
     }
   },
   "dev-code-standards": {
+    "audit": {
+      "role": "primary",
+      "when": "Audit standards or identify architectural violations",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/code-review-and-quality/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "refresh": {
+      "role": "primary",
+      "when": "Refresh stale rules or reconcile changed evidence",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/generate-custom-instructions-from-codebase/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
     "layout": {
       "role": "primary",
-      "when": "Discover folder conventions in an existing repository",
+      "when": "Find placement, naming or allowed dependencies",
       "source": "custom",
       "derived_from": {
         "source": "github-awesome-copilot/skills/folder-structure-blueprint-generator/SKILL.md",
@@ -319,7 +820,16 @@
     },
     "standard": {
       "role": "default",
-      "when": "Define or check enforceable rules",
+      "when": "Learn project standards or fill coverage gaps",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/copilot-instructions-blueprint-generator/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "record": {
+      "role": "support",
+      "when": "Record guide for authorized project writes",
       "source": "custom",
       "derived_from": {
         "source": "agent-skills/skills/constraint-driven-development/SKILL.md",
@@ -328,31 +838,121 @@
     }
   },
   "dev-security": {
+    "baseline": {
+      "role": "default",
+      "when": "Minimum backend checklist",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/security-and-hardening/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
     "model": {
-      "role": "primary",
-      "when": "Design review or changed trust boundaries",
+      "role": "support",
+      "when": "High-impact paths or changed trust boundaries",
       "source": "custom",
       "derived_from": {
         "source": "github-awesome-copilot/skills/threat-model-analyst/SKILL.md",
         "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
       }
     },
-    "deploy": {
-      "role": "primary",
-      "when": "Deployment permissions or pipeline safeguards",
+    "identity": {
+      "role": "support",
+      "when": "Authentication or authorization policy",
       "source": "custom",
       "derived_from": {
-        "source": "agent-skills/skills/ci-cd-and-automation/SKILL.md",
-        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+        "source": "wshobson-agents/plugins/developer-essentials/skills/auth-implementation-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
       }
     },
-    "baseline": {
-      "role": "default",
-      "when": "Application security requirements and checks",
+    "ownership": {
+      "role": "support",
+      "when": "Resource ownership or multiple tenants",
       "source": "custom",
       "derived_from": {
         "source": "agent-skills/skills/security-and-hardening/SKILL.md",
         "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "validation": {
+      "role": "support",
+      "when": "Input schemas, binding or validation",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/api-and-interface-design/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "sql": {
+      "role": "support",
+      "when": "SQL injection prevention and dynamic queries",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/sql-code-review/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "api": {
+      "role": "support",
+      "when": "API endpoints, integrations or callbacks",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/security-and-hardening/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "session": {
+      "role": "support",
+      "when": "Sessions, cookies or token lifecycle",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/developer-essentials/skills/auth-implementation-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "secrets": {
+      "role": "support",
+      "when": "Credentials and secret references",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/cicd-automation/skills/secrets-management/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "data": {
+      "role": "support",
+      "when": "Sensitive fields, logs, caches or exports",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/security-and-hardening/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "db-permissions": {
+      "role": "support",
+      "when": "Database roles, grants or privileged routines",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/sql-code-review/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "testing": {
+      "role": "support",
+      "when": "Security acceptance cases and evidence",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/security-scanning/skills/security-requirement-extraction/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "dependencies": {
+      "role": "support",
+      "when": "Direct or transitive dependency changes",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/framework-migration/skills/dependency-upgrade/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
       }
     }
   },
@@ -430,6 +1030,15 @@
         "source": "agent-skills/skills/shipping-and-launch/SKILL.md",
         "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
       }
+    },
+    "deploy": {
+      "role": "support",
+      "when": "Pipeline credentials, permissions or promotion safeguards",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/ci-cd-and-automation/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
     }
   },
   "dev-operations": {
@@ -505,6 +1114,134 @@
       "derived_from": {
         "source": "agent-skills/skills/documentation-and-adrs/SKILL.md",
         "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    }
+  },
+  "dev-database": {
+    "migration": {
+      "role": "primary",
+      "when": "Explicit migration task or review of an existing migration",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/framework-migration/skills/database-migration/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "reconcile": {
+      "role": "primary",
+      "when": "Source versus target discrepancies or backfill verification",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/sql-server-table-reconciliation/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "quality": {
+      "role": "primary",
+      "when": "Dataset quality rules, thresholds or exceptions",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/data-engineering/skills/data-quality-frameworks/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "transform": {
+      "role": "primary",
+      "when": "ETL, ELT, incremental loads or dbt",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/data-engineering/skills/dbt-transformation-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "model": {
+      "role": "primary",
+      "when": "Warehouse grain, dimensional model or Data Vault",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/data-engineering/skills/dbt-transformation-patterns/references/details.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "design": {
+      "role": "primary",
+      "when": "ERD, schema description, normalization or constraints",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/database-design/skills/postgresql-table-design/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "transaction": {
+      "role": "primary",
+      "when": "Isolation, locking, concurrency or consistency",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "orm": {
+      "role": "primary",
+      "when": "ORM mapping, fetching, batching or cursor paging",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/references/queries-pagination-batching.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "optimize": {
+      "role": "primary",
+      "when": "Execution plan, cardinality, index or partition choices",
+      "source": "custom",
+      "derived_from": {
+        "source": "wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md",
+        "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53"
+      }
+    },
+    "sql": {
+      "role": "default",
+      "when": "SQL development, joins, CTEs, windows, aggregates or DML",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/sql-code-review/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "impact": {
+      "role": "support",
+      "when": "Object dependencies before a breaking change",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/sql-object-impact-analysis/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "postgres-review": {
+      "role": "support",
+      "when": "PostgreSQL only, types, constraints, triggers or access",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/postgresql-code-review/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "postgres-plan": {
+      "role": "support",
+      "when": "PostgreSQL only, access path or pruning evidence",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/postgresql-optimization/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
+      }
+    },
+    "jpa": {
+      "role": "support",
+      "when": "Confirmed Java Hibernate or JPA only",
+      "source": "custom",
+      "derived_from": {
+        "source": "github-awesome-copilot/skills/java-hibernate-jpa/SKILL.md",
+        "commit": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b"
       }
     }
   }

@@ -1,0 +1,5 @@
+# Tighten the feedback loop
+
+- Reuse the fastest existing test, CLI invocation or isolated replay that reaches the reported path. Assert the exact symptom. Save the original input shape, command and observed result. Remove one setup step at a time while the symptom persists. For sporadic failures record failures per bounded set of attempts.
+- Predict which observation would distinguish the leading explanations. Prefer existing evidence or a local debugger. If code edits are authorized and needed, record the original state and add a uniquely tagged temporary probe at that boundary. Log only safe shapes, counts, timing or synthetic IDs. Never dump payloads, credentials or personal data.
+- Compare failing and passing runs. Instrumentation can change timing. On success, failure or interruption remove only your temporary changes, restore prior settings and inspect the diff and tag search. Preserve user edits, existing telemetry and regression tests. Rerun without the probe and report any cleanup or evidence gap.

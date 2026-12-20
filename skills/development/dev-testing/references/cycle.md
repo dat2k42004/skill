@@ -2,6 +2,8 @@
 
 Write one minimal test showing what should happen.
 
+### Verify RED - Watch It Fail
+
 Confirm:
 - Test fails (not errors)
 - Failure message is expected
@@ -10,6 +12,8 @@ Confirm:
 ### GREEN - Minimal Code
 
 Write simplest code to pass the test.
+
+### Verify GREEN - Watch It Pass
 
 Confirm:
 - Test passes
@@ -26,19 +30,3 @@ After green only:
 - Extract helpers
 
 Keep tests green. Don't add behavior.
-
-## Common Rationalizations
-
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-
-| "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
-| "Existing code has no tests" | You're improving it. Add tests for existing code. |
-
-## Red Flags - STOP and Start Over
-
-- Code before test
-- Test after implementation
-- Test passes immediately
-- Can't explain why test failed

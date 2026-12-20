@@ -62,7 +62,7 @@ def smoke(base):
         template = (remote / name).read_text("utf8")
         values = dict(PROJECT="../sample app", AGENTS="codex antigravity claude", MODE=mode)
         if action == "install":
-            values.update(SKILL_GROUPS="development security", DEV="be", ROUTING="yes")
+            values.update(SKILL_GROUPS="architecture development security", DEV="be", ROUTING="yes")
         for key, value in values.items():
             prefix = key + (" = " if os.name == "nt" else "=")
             template = template.replace(prefix + "''", prefix + "'" + value + "'")
@@ -77,7 +77,10 @@ def smoke(base):
     receipts = [project / d / "skills/.custom-dev.json" for d in (".agents", ".claude")]
     original = [p.read_bytes() for p in receipts]
     assert original[0] == original[1]
-    assert all(len(list(p.parent.glob("dev-*/SKILL.md"))) == 9 for p in receipts)
+    assert all(len(list(p.parent.glob("dev-*/SKILL.md"))) == 12 for p in receipts)
+    standards = project / ".custom-dev/standards.md"
+    learned = standards.read_bytes() + b"| API-01 | MUST | api/* | Use the service | ADR-7 | import test |\n"
+    standards.write_bytes(learned)
     version = "99.0.1"
     (remote / "VERSION").write_text(version + "\n", "utf8")
     changed = remote / "extensions/backend.md"
@@ -86,6 +89,7 @@ def smoke(base):
     launch("update", "preview")
     assert git(checkout, "rev-parse", "HEAD").decode().strip() == new_head
     assert original == [p.read_bytes() for p in receipts]
+    assert standards.read_bytes() == learned
     # Prove that a single launch can both pull a new commit and use its tools.
     (remote / "tools/project.py").write_bytes((remote / "tools/project.py").read_bytes().replace(
         b"def sync_sources():", b"def sync_sources():\n    (ROOT / 'dist/pulled').touch()"))
@@ -97,8 +101,10 @@ def smoke(base):
     for receipt in receipts:
         meta = json.loads(receipt.read_bytes())
         assert meta["version"] == version and meta["profile"] == "backend"
-        assert meta["groups"] == ["development", "security"]
-        assert b"Fixture update." in (receipt.parent / "dev-testing/references/backend.md").read_bytes()
+        assert meta["groups"] == ["architecture", "development", "security"]
+        assert standards.read_bytes() == learned
+        assert b".custom-dev/standards.md" in (receipt.parent / "dev-implementation/SKILL.md").read_bytes()
+        assert b"Fixture update." in (receipt.parent / "dev-implementation/references/backend.md").read_bytes()
     print("Native launcher smoke passed", os.name)
 
 

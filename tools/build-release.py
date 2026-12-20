@@ -21,7 +21,9 @@ def build(profile, omit, groups=()):
     inventory = bindings.inventory()
     for repo in inventory.keys() - {"superpowers", "agent-skills"}:
         paths = (v.get("derived_from", v)["source"] for k, v in sources.items() if "skills/" + k in payload)
-        inventory[repo] = sorted({p.split("/")[-2] for p in paths if p.startswith(repo + "/")})
+        # A route may cite a nested reference instead of its owning SKILL.md.
+        inventory[repo] = sorted({re.sub(r"/references/.*", "/SKILL.md", p).split("/")[-2]
+                                  for p in paths if p.startswith(repo + "/")})
     metadata = dict(version=version, upstream_skills=inventory, profile=profile,
                     groups=sorted(groups), omitted=sorted(set(omit)),
                     bindings={k: v for k, v in sources.items() if "skills/" + k in payload},
@@ -60,7 +62,7 @@ def main():
     parser.add_argument("--profile", choices=catalog()["profiles"], help="Default builds all profiles")
     parser.add_argument("--omit", action="append", default=[], choices=catalog()["optional"])
     parser.add_argument("--groups", nargs="+", choices=[*GROUPS, "all"], default=[],
-                        help="Select skill groups and dependencies. Defaults to the original eight.")
+                        help="Defaults to core plus the database specialist for backend, full-stack and data-engineering.")
     args = parser.parse_args()
     results = [build(p, args.omit, args.groups) for p in ([args.profile] if args.profile else catalog()["profiles"])]
     for filename, data in results:

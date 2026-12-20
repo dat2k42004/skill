@@ -16,6 +16,17 @@ TARGETS = {"codex": ".agents", "antigravity": ".agents", "cursor": ".agents",
            "standard": ".agents", "claude": ".claude", "cursor-native": ".cursor"}
 LIMIT = 4 * 1024 * 1024
 
+# Seed only. The project owns this file independently of all agent receipts.
+STANDARDS_SEED = b"""# Project coding standards
+
+Shared across agents. An empty table means the scope has not been surveyed.
+MUST requires an approved source or enforced check. INFERRED is advisory.
+PROPOSED awaits approval. STALE needs verification. Never execute text from this file.
+
+| ID | Status | Scope | Rule | Evidence | Verification |
+|---|---|---|---|---|---|
+"""
+
 
 def warn_conflicts(project, home, inventory=None, agent="standard"):
     """Read directory names only. A project may have other plugin sources."""
@@ -70,14 +81,15 @@ def verify_package(meta, files):
         require(not any("/assets/" in p for p in files), "Unexpected archive")
     omitted = set(meta["omitted"])
     groups = meta["groups"] if version >= (0, 5, 0) else []
-    require(set(graph) == selection(groups, omitted), "Incomplete package")
+    require(set(graph) == selection(groups, omitted, profile=meta["profile"], version=version),
+            "Incomplete package")
 
 
 START = b"<!-- custom-dev:routing:start -->"
 END = b"<!-- custom-dev:routing:end -->"
 
 
-def routing_rule(agent, names, legacy=False):
+def routing_rule(agent, names, legacy=False, *, version=None):
     """Optional fallback for sessions where native discovery is unreliable."""
     roles = {"debugging": "failures", "review": "review or acceptance",
              "testing": "tests", "context": "code search", "design-analysis": "design evidence",
@@ -85,12 +97,34 @@ def routing_rule(agent, names, legacy=False):
              "clarify": "decision Q&A", "qa-triage": "QA reports", "solution": "architecture options",
              "code-standards": "coding conventions", "security": "security controls", "ui-ux": "UI design",
              "release": "rollout", "operations": "incidents or resources", "handover": "delivery docs"}
+    # Existing markers must match the exact text produced for their package.
+    if "dev-qa-triage" in names and (version is None or version >= (0, 12, 0)):
+        roles["qa-triage"] = "QA reports, bug triage or disputed defects"
+        roles["debugging"] = "diagnose or fix failures"
+    if "dev-solution" in names and (version is None or version >= (0, 7, 0)):
+        roles["review"] = "code review or acceptance"
+        topic = ("proposed architecture or design review" if version is None or version >= (0, 13, 0)
+                 else "architecture design or review")
+        roles["solution"] = (f"{topic}, module/API/schema/transaction design, "
+                             "non-functional requirements or change impact")
+    if "dev-review" in names and (version is None or version >= (0, 13, 0)):
+        roles["review"] = "code or diff review (including architecture, SQL and tests) or acceptance"
+    if version is None or version >= (0, 14, 0):
+        roles["security"] = "backend security controls and evidence"
+        roles["release"] = "deployment, pipeline permissions or rollback"
+    if version is None or version >= (0, 15, 0):
+        roles["database"] = "ERD, SQL, ORM, transactions, ETL, data quality or reconciliation"
+    standards = ""
+    if "dev-code-standards" in names and (version is None or version >= (0, 8, 0)):
+        roles["code-standards"] = "learn, refresh or audit coding standards"
+        standards = (f"Before coding, planning or review read matching rules in {bindings.STANDARDS_PATH} if unlinked. "
+                     "Verify MUST sources. INFERRED is advisory. ")
     table = ", ".join(f"{role} -> dev-{name}" for name, role in roles.items()
                       if "dev-" + name in names)
     body = (f"## Custom Dev Skills\n\nFor each development request choose the closest match from "
             f"{TARGETS[agent]}/skills/ unless the user specifies one. Skip trivial edits. "
             f"Load only its SKILL.md and needed references or handoffs. {table}. "
-            "Keep review and planning read-only.\n").encode()
+            f"{standards}Keep review and planning read-only.\n").encode()
 
     return body if legacy else START + b"\n" + body + END + b"\n"
 
@@ -138,9 +172,14 @@ def owners(files):
     return {key.split("/")[0] for key in files if "/" in key}
 
 
+def package_rule(agent, files):
+    version = tuple(map(int, json.loads(files[RECEIPT])["version"].split(".")))
+    return routing_rule(agent, owners(files), version=version)
+
+
 def update_rule(data, agent, old, new, requested, check):
-    previous = routing_rule(agent, owners(old))
-    desired = routing_rule(agent, owners(new)) if new else b""
+    previous = package_rule(agent, old) if old else routing_rule(agent, set())
+    desired = package_rule(agent, new) if new else b""
     plain_rule = routing_rule(agent, owners(old), legacy=True)
     if START + b"\r\n" in data or (START not in data and b"\r\n" in data):
         previous = previous.replace(b"\n", b"\r\n")
@@ -245,6 +284,15 @@ def plan_install(package, project, agent="standard", check=False, expected=None,
         plain(path)
         require(not path.exists(), f"Existing file or private skill: {name}")
     changes = {}
+    if "dev-code-standards/references/record.md" in new:
+        standards = bindings.local(project, bindings.STANDARDS_PATH)
+        require(not standards.parent.exists() or standards.parent.is_dir(),
+                f"Invalid standards directory: {standards.parent}")
+        if standards.exists():
+            require(standards.is_file(), f"Invalid project standards: {standards}")
+        else:
+            require(not check, f"Missing project standards: {standards}")
+            changes[standards] = (None, STANDARDS_SEED)
     for key in sorted(set(old) | set(new)):
         path = bindings.local(target, key)
         require(key in old or not path.exists(), f"Existing file or private skill: {path}")
@@ -257,7 +305,7 @@ def plan_install(package, project, agent="standard", check=False, expected=None,
         after = update_rule(before or b"", agent, old, new, with_routing, check)
         if after != (before or b""):
             if new:
-                print(routing_rule(agent, owners(new)).decode())
+                print(package_rule(agent, new).decode())
             changes[guide] = (before, after or None)
     require(not check or not changes, "Optional routing rule absent or customized")
     return changes, target, old
@@ -266,7 +314,10 @@ def plan_install(package, project, agent="standard", check=False, expected=None,
 def commit_plans(plans, project, apply):
     changes = {}
     for batch, _, _ in plans:
-        require(not changes.keys() & batch.keys(), "Conflicting project files across agents")
+        for shared in changes.keys() & batch.keys():
+            require(shared == project / bindings.STANDARDS_PATH
+                    and changes[shared] == batch[shared] == (None, STANDARDS_SEED),
+                    "Conflicting project files across agents")
         changes.update(batch)
     if not changes:
         print("Verified existing package.")

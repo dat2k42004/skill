@@ -1,18 +1,7 @@
-### Step 1: Establish scope
-Identify the base and changed behavior, requirements, callers and constraints. Stay read-only.
+# Review one snapshot
 
-### Step 2: Review tests first
-Map changed behavior to assertions. Identify missing boundary and rejection cases. Explain which realistic regression each test would catch. Do not edit the snapshot to demonstrate it.
-
-### Step 3: Inspect implementation
-- Correctness — trace success, empty and invalid inputs, failures, state transitions, retries and concurrent updates.
-- Security — check access at the resource boundary, tenant isolation, validation, parameter binding, secrets and sensitive logs.
-- Performance — bound repeated queries, loops, memory growth and blocking calls. Distinguish measurements from risks.
-- Readability — check names, branching, duplicated logic and whether a simpler implementation preserves behavior.
-- Architecture — check public contracts and dependency direction. Use the boundary checklist for cross-module changes.
-
-### Step 4: Validate findings
-Check reachable inputs, callers, guards and tests. Separate pre-existing issues from regressions. Rank by severity and impact. Cite file and line, trigger, consequence and a concrete remedy. Report zero findings when appropriate.
-
-### Step 5: Check evidence
-Compare required checks with observed runs, reported results and gaps. Flag missing build or test evidence even when the author reports success.
+- Identify the requested base and target, including relevant staged, unstaged and untracked files for a working change. Record revisions or a digest of the supplied patch and paths. If the comparison is missing, ambiguous or empty, state the limit. Never invent a base.
+- For a focused request inspect only the named dimensions and their necessary context. For general review select code for executable changes, business for observable rules, architecture for boundaries, database for persistence, tests for changed behavior or checks, security for permissions or sensitive data and performance for cost-sensitive paths or speed claims. Use each applicable checklist once. No seven-way dispatch.
+- Compare approved scope with the diff, including omitted work. Separately check documented standards and approved exceptions. Cite the source for each axis. Mark missing sources unverified and dimensions outside scope unassessed. Neither passing axis implies the other.
+- Check assertions and trace reachable inputs through callers and guards. Distinguish introduced defects from existing debt. Report findings by severity with dimension, path and line or symbol, trigger, consequence, evidence and smallest correction or check. Deduplicate shared causes, retaining all affected rules.
+- If no material issues are found, say so within the reviewed scope. List evidence gaps separately. Recheck the snapshot before reporting. Invalidate affected conclusions if it changed.

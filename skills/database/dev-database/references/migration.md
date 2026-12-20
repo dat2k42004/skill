@@ -1,0 +1,6 @@
+# Plan or verify one schema transition
+
+- Separate analysis, drafting, baseline edits and execution. Record the exact request, object, source revision, target version and permitted action. For review inspect existing artifacts only. For drafting produce only the requested patch. Never rewrite applied history. An approved design alone authorizes none of these writes.
+- Inspect stored data, dependents, runner conventions, transactional DDL support, blocking locks and old/new reader compatibility. Compare an additive expansion with a coordinated outage. Identify the point where either option becomes irreversible.
+- For a backfill define stable key ranges, batch bounds, contention limits, a resumable checkpoint and reconciliation with concurrent writes. Test interruption and replay. Verify missing values, duplicates and totals before enforcing constraints. Defer removal until consumers switch and removal is authorized.
+- Plan rollback only where prior data and readers can be restored. Otherwise define forward repair or verified restore, stop criteria and ownership. Rehearsal requires separate explicit execution scope and a verified disposable target. Check both fresh and previous states. Report untested phases.

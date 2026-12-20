@@ -1,7 +1,5 @@
-# Pipeline, SQL and dbt changes
+# Implement a bounded pipeline change
 
-Use for transformations and data quality checks.
-
-- Identify the engine, dialect, source tables, output grain, keys, timezone, materialization and downstream consumers. Compare counts and join cardinalities on representative safe fixtures.
-- Check empty partitions, nulls, duplicates and late corrections. Run the same input twice and compare keys, counts and aggregates. Compare incremental and full results on isolated data where applicable.
-- In dbt projects inspect project selectors and existing ref/source dependencies. Check compiled SQL and run selected uniqueness, relationship and business tests against a verified non-production target. Compilation alone cannot verify row semantics. Do not start a full refresh or write to shared datasets implicitly.
+- Identify the affected model, source contracts, consumers, materialization and checkpoint owner. Record the row grain and key before edits. Reuse the selected data guide.
+- Limit changes to the requested pipeline stage. Inspect selectors, hooks and resolved output targets before authorized checks. Never trigger a schedule, shared write or full refresh implicitly.
+- Use the existing test cycle to compare the same batch twice, a late correction and a small full reference. Report the first differing key and distinguish compiled SQL from executed evidence.

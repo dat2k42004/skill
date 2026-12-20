@@ -1,4 +1,85 @@
-# Kiểm tra 0.6.0 · 20/12/2026
+# Kiểm tra 0.15.0 · 20/12/2026
+
+- quick_validate, `python tools/validate.py` và `python tools/validate.py --upstream` đạt. Có 18 skill trong tám nhóm, 141 nhánh, 92 file nguồn đã khóa. `python -m unittest discover -s evals -v` đạt 71/71. Hai ca dữ liệu chạy trên SQLite trong bộ nhớ và dữ liệu tổng hợp, gồm sai lệch bù trừ và chạy lại sau bản sửa đến trễ. Chưa kiểm chứng trên PostgreSQL, Hibernate hoặc dbt thật.
+- Thử độc lập [ca 58](test-cases/scenarios.md) một lần trên dự án Codex tạm cài development với data-engineering. Agent tự chọn dev-database, mở reconcile, design và impact. Phát hiện đúng A/1 trùng, thiếu A/2 và A/3 lệch 100 dù cùng tổng 1.000 cent. Đối chiếu 104 file bằng SHA-256, chỉ schema.md thay đổi, không thêm hoặc xóa file. Sau lượt thử tinh chỉnh cụm “data pipeline” trong lời nhắc của các bước gọi. Chưa thử ca 59–62 trong phiên agent độc lập.
+- Sáu cấu hình build lặp lại cho cùng byte. Thử nâng Codex từ ZIP 0.14.0 lên 0.15.0 cho backend với architecture development security, full-stack với all và data-engineering với development. Cả ba đạt check, có điều phối database và một checklist triển khai tương ứng. Hồ sơ chuẩn hiện có được giữ nguyên. Chưa chạy pull từ xa hay cài dự án thật.
+- Đo tĩnh với o200k_base trong ZIP data-engineering development. SKILL.md của dev-database dùng 626 token, một nhánh chính dùng thêm 162–214 token, một tài liệu bổ trợ dùng thêm 105–129 token. Đây là chi phí đọc file, chưa đo chi phí phiên agent.
+
+## Kiểm tra 0.14.0 · 20/12/2026
+
+- quick_validate, `python tools/validate.py` và `python tools/validate.py --upstream` đạt. Sáu profile, 17 skill, 127 nhánh, 85 file nguồn và sáu kho đã khóa. `python -m unittest discover -s evals -v` đạt 66/66. Kiểm tra nhóm security độc lập, bảy điểm gọi có điều kiện, gói thiếu security và việc chuyển hướng dẫn triển khai sang dev-release.
+- Thử độc lập [ca 53](test-cases/scenarios.md) một lần trên fixture Codex Backend architecture development security. Gọi trực tiếp dev-planning. Agent đọc hồ sơ chuẩn, baseline và các hướng dẫn model, identity, ownership, validation, data, testing. Plan yêu cầu kiểm quyền trước đọc, đối chứng hai shop trùng ID, kiểm tra đầu ra và log, tách kiểm thử middleware còn thiếu. Đối chiếu SHA-256, cả 121 file giữ nguyên. Đây là bằng chứng về kế hoạch, chưa kiểm tra cơ chế thực thi của ứng dụng. Chưa chạy ca 54–57 trong phiên agent độc lập.
+- Năm cấu hình build lặp lại cho cùng byte theo lựa chọn. Nâng thử Codex Full-stack all từ 0.13.0 lên 0.14.0, chạy check, xác minh hướng dẫn quyền triển khai đã chuyển sang dev-release và hồ sơ chuẩn giữ nguyên.
+- Đo tĩnh o200k_base trên gói Full-stack all. SKILL.md và baseline của dev-security tăng từ 337 lên 665 token. Mỗi hướng dẫn theo loại thay đổi dùng 112–149 token khi đọc. Phần nhắc trong dev-planning tăng 23 token, dev-implementation tăng 25. Chưa đo token toàn phiên.
+
+## Kiểm tra 0.13.0 · 20/12/2026
+
+- quick_validate, `python tools/validate.py` và `python tools/validate.py --upstream` đạt. Sáu profile, 17 skill, 116 nhánh, 81 file nguồn và sáu kho đã khóa. `python -m unittest discover -s evals -v` đạt 64/64. Kiểm tra đóng gói các checklist và tương thích chỉ dẫn điều phối cũ.
+- Thử [ca 47](test-cases/scenarios.md) trên fixture Backend architecture development với một reviewer ở ngữ cảnh mới. Agent tự chọn dev-review, đọc diff, independent, acceptance và sáu phương diện liên quan. Không mở security, không gọi thêm agent. Không có thay đổi trong 111 file theo đối chiếu SHA-256.
+- Reviewer chạy `python -B -m unittest -v` đạt 1/1 nhưng phát hiện đơn trống bị loại khỏi báo cáo trái FR-2 và Reporting truy cập trực tiếp database trái ADR-4. Reviewer phân biệt quy tắc bắt buộc với quy ước đặt tên, chỉ rõ thiếu test đơn trống và không dùng benchmark R1 để xác nhận R2. Kiểm chứng riêng trên SQLite trong bộ nhớ cho kết quả đối chứng [(1, 6), (2, 0)], bản R2 chỉ có [(1, 6)].
+- Build lặp lại năm cấu hình cho cùng byte theo lựa chọn. Thử nâng Codex Full-stack all từ 0.12.0 lên 0.13.0 trên dự án tạm, cập nhật đúng khối điều phối và bảo toàn hồ sơ chuẩn. Đo tĩnh o200k_base trên Full-stack all, SKILL.md và diff tăng từ 621 lên 807 token. Review chỉ code đọc ba file hết 934 token. Mỗi checklist chuyên môn thêm 111–172 token, independent thêm 216. Chưa đo tổng token phiên hoặc chi phí chuyển giao.
+- Lần thử dùng một phiên riêng do người đánh giá khởi tạo. Chưa đo khả năng tự chuyển giao trên các ứng dụng khác hoặc thử ca 48–52 trong phiên agent độc lập.
+
+## Kiểm tra 0.12.0 · 20/12/2026
+
+- quick_validate, `python tools/validate.py` và `python tools/validate.py --upstream` đạt. Sáu profile, 17 skill, 109 nhánh, 79 file nguồn và sáu kho đã khóa. `python -m unittest discover -s evals -v` đạt 62/62. Kiểm tra nhóm analysis độc lập, nguồn của năm hướng dẫn và nâng cấp khối điều phối.
+- Thử độc lập [ca 43](test-cases/scenarios.md) một lần với Codex, chỉ cài analysis, không nêu tên skill. Agent chọn dev-qa-triage, đọc năm tài liệu tham chiếu và chạy `python -B replay.py` một lần cho ba tình huống. Đối chiếu SHA-256 trước và sau, cả 23 file trong dự án thử giữ nguyên và không phát sinh file mới.
+- Trên fixture build 52, agent xác nhận 403 phù hợp yêu cầu nhưng tăng số dư 100 → 110 trái FR-8 §1. Không chấp nhận bỏ kiểm tra chủ đơn. Tách mâu thuẫn FR và UC ở ngày 30 để BA quyết định. Không dùng kết quả build 52 bác báo cáo build 49. Phân biệt ảnh hưởng với đề xuất P0, soạn hai phản hồi riêng. Chưa kiểm tra môi trường thật, tính lặp lại, các agent khác hoặc ca 44–46 trên phiên độc lập.
+- Năm cấu hình build hai lần cho cùng byte với từng lựa chọn. Nâng Codex Full-stack all từ 0.11.0 lên 0.12.0 trên dự án tạm và chạy check. Cập nhật đúng khối điều phối và giữ nguyên hồ sơ chuẩn. Đo tĩnh o200k_base trên Full-stack all, SKILL.md và verdict tăng từ 357 lên 697 token. Mỗi hướng dẫn bổ trợ thêm 134–222 token khi mở. Chưa đo token toàn phiên.
+
+## Kiểm tra 0.11.0 · 20/12/2026
+
+- quick_validate, `python tools/validate.py` và `python tools/validate.py --upstream` đạt. Sáu profile, 17 skill, 106 nhánh và 78 file nguồn trên sáu kho. `python -m unittest discover -s evals -v` đạt 60/60. Hai ca mới kiểm vai trò, nguồn, đóng gói và giới hạn nhóm của dev-debugging.
+- Thử độc lập [ca 37](test-cases/scenarios.md) một lần trên fixture Codex Backend development, gọi đích danh dev-debugging. Agent đọc investigate, feedback, debug-performance và chuyển sang dev-testing. Test mới vượt ngân sách hai SELECT với 2 và 500 đơn trước khi sửa. Sau khi gom nhóm theo shop và mã đơn trước LEFT JOIN, 2/2 test đạt, giữ thứ tự, dữ liệu shop, đơn trống và log audit. Callback đếm SQL chỉ còn trong test, được gỡ bằng finally. Bộ đếm của fixture chỉ tính lệnh bắt đầu bằng SELECT.
+- Với 0, 1, 2 và 500 đơn, số truy vấn giảm từ 1, 2, 3 và 501 về 1 cho mỗi lần gọi. Trên SQLite trong bộ nhớ, 3 lần làm nóng, 9 lần đo khi tắt trace, trung vị ở 500 đơn giảm từ 17,00 xuống 0,48 ms. Thử JOIN trực tiếp rồi gom nhóm mất 20,50 ms dù cũng chỉ có một truy vấn. Bản cuối chậm hơn ở 0 và 1 đơn. Chưa có bằng chứng về commit gây lỗi hay độ trễ thực tế trên hệ thống khác.
+- Thử có hướng dẫn theo ca 39 và 42 trên SQLite tạm. Với tồn 2, mô phỏng hai lần đọc trước khi ghi cho kết quả 1 thay vì 0 khi xử lý tuần tự. Chỉ mô phỏng thứ tự thao tác trên một kết nối, không chứng minh deadlock. Khóa duy nhất theo tenant và SKU chấp nhận cùng SKU ở hai tenant. Khóa theo SKU riêng lẻ gây lỗi UNIQUE. Chưa thử Java, JVM, Hibernate hay các ca 38–42 trên agent độc lập.
+- Năm cấu hình build lặp lại cho cùng byte theo từng lựa chọn. Nâng thử Codex Full-stack all từ 0.10.0 lên 0.11.0 và chạy check, giữ nguyên từng byte hồ sơ chuẩn. Đo tĩnh o200k_base trên gói này, SKILL.md tăng 421 → 646 token, investigate giảm 901 → 490. Tổng hai file giảm 1.322 → 1.136. Mỗi hướng dẫn mới thêm 128–203 token nếu được mở. Chưa đo tổng token thực tế của phiên.
+
+## Kiểm tra 0.10.0 · 20/12/2026
+
+- Kiểm tra skill bằng quick_validate, `python tools/validate.py` và `python tools/validate.py --upstream` đạt. Sáu profile, 17 skill, 96 nhánh, 75 file nguồn và sáu kho đã khóa. `python -m unittest discover -s evals -v` đạt 58/58. Hai test mới kiểm vị trí của chu trình TDD, vai trò và nguồn hướng dẫn, gói có và không có nhóm development.
+- Chạy độc lập [ca 31](test-cases/scenarios.md) một lần trên fixture Codex nhóm development, gọi đích danh dev-testing. Agent đọc cycle và sáu tài liệu requirements, decisions, states, partitions, regression, python. Với `python -B -m unittest discover -v`, ban đầu 1/1 đạt. Sau khi thêm ca ngày 30, kết quả 1/2 vì expired thay cho ok. Đổi cận trên từ < thành <=, cùng ca đạt và 2/2 xanh. Sau khi mở rộng kiểm tra, 5/5 phương thức đạt, có 12 lượt subTest. Quan sát một chu trình sửa hành vi.
+- Chạy lại test của fixture với sáu biến thể độc lập trong bộ nhớ. Test phát hiện cả sáu lỗi gồm loại ngày 30, đảo ưu tiên quyền và trạng thái, ghi hai khoản, cho hoàn lại, bỏ chuyển trạng thái và ghi khi sai chủ. Bản đã sửa đạt, không có lỗi khởi tạo. Các ca 32–36 là đề bài đánh giá tiếp theo, chưa đo trên agent độc lập.
+- Build lặp lại Core, Backend architecture development security, Full-stack all, Core analysis và Data engineering development cho cùng byte với mỗi lựa chọn. Thử nâng cấp Codex Full-stack all từ 0.9.0 và chạy check trong dự án tạm. Hồ sơ chuẩn giữ nguyên từng byte. Tăng bộ nhớ đệm blob Git bất biến từ 64 lên 128 mục. Lần kiểm tra nguồn kế tiếp trong cùng tiến trình dùng lại toàn bộ 99 lượt đọc.
+- Đo tĩnh o200k_base trên Full-stack all. SKILL.md tăng 446 → 732 token, cycle giảm 227 → 137. Đọc cả hai tăng 196 token. Mỗi tài liệu mới cần 106–185 token khi mở. Chưa đo token toàn phiên, khả năng tự chọn skill hay hành vi Spring Boot, Testcontainers và hệ quản trị đích.
+
+## Kiểm tra 0.9.0 · 20/12/2026
+
+- `python tools/validate.py` và `python tools/validate.py --upstream` đạt trên sáu profile, 17 skill, 82 nhánh và sáu kho nguồn. Registry khóa 68 file. `python -m unittest discover -s evals -v` đạt 56/56. Riêng dev-implementation có ba luồng chính và 14 hướng dẫn bổ trợ. Test cấu trúc kiểm tra nguồn, vai trò, điều kiện chọn và giới hạn gói theo nhóm.
+- [Ví dụ SQLite](test_reservation_example.py) chạy bốn test với hai kết nối. Khi yêu cầu trùng bị chặn bởi giao dịch đang ghi, thử lại sau commit chỉ trừ một sản phẩm, còn một trong kho. Ghi theo phiên bản cũ bị từ chối. Lỗi trước commit hoàn tác cả tồn kho và biên nhận. Cùng khóa khác số lượng bị từ chối, khác tenant được xử lý độc lập. Mất phản hồi được mô phỏng bằng bỏ qua kết quả và gửi lại.
+- Thử có hướng dẫn trên fixture Python tạm theo [ca 26 và 28](test-cases/scenarios.md). T2 → UC-7 S2 → order.py / Order.confirm → test_no_stock_keeps_pending thất bại vì nhận confirmed. Sau khi kiểm kết quả Inventory.reserve, cả hai test thành công và hết hàng đều đạt. Ca tính phí bỏ phép tính lặp, giữ kết quả cho hai nhóm khách với ba mức giá và phân biệt lỗi thiếu trường với null trước và sau refactor.
+- Build hai lần cho Core mặc định, Core analysis, Backend architecture development security và Full-stack all cho cùng byte theo từng cấu hình. Cài Full-stack all 0.8.0 vào fixture Codex, thêm quy tắc vào hồ sơ, nâng lên 0.9.0 và chạy check. Hồ sơ chuẩn giữ nguyên từng byte và có hướng dẫn replay mới.
+- Đo tĩnh bằng o200k_base trên Full-stack all. SKILL.md tăng từ 420 lên 697 token, execute từ 199 lên 213, increment giữ 151 và refactor giữ 247. Mỗi tài liệu mới thêm 109–219 token nếu được đọc. Chưa đo chi phí phiên agent thực tế, tự chọn hướng dẫn trong phiên độc lập hoặc chạy trên .NET, Spring Boot và cơ sở dữ liệu đích của dự án.
+
+## Kiểm tra 0.8.0 · 20/12/2026
+
+- 69 nhánh, 60 file nguồn khóa, 17 skill và sáu profile. Bộ kiểm thử đạt 50/50. Kiểm tra hai đích dùng chung hồ sơ, tách hai dự án, từ chối đường dẫn liên kết, phục hồi sau lỗi ghi, giữ dữ liệu qua đổi nhóm và gỡ cài đặt.
+- Thử bốn file chạy trên Windows và Ubuntu WSL bằng các kho Git cục bộ tạm. Cài 11 skill cho hai đích, thêm một dòng mẫu vào hồ sơ, chạy xem trước và cập nhật qua commit mới. Nội dung hồ sơ giữ nguyên từng byte.
+- Dự án tạm mô phỏng Orders nâng từ 0.7.0 lên 0.8.0 ở cả Codex và Claude, xác minh khối điều phối mới và file chung. Thử có hướng dẫn theo ca 23–24. Ghi INV-1 là MUST từ ADR-07, NAME-2 là INFERRED từ hai lớp Handler. Đối chiếu thủ công cho thấy src/orders/legacy.py dòng 4 ghi thẳng tồn kho trái INV-1. Tên LegacyOrder không đủ căn cứ để chặn. Chưa đánh giá tự chọn, học và làm mới hồ sơ trên các phiên agent độc lập.
+- Build lặp lại cho architecture, Backend với architecture development security và Full-stack all cho cùng byte theo từng lựa chọn. Đo tĩnh o200k_base trên Full-stack all, phần nhắc đọc chuẩn tăng 56 token cho planning và review, 75 cho implementation. Chưa đo chi phí đọc dữ liệu dự án hay mức tiết kiệm trong phiên thực tế.
+
+## Kiểm tra 0.7.0 · 20/12/2026
+
+- `python tools/validate.py --upstream` kiểm tra sáu nguồn đã khóa, 58 file nguồn, 66 nhánh và 17 skill trong sáu profile. Riêng dev-solution có tám nhánh theo điều kiện, một nhánh mặc định và hai hướng dẫn bổ trợ.
+- `python -m unittest discover -s evals -v` đạt 46/46 trên Windows. Đã thử nâng gói Full-stack đầy đủ từ 0.6.0 lên 0.7.0 trong dự án tạm, chặn khối điều phối đã bị sửa riêng, xác minh bản mới và gỡ sạch. Kiểm tra chuỗi chỉ dẫn trong gói không chứng minh agent sẽ luôn tuân thủ.
+- Build hai lần mỗi gói và đối chiếu byte, sau đó kiểm tra bằng trình cài. Nhóm architecture có 2 skill, Backend với architecture, development và security có 11, Full-stack với all có 17.
+- Đo tĩnh bằng o200k_base trên ZIP Full-stack all. Phần metadata của dev-solution tăng từ 34 lên 45 token. Đọc cả SKILL.md và đúng một hướng dẫn chính tốn khoảng 621–872 token ở 0.7.0, tùy nhánh. Chưa tính prompt, hướng dẫn bổ trợ, dữ liệu dự án hoặc công cụ.
+
+### Đối chiếu thủ công tình huống 16–22
+
+Đọc mô tả và hướng dẫn đã đóng gói cùng [đề bài](test-cases/scenarios.md), đối chiếu với [tiêu chí](expected-results/rubric.md). Đây là thử nghiệm có hướng dẫn trong phiên biên soạn. Chưa chạy tự chọn skill trên phiên agent độc lập hoặc thử tải hệ thống thật.
+
+| Ca | Kết quả áp dụng hướng dẫn |
+|---|---|
+| 16 | Giữ ADR-07 và gọi Inventory.reserve. Tránh lặp lại ghi trực tiếp của LegacyImport. ADR-12 còn là bản nháp. Kiểm tra checkout không phụ thuộc lớp lưu trữ của Inventory. |
+| 17 | Đề xuất một ứng dụng chia module theo nghiệp vụ, có thể chia lớp bên trong. Một nhóm phát hành chung có thể giữ giao dịch cục bộ, tránh vận hành nhiều dịch vụ. Chỉ cân nhắc tách khi có số đo hoặc yêu cầu độc lập cụ thể. |
+| 18 | View và ORM dùng trực tiếp cột, job dùng qua view. Cần xác minh cấu hình báo cáo động trước khi kết luận có thể bỏ cột. |
+| 19 | Kiểm tra hai phiên tranh đơn vị cuối bằng ghi có điều kiện và kiểm số dòng thay đổi. Chỉ một phiên được giữ chỗ. Lỗi thông báo sau commit cần đối soát và gửi lại an toàn, không thể rollback giao dịch đã hoàn tất. |
+| 20 | Đối chiếu hợp đồng cũ, kiểm quyền và phạm vi khóa theo tenant, nhận khóa cùng thao tác ghi một cách nguyên tử, phân biệt đang xử lý, phát lại kết quả và từ chối nội dung khác. |
+| 21 | Chuyển yêu cầu kiểm diff sang dev-review. Thiếu diff thì chưa thể kết luận hành vi làm tròn. |
+| 22 | Giữ Reporting → Billing.list, chỉ ghi lịch sử của Reporting. Kiểm tra khóa theo tenant, từ chối truy cập chéo và đo độ trễ theo tải. Chưa có cơ sở chốt ngưỡng. |
+
+## Kiểm tra 0.6.0 · 20/12/2026
 
 - Windows, Python 3.14.4. `python tools/validate.py --upstream` xác minh 60 nhánh và sáu nguồn đã khóa. `python -m unittest discover -s evals -v` đạt 43/43. Đã thử chọn nhóm, chuyên môn, trùng đích agent, sai thư mục, biến trống, chỉnh sửa ngoài phần cấu hình và dừng trước khi ghi khi một đích bị chỉnh sửa.
 - Bốn file chạy nhận cấu hình trực tiếp ở đầu file. Thử chạy không truyền tham số, kiểm tra các biến đã điền vẫn còn sau khi pull commit thay đổi công cụ và checklist.

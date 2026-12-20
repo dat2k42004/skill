@@ -1,6 +1,8 @@
-# Choose controls for changed data paths
+# Minimum backend checklist
 
-1. Identify the data classification, actors, action, session lifetime and owner or tenant boundary. Check authorization server-side at the resource, including background paths.
-2. Specify validation of input shape and limits, parameterized data access, context-appropriate output encoding, safe error mapping and request protections appropriate to the authentication model.
-3. Check secret storage, sensitive log fields, retention, dependency changes, external response validation and bounded retries. Use approved platform facilities.
-4. On isolated fixtures verify allowed access, denial across roles and tenants, invalid input and unchanged state on denial. Tie checks to the project's security baseline or applicable versioned ASVS requirements. Mark unverified controls explicitly.
+- Identify the actor, operation, protected data and trust boundary. Verify identity and session validity. Enforce action, resource ownership and tenant scope on the server before effects.
+- Validate allowed fields, types and bounds. Bind SQL values. Check the runtime identity has only necessary database access.
+- Limit API exposure and sensitive outputs. Keep secrets out of code, responses and telemetry. Review changed direct and transitive dependencies.
+- Pair an allowed case with relevant denial and invalid-input cases. Verify protected state and external effects remain unchanged on refusal. Record what was actually checked.
+
+For identity or privilege changes, shared tenant storage, financial operations, sensitive exports or project-designated critical paths, trace the flow and include explicit security tests in the main plan. Report each required control as verified, failed or unverified, with evidence and owner for gaps. Keep routine checks concise.

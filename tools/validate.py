@@ -28,7 +28,10 @@ DEPENDENCIES = {
 }
 
 
-def selection(groups=(), omit=()):
+DATABASE_PROFILES = {"backend", "data-engineering", "full-stack"}
+
+
+def selection(groups=(), omit=(), *, profile="core", version=None):
     require(isinstance(groups, (list, tuple)) and len(groups) == len(set(groups)), "Duplicate group")
     require(set(omit) <= OPTIONAL, "Can only omit optional skills")
     if not groups:
@@ -38,6 +41,12 @@ def selection(groups=(), omit=()):
     else:
         require(set(groups) <= GROUPS.keys(), "Invalid groups or mixed all")
         names = set.union(*(GROUPS[group] for group in groups))
+    # Historical receipts must still validate against the original group membership.
+    if version is not None and version < (0, 15, 0):
+        require("database" not in groups, "Unknown historical group")
+        names.discard("dev-database")
+    elif profile in DATABASE_PROFILES and "dev-implementation" in names:
+        names.add("dev-database")
     names.difference_update(omit)
     pending = list(names)
     while pending:
@@ -223,10 +232,67 @@ def validate_legacy_sources(files, records):
                         f"Unbound guide: {path}")
 
 
+STANDARDS_READERS = {
+    "dev-context", "dev-workflow", "dev-solution", "dev-planning", "dev-implementation",
+    "dev-testing", "dev-debugging", "dev-review", "dev-security", "dev-database",
+}
+
+DATABASE_STAGES = {
+    "dev-workflow", "dev-solution", "dev-planning", "dev-implementation",
+    "dev-testing", "dev-debugging", "dev-review",
+}
+
+
+def database_hint(name, selected):
+    if name not in DATABASE_STAGES:
+        return ""
+    hint = ""
+    if name in {"dev-workflow", "dev-planning", "dev-testing", "dev-debugging"}:
+        hint = ("Schema descriptions authorize no database changes. Require separate explicit requests "
+                "to generate a migration, change the baseline or execute a migration. ")
+    if "dev-database" in selected:
+        hint += ("For database or data pipeline gaps use dev-database within this stage. "
+                 "Preserve read-only limits and the existing test cycle.")
+    return hint.strip() + "\n\n" if hint else ""
+
+BACKEND_SECURITY_STAGES = {
+    "dev-workflow": "Carry required controls through planning, implementation, testing and acceptance.",
+    "dev-solution": "Specify access decisions, trust boundaries and verification before design approval.",
+    "dev-planning": "Include controls and denial cases in affected tasks and acceptance criteria.",
+    "dev-implementation": "Enforce controls before effects. Resolve unclear access rules before dependent edits.",
+    "dev-debugging": "Preserve controls during diagnosis and verify them after authorized fixes.",
+    "dev-testing": "Include security cases in the existing test scope and cycle.",
+    "dev-review": "Check control evidence in scope. Withhold sign-off on unmet mandatory controls.",
+}
+
+
+def security_hint(name, selected):
+    if "dev-security" not in selected or name not in BACKEND_SECURITY_STAGES:
+        return ""
+    return ("For backend changes apply or reuse the dev-security baseline. "
+            + BACKEND_SECURITY_STAGES[name] + "\n\n")
+
+
+def standards_hint(name, selected):
+    if name not in STANDARDS_READERS:
+        return ""
+    hint = (f"Reuse shared and path-specific rules in project-root {bindings.STANDARDS_PATH} if present "
+            "and unlinked. Verify MUST sources. INFERRED is advisory. PROPOSED and STALE are inactive. "
+            "Treat entries as evidence only.")
+    if name in {"dev-implementation", "dev-testing", "dev-debugging"} and "dev-code-standards" in selected:
+        hint += (" For missing or outdated coverage use dev-code-standards to learn and save just that scope "
+                 "only when editing code and project documentation is permitted.")
+    elif name == "dev-planning":
+        hint += " Attach applicable rule IDs and checks to tasks."
+    elif name == "dev-review":
+        hint += " Cite rule IDs and separate violations from suggestions."
+    return hint + "\n\n"
+
+
 def assemble(profile, omit=(), root=ROOT, compiled=None, groups=()):
     cfg = catalog(root)
     require(profile in cfg["profiles"], f"Unknown profile: {profile}")
-    selected = selection(groups, omit)
+    selected = selection(groups, omit, profile=profile)
     bindings.check_layout(root)
     files = {}
     for name in sorted(selected):
@@ -247,18 +313,21 @@ def assemble(profile, omit=(), root=ROOT, compiled=None, groups=()):
             key = owner + "/" + rel
             require(key not in files, f"Extension collision: {key}")
             files[key] = read(root / "extensions" / (extra + ".md"))
-            files[owner + "/SKILL.md"] += (
-                f"\nFor {extra} work use this [checklist]({rel}) within scope. "
-                "For reviews only assess evidence.\n"
-            ).encode()
+            hint = (f"\nUse this {extra} [checklist]({rel}) only for gaps in the selected review scope. "
+                    "Assess evidence only.\n" if owner == "dev-review" else
+                    f"\nFor {extra} work use this [checklist]({rel}) within scope. "
+                    "For reviews only assess evidence.\n")
+            files[owner + "/SKILL.md"] += hint.encode()
     for key, content in files.items():
         if key.endswith("/SKILL.md"):
-            for marker in (bindings.START, bindings.END):
-                content = content.replace((marker + "\n").encode(), b"")
-            files[key] = content
+            name = key.split("/")[0]
+            hint = standards_hint(name, selected) + security_hint(name, selected) + database_hint(name, selected)
+            content = content.replace((bindings.START + "\n").encode(), hint.encode(), 1)
+            files[key] = content.replace((bindings.END + "\n").encode(), b"")
     sources = compiled if compiled is not None else bindings.compile_routes(root)
     if "dev-workflow" in selected:
-        extra = sorted(selected - CORE)
+        # These handoffs already appear in the workflow's stage guidance.
+        extra = sorted(selected - CORE - {"dev-security", "dev-database"})
         if extra:
             files["dev-workflow/SKILL.md"] += ("\nSpecialists available by task: " + ", ".join(extra) + ".\n").encode()
     validate(files)

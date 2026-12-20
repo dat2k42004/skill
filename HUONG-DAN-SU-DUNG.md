@@ -1,4 +1,4 @@
-# Cài đặt và sử dụng Custom Dev Skills 0.6.0
+# Cài đặt và sử dụng Custom Dev Skills 0.15.0
 
 **Mở file chạy của hệ điều hành bạn dùng, điền các biến ở đầu file rồi lưu và chạy file đó.** Không truyền tham số trên dòng lệnh. Xem [ví dụ cài đặt](#3-cài-vào-dự-án) và [ví dụ cập nhật](#9-cập-nhật-dự-án-đã-cài).
 
@@ -41,7 +41,7 @@ Mọi biến ban đầu đều để trống. Chỉ sửa nội dung giữa hai 
 | `PROJECT` | Cả hai | Thư mục dự án cùng cấp, ví dụ `../sales-management` hoặc `../Sales Management`. Đường dẫn tính từ repo skill. |
 | `AGENTS` | Cả hai | Một hoặc nhiều agent, ví dụ `codex claude`. Xem bảng agent bên dưới. |
 | `MODE` | Cả hai | `apply` để ghi và kiểm tra ngay. `preview` để chỉ xem trước thay đổi ở dự án. Cả hai chế độ đều có thể tải nguồn và tạo ZIP, riêng update vẫn pull và chạy code mới. |
-| `SKILL_GROUPS` | Install | Một hoặc nhiều nhóm trong bảng dưới, hoặc `all` đứng riêng để cài đủ 17 skill. |
+| `SKILL_GROUPS` | Install | Một hoặc nhiều nhóm trong bảng dưới, hoặc `all` đứng riêng để cài đủ 18 skill. |
 | `DEV` | Install | Chọn một chuyên môn nếu có nhóm `development` hoặc `all`. Để trống khi chọn các nhóm khác. |
 | `ROUTING` | Install | `yes` thêm hướng dẫn tự chọn skill vào file quy tắc. `no` hoặc trống giữ nguyên cơ chế hiện tại. |
 | `RECONFIGURE` | Install | `yes` để thay cấu hình đang cài. `no` hoặc trống để cài mới. |
@@ -57,6 +57,7 @@ Xem [bảng tra từng skill và công việc](skills/README.md). Các thư mụ
 | analysis | dev-context, dev-design-analysis, dev-qa-triage, dev-clarify | QA báo lỗi ở ngày 30, FR và UC ghi khác nhau. Đối chiếu với code và hỏi tôi các điểm cần chốt trước plan. |
 | architecture | dev-solution, dev-code-standards | So sánh hai phương án xử lý import, tìm module mẫu và đề xuất chuẩn backend kèm cách kiểm tra. |
 | development | dev-workflow, dev-planning, dev-implementation, dev-testing, dev-debugging, dev-review | Tạo plan theo quyết định đã chốt. Chỉ rõ file, giới hạn thay đổi và test. |
+| database | dev-database | Đối soát doanh thu từng đơn giữa nguồn và báo cáo, chỉ ra khóa thiếu, thừa, trùng và sai giá trị. |
 | security | dev-security | Xác định yêu cầu phân quyền theo tenant và kiểm tra bảo vệ dữ liệu cho chức năng xuất báo cáo. |
 | ui-ux | dev-ui-ux | Thiết kế form nhập hàng, xử lý lỗi quyền, dữ liệu chưa lưu và thao tác bàn phím. |
 | operations | dev-release, dev-operations | Xác minh trạng thái theo môi trường, điều kiện dừng và cách khoanh vùng độ trễ tăng. |
@@ -75,7 +76,7 @@ Nhóm `development` có sáu skill và tự thêm `dev-context`, `dev-design-ana
 | `data-engineering` | Python, SQL, dbt, pipeline | Khóa dữ liệu, dữ liệu đến trễ, kiểm tra chạy lặp |
 | `devops` | Pipeline, CI/CD, vận hành | Quyền, tín hiệu lỗi, phục hồi |
 
-Chuyên môn thêm checklist cho `dev-implementation`, `dev-testing` và `dev-review`. Ví dụ `DEV` bằng `fe` thêm checklist frontend. Chọn thêm nhóm `ui-ux` nếu cần skill thiết kế giao diện. Tương tự, `DEV devops` và nhóm `operations` phục vụ hai nhu cầu riêng.
+Khi chọn `development`, các chuyên môn `be`, `backend`, `full-stack` và `data-engineering` tự thêm `dev-database` một lần. Checklist backend và data-engineering chỉ đặt trong `dev-implementation`. Frontend và devops giữ checklist cho cả triển khai, kiểm thử và review. Ví dụ `DEV` bằng `fe` thêm checklist frontend. Chọn thêm nhóm `ui-ux` nếu cần skill thiết kế giao diện. Tương tự, `DEV devops` và nhóm `operations` phục vụ hai nhu cầu riêng.
 
 ### Chọn agent
 
@@ -91,7 +92,7 @@ Các tên trỏ đến cùng thư mục dùng chung một cấu hình và chỉ 
 
 ## 3. Cài vào dự án
 
-Ví dụ cài 11 skill cho mỗi đích Codex và Claude Code. Chọn một trong hai hệ điều hành bên dưới. Điền vào phần biến có sẵn, giữ phần lệnh phía dưới. Chạy tại `workspace/skill`.
+Ví dụ cài 12 skill cho mỗi đích Codex và Claude Code. Chọn một trong hai hệ điều hành bên dưới. Điền vào phần biến có sẵn, giữ phần lệnh phía dưới. Chạy tại `workspace/skill`.
 
 **Windows** — mở [install.ps1](install.ps1), điền và lưu.
 
@@ -134,10 +135,13 @@ bash install.sh
 | Công việc | SKILL_GROUPS | DEV | Số skill mỗi đích |
 |---|---|---|---:|
 | Phản biện BA và QA | `analysis` | Để trống | 4 |
-| Backend và tổ chức code | `development architecture` | `backend` | 10 |
+| Backend và tổ chức code | `development architecture` | `backend` | 11 |
+| Backend có yêu cầu bảo mật | `architecture development security` | `be` | 12 |
+| Pipeline và đối soát | `development` | `data-engineering` | 9 |
+| Chỉ làm việc với dữ liệu | `database` | Để trống | 1 |
 | Frontend và UI/UX | `development ui-ux` | `fe` | 9 |
 | Triển khai, vận hành, bàn giao | `operations documentation` | Để trống | 3 |
-| Đủ bộ | `all` | `full-stack` | 17 |
+| Đủ bộ | `all` | `full-stack` | 18 |
 
 Nếu muốn xem trước, đặt `MODE` thành `preview`, chạy file và kiểm tra `Target`, `CREATE`, `UPDATE`, `REMOVE`. Đổi sang `apply` rồi chạy lại để ghi. Bộ chạy đồng bộ nguồn, kiểm tra binding, đóng gói, kiểm tra các đích trước khi ghi và xác minh lại từng đích. Khi thành công, mỗi đích báo `Verified existing package.`
 
@@ -169,7 +173,146 @@ Sau đó, nếu cần, bổ sung thông tin đã xác nhận vào file quy tắc
 - Không sửa [file sinh tự động]. Chỉ dùng [môi trường test].
 ```
 
-Không đưa mật khẩu, token hay chuỗi kết nối vào hướng dẫn. Nếu dùng nhiều agent, nên lưu thông tin chung trong một tài liệu dự án rồi dẫn đến đó từ các file quy tắc tương ứng. Phiên bản này chưa tự tạo và duy trì bộ nhớ dự án qua nhiều phiên.
+Không đưa mật khẩu, token hay chuỗi kết nối vào hướng dẫn.
+
+### Học và dùng lại tiêu chuẩn code
+
+**Lần đầu.** Chọn `SKILL_GROUPS` là `architecture development` và chọn `DEV` phù hợp, ví dụ `be`. Nếu chỉ muốn học và kiểm tra tiêu chuẩn, chọn `architecture` và để trống `DEV`. Khi dùng `all`, hai nhóm này đã có sẵn. Với dự án đã cài thiếu nhóm, dùng mục 8 và giữ lại các nhóm bạn đang dùng.
+
+Ở chế độ `apply`, bộ cài tạo bảng trống tại `<dự án>/.custom-dev/standards.md` nếu file chưa tồn tại. Bước cài không phân tích code. Mở dự án trong agent và gửi yêu cầu sau để học toàn bộ chuẩn một lần.
+
+```text
+$dev-code-standards Học và lưu tiêu chuẩn của dự án vào .custom-dev/standards.md.
+Đọc quy định dự án, ADR đã duyệt, cấu hình lint, CI, code mẫu và test.
+Tách chuẩn chung, backend, frontend và từng module. Ghi phạm vi, nguồn,
+cách kiểm tra, ngoại lệ và điểm thiếu bằng chứng. Chỉ sửa file tiêu chuẩn.
+```
+
+Skill khảo sát cách chia package, module và layer, cách đặt tên class, method, biến và đối tượng database, trách nhiệm từng thành phần, dependency và thành phần dùng chung. Phần backend gồm validation, xử lý ngoại lệ, logging, giao dịch, SQL và migration. Phần kiểm thử tách unit test và integration test.
+
+| Trạng thái | Cách dùng |
+|---|---|
+| `MUST` | Quy định đã được phê duyệt hoặc kiểm tra bắt buộc có nguồn xác minh. Chỉ áp dụng đúng phạm vi. |
+| `INFERRED` | Quy ước rút ra từ các ví dụ tương đồng. Dùng để giữ nhất quán, không chặn nghiệm thu chỉ vì khác mẫu. |
+| `PROPOSED` | Đề xuất đang chờ quyết định. |
+| `STALE` | Căn cứ đã đổi, mất hoặc mâu thuẫn. Kiểm tra lại trước khi dùng. |
+
+Ví dụ minh họa cho một dự án giả định
+
+| ID | Status | Scope | Rule | Evidence | Verification |
+|---|---|---|---|---|---|
+| ARCH-01 | MUST | src/orders/** | Chỉ truy cập tồn kho qua Inventory.reserve | docs/adr/07.md §2 đã duyệt | Kiểm tra import và các lệnh ghi trực tiếp vào bảng tồn kho |
+| NAME-02 | INFERRED | src/orders/** | Tên lớp xử lý lệnh kết thúc bằng Handler | CreateOrderHandler và CancelOrderHandler trong src/orders/ | So với lớp cùng trách nhiệm, báo khác biệt dưới dạng gợi ý |
+
+**Các phiên sau.** Giao việc bình thường. Khi skill coding được gọi, agent đọc quy tắc chung và phần liên quan đến file đang làm, kiểm tra căn cứ còn hiệu lực và chỉ khảo sát phần thiếu. Khi cả hai nhóm được cài và phạm vi cho phép sửa code cùng tài liệu, agent có thể bổ sung phần thiếu. Lập kế hoạch, tra cứu và review chỉ đọc. `ROUTING='yes'` thêm lời nhắc vào file quy tắc của agent. Dù tắt tùy chọn này, bản thân các skill coding đã có hướng dẫn tra cứu.
+
+**Kiểm tra vi phạm** trong phiên mới
+
+```text
+$dev-code-standards Audit src/orders theo hồ sơ đã lưu. Truy vết chiều phụ
+thuộc và nơi ghi dữ liệu. Nêu ID quy tắc, file, vị trí, tác động và cách sửa.
+Tách vi phạm bắt buộc khỏi khác biệt quy ước. Không sửa file.
+```
+
+**Khi quy định thay đổi**, ví dụ dự án đã thay ADR-07
+
+```text
+$dev-code-standards Đối chiếu ADR-07 mới với hồ sơ và chỉ cập nhật các
+quy tắc bị ảnh hưởng. Giữ nguyên ghi chú thủ công và các module khác.
+Báo ID đã đổi và những điểm còn cần xác nhận.
+```
+
+Hồ sơ thuộc dự án. Update, đổi nhóm và gỡ skill giữ nguyên file này. Các phiên dùng chung thư mục dự án thấy cùng nội dung. Nếu cần chia sẻ qua máy hoặc bản clone khác, quản lý hồ sơ trong repo dự án theo quy trình review của nhóm. Trình cài không tự commit, đồng bộ từ xa hay tự đánh giá đúng sai từng dòng. Giữ lint, kiểm thử kiến trúc và CI làm cơ chế chặn vi phạm thực tế.
+
+### Database và data-engineering với dev-database
+
+**Cài hoặc cập nhật.** Trong file install, chọn `SKILL_GROUPS='development'` và `DEV='data-engineering'` cho pipeline hoặc `DEV='be'` cho backend. Nếu chỉ cần làm việc với dữ liệu, chọn `SKILL_GROUPS='database'` và `DEV=''`. Trên PowerShell giữ dấu `$` trước tên biến. Chạy file như mục 3. Khi dự án đã cài `development` với backend, full-stack, data-engineering hoặc đã chọn `all`, sau khi bản mới có trên repo chỉ cần chạy update theo mục 9. Các cấu hình khác muốn thêm `database` thì dùng mục 8.
+
+**Cách chọn.** Agent mở một nhánh chính theo đầu ra. Khi một yêu cầu có hai đầu ra, chẳng hạn đối soát và cập nhật mô tả, agent tách phạm vi đọc và ghi của từng việc. Khi đã có kế hoạch, test hoặc review, agent dùng lại bằng chứng và chỉ mở phần còn thiếu. Quyết định kiến trúc đã duyệt vẫn có hiệu lực. `dev-testing` giữ một chu trình kiểm thử và `dev-review` chỉ đọc.
+
+| Khi cần | Nhánh | Kết quả mong đợi |
+|---|---|---|
+| Thiết kế CSDL | design | ERD, quan hệ, chuẩn hóa, kiểu dữ liệu, khóa và ràng buộc kèm ví dụ hợp lệ và vi phạm |
+| SQL | sql | Kiểm tra số dòng qua JOIN, CTE, GROUP BY, cửa sổ và phạm vi DML |
+| Tối ưu | optimize | Tách ước lượng và số đo thực tế, tìm điểm sai cardinality, so sánh chi phí index và partition |
+| Giao dịch | transaction | Hai phiên tranh chấp, mức cô lập, khóa, điều kiện retry, trạng thái sau commit hoặc rollback |
+| Migration theo yêu cầu | migration | Tương thích phiên bản, backfill có thể tiếp tục, đối soát và phương án phục hồi |
+| ORM | orm | Mapping, fetching, batching, số câu SQL, N+1, phân trang offset và cursor có khóa phân xử |
+| Mô hình kho | model | Grain của một dòng, fact và dimension hoặc hub, link, satellite theo kiến trúc đã chọn |
+| ETL, ELT, dbt | transform | Luồng nguồn đến đích, watermark, xử lý trùng và dữ liệu đến trễ, chạy lặp và so với kết quả đầy đủ trên mẫu |
+| Chất lượng | quality | Đo độ đầy đủ, hợp lệ, nhất quán và duy nhất theo khóa, phạm vi và ngưỡng được duyệt |
+| Đối soát | reconcile | Cùng kỳ và snapshot, so hai chiều theo khóa, số lần xuất hiện và giá trị, báo thiếu, dư, trùng, lệch |
+
+Mở thêm `impact` khi cần truy vết phụ thuộc. Chỉ dùng `postgres-review`, `postgres-plan` cho PostgreSQL và `jpa` cho Java Hibernate/JPA đã xác nhận. Không tự suy ra hệ quản trị từ profile.
+
+**Phạm vi migration.** Sửa mô tả schema hay ERD chỉ cho phép chỉnh tài liệu được yêu cầu. Hãy nêu rõ từng hành động muốn thực hiện. Tạo file migration, cập nhật schema gốc hoặc snapshot, chạy migration, backfill và rollback là các quyền riêng. Agent kiểm tra cả hook và cấu hình ORM có thể tự ghi. Chỉ chạy thử khi được yêu cầu trên môi trường cô lập dùng một lần. Không tự chạy trên dữ liệu dùng chung. Đây là chỉ dẫn cho agent. Dự án vẫn cần giới hạn quyền ghi bằng tài khoản và môi trường thực thi.
+
+Ví dụ prompt cho từng tình huống riêng biệt
+
+```text
+$dev-database Cập nhật ERD và mô tả trường source_version trong docs/schema.md theo FR2.
+
+$dev-database Đối soát doanh thu giữa events và mart theo shop, ngày UTC và order_id.
+Dùng phiên bản sự kiện mới nhất. Kiểm tra cả trường hợp cùng tổng nhưng lệch từng đơn.
+
+$dev-database Phân tích SQL sinh từ API danh sách đơn. So sánh offset và cursor
+khi nhiều đơn trùng created_at. Dùng log và plan đính kèm, chưa sửa code.
+
+$dev-database Tạo file migration cho FR2 theo quy ước dự án. Giữ nguyên schema
+gốc và snapshot. Chỉ viết file, chưa chạy. Nêu kế hoạch backfill và phục hồi.
+```
+
+### Bảo mật backend với dev-security
+
+Để áp dụng trong các bước phát triển, chọn `SKILL_GROUPS` bằng `architecture development security` và `DEV` bằng `be` trong file install. Cấu hình này cài 12 skill. Nếu chỉ cần kiểm tra biện pháp bảo vệ, chọn riêng `security` và để trống `DEV`. Chọn `be` riêng không cài thêm nhóm bảo mật.
+
+- Đã cài `security` hoặc `all` thì dùng update ở mục 9. Với nhóm `security` đứng riêng, chỉ có thể gọi trực tiếp skill đó.
+- Nếu dự án thiếu nhóm, làm theo mục 8 với `RECONFIGURE=yes`, giữ lại các nhóm đang dùng và thêm `security`. Không cần biến mới.
+- Từ 0.14.0, quyền runner, CI/CD, phát hành và rollback thuộc `dev-release`. Chọn thêm nhóm `operations` nếu cần các việc này.
+
+**Cách áp dụng vào công việc chính**
+
+Với backend, agent đọc hoặc dùng lại checklist nền cho đúng phạm vi và phiên bản. Khi cài cùng `security`, các skill dưới đây được bổ sung chỉ dẫn ngay trong bản cài nên không phụ thuộc vào việc gọi `dev-workflow` trước.
+
+| Giai đoạn | Yêu cầu |
+|---|---|
+| dev-workflow và dev-solution | Nêu ranh giới tin cậy, ai được làm gì, trên dữ liệu nào. Giữ các kiểm soát bắt buộc qua từng bước |
+| dev-planning | Đặt điểm kiểm tra và ca từ chối vào task liên quan |
+| dev-implementation và dev-debugging | Xác minh quyền trước tác động, giữ kiểm soát khi sửa lỗi. Làm rõ quyền chưa được quyết định trước khi sửa phần phụ thuộc |
+| dev-testing | Dùng chu trình kiểm thử hiện có, kiểm tra cả ca hợp lệ, từ chối và dữ liệu sau thao tác |
+| dev-review | Xác minh bằng chứng đúng phiên bản. Chưa xác nhận nghiệm thu nếu kiểm soát bắt buộc còn thiếu hoặc thất bại |
+
+Với luồng liên quan đến tiền, quyền truy cập, nhiều tenant, xuất dữ liệu nhạy cảm hoặc phạm vi dự án chỉ định, ghi rõ mã quy tắc, nơi thực thi, ca kiểm chứng, kết quả và người phụ trách điểm còn thiếu. Để các phiên sau dùng lại, lưu quy tắc có nguồn đã phê duyệt trong `.custom-dev/standards.md` theo mục 4. Ví dụ sau chỉ minh họa cho dự án đã có quy định SEC-01.
+
+| ID | Status | Scope | Rule | Evidence | Verification |
+|---|---|---|---|---|---|
+| SEC-01 | MUST | src/orders/** | Chỉ quản lý có quyền xuất của cửa hàng hiện tại được xuất đơn | docs/access.md §3, bản đã duyệt | Thử hai cửa hàng trùng mã đơn, từ chối sai quyền và kiểm tra log |
+
+**Chọn hướng dẫn chuyên sâu theo thay đổi**
+
+| Thay đổi | Tệp trong references | Cần xác minh |
+|---|---|---|
+| Xác thực và phân quyền | identity.md | Danh tính đã xác minh và chính sách cho từng hành động |
+| Chủ sở hữu và tenant | ownership.md | Đúng đối tượng, tenant và quyền trên từng đường truy cập |
+| Đầu vào | validation.md | Kiểu, giới hạn, trường cho phép và ràng buộc nghiệp vụ |
+| Phòng SQL injection | sql.md | Bind giá trị, ánh xạ lựa chọn cấu trúc SQL sang danh sách cho phép |
+| API | api.md | Hợp đồng, giới hạn, quyền trả về từng trường và xử lý yêu cầu lặp |
+| Session và token | session.md | Hiệu lực, làm mới, hết hạn, đăng xuất và thu hồi |
+| Secret | secrets.md | Nguồn cấp bí mật, quyền truy cập, thay thế và che dữ liệu |
+| Dữ liệu nhạy cảm | data.md | Giới hạn đầu ra, log, cache, sự kiện và dữ liệu xuất |
+| Quyền database | db-permissions.md | Tách vai trò runtime và migration, đối chiếu quyền thực tế |
+| Kiểm thử bảo mật | testing.md | Ca được phép, bị từ chối, tác động dữ liệu và bằng chứng còn thiếu |
+| Dependency | dependencies.md | Nguồn gói, phiên bản đã khóa, phụ thuộc gián tiếp và báo cáo hiện có |
+
+Ví dụ gọi trực tiếp trong chat
+
+```text
+$dev-security Kiểm tra thiết kế xuất đơn hàng nhiều tenant theo SEC-01.
+Đưa các kiểm soát bắt buộc vào tiêu chí nghiệm thu từng task.
+Chỉ dùng dữ liệu giả lập và nêu rõ các phần chưa đủ bằng chứng.
+```
+
+Chỉ dẫn này điều phối agent. Quyền thật vẫn do ứng dụng và database thực thi. Skill không tự thay đổi quyền, cài package hoặc tạo quy tắc chặn merge trong CI.
 
 ## 5. Gọi skill trong chat
 
@@ -185,9 +328,41 @@ Không đưa mật khẩu, token hay chuỗi kết nối vào hướng dẫn. N�
 
 Các dòng trên là **prompt gửi vào chat**, không chạy trong PowerShell. Gọi đích danh giúp chọn điểm bắt đầu. Khi sửa hành vi, skill chính vẫn có thể dùng thêm `dev-testing`. Nếu chỉ muốn phân tích, hãy ghi rõ “chưa sửa code”.
 
+### Đối chiếu báo cáo QA bằng dev-qa-triage
+
+Chọn `SKILL_GROUPS` bằng `analysis` và để trống `DEV` nếu chỉ cài nhóm này. Nếu muốn cả điều tra nguyên nhân và sửa lỗi, chọn `analysis development` kèm chuyên môn phù hợp. Với dự án đã có `analysis` hoặc `all`, dùng quy trình cập nhật ở mục 9.
+
+```text
+$dev-qa-triage Chuẩn hóa ticket QA-14 trong docs/qa/14.md.
+Đối chiếu FR-8, UC-5, các scenario và thiết kế API đã duyệt cho bản đang thử.
+Kiểm tra bằng chứng trên môi trường thử, dữ liệu trước và sau mỗi thao tác.
+Đánh giá severity, priority và giải pháp QA đề xuất.
+Soạn phản hồi riêng cho BA và QA. Chưa sửa code hay cập nhật ticket.
+```
+
+**Cách đọc kết quả**
+
+| Phần | Thông tin cần có |
+|---|---|
+| Báo cáo | Mã, triệu chứng, phiên bản ứng dụng và dịch vụ, môi trường, thời điểm, cờ tính năng, vai trò, dữ liệu ban đầu và các bước |
+| Đối chiếu | Tách kỳ vọng QA, quy tắc đã duyệt có mã và phiên bản, hiện tượng được báo và kết quả tái hiện. Ghi rõ bằng chứng do ai cung cấp và lệnh nào agent thực sự đã chạy |
+| Tái hiện | Số lần xảy ra trên số lần thử, ca đối chứng, phản hồi, trạng thái và tác động dữ liệu trước và sau. Che bí mật và thông tin cá nhân |
+| Tác động | Luồng, người dùng và dữ liệu đã xác minh bị ảnh hưởng. Tách rủi ro có thể lan rộng khỏi phạm vi đã biết |
+| Severity | Hậu quả nghiệp vụ, khả năng khôi phục và rủi ro mất dữ liệu |
+| Priority | Mức khẩn cấp dựa trên phạm vi, lịch phát hành, cách xử lý tạm và quyết định của người phụ trách. Không tự gán P0 từ severity |
+| Phản hồi | QA nhận kết quả kiểm chứng và cách thử lại. BA nhận quy tắc cần chốt và hệ quả. Đánh giá riêng đề xuất sửa và phương án thay thế khi cần |
+
+**Ví dụ** — QA mong API trả 200 khi người không phải chủ đơn yêu cầu hoàn tiền. Thiết kế đã duyệt yêu cầu 403 và số dư không đổi. Nếu tái hiện được 403 nhưng số dư tăng từ 100 lên 110, mã phản hồi đúng theo thiết kế còn thay đổi số dư là lỗi. Đề xuất bỏ kiểm tra chủ đơn vi phạm yêu cầu phân quyền. Có thể phản hồi như sau.
+
+> **Gửi QA** — Trên build 52, ca sai chủ trả 403 theo API v3 §E1. Số dư tăng 10 dù yêu cầu bị từ chối, trái FR-8 §1. Đề nghị giữ ca kiểm tra cả mã phản hồi và số dư khi kiểm thử lại.
+>
+> **Gửi BA** — FR-8 §2 cho phép đến hết ngày 30, UC-5 S1 ghi dưới 30 ngày. Với đơn hợp lệ đúng ngày 30, quy tắc nào áp dụng cho build 52? Quyết định này ảnh hưởng ca ngày 30. Lỗi thay đổi số dư khi bị từ chối đã có căn cứ riêng.
+
+Nếu thiếu bản được duyệt hoặc chưa tái hiện được đúng điều kiện, giữ mở phần đó và nêu bằng chứng cần bổ sung. Một lần chạy thành công trên bản khác không bác bỏ báo cáo cũ. Skill chỉ soạn nháp trong phiên, không gửi tin, cập nhật ticket hoặc tự chuyển sang sửa lỗi.
+
 ### Tám prompt có thể dùng ngay
 
-Thay tên chức năng, mã tài liệu và đường dẫn bằng dữ liệu của dự án. Các ví dụ dùng cú pháp Codex và giả định đã cài nhóm `development`.
+Thay tên chức năng, mã tài liệu và đường dẫn bằng dữ liệu của dự án. Các ví dụ dùng cú pháp Codex và giả định đã cài hai nhóm `analysis development`.
 
 #### 1. Tìm code và quy ước bằng dev-context
 
@@ -223,13 +398,67 @@ kiểm thử cho hành vi thay đổi, báo file đã sửa và lệnh đã ch�
 Không làm task khác, không commit hoặc push.
 ```
 
-#### 5. Viết test bằng dev-testing
+Ví dụ với nghiệp vụ có khả năng bị xử lý hai lần
+
+```text
+$dev-implementation Chỉ triển khai UC-07 bước giữ hàng theo docs/orders.md.
+Bám theo ADR-07 và hợp đồng API hiện tại. Kiểm tra hai đơn cùng mua
+sản phẩm cuối, gửi lại cùng yêu cầu khi mất phản hồi và lỗi giữa hai lần ghi.
+Báo phương thức, test tương ứng và số lượng tồn cuối mỗi ca.
+```
+
+Chọn nhóm `development` kèm chuyên môn `DEV` phù hợp, ví dụ `be` cho backend. Chọn thêm `architecture` nếu cần dùng `dev-solution` hoặc `dev-code-standards` để chốt thiết kế hay học chuẩn dự án. Khi đã có hồ sơ chuẩn, agent tra các quy tắc áp dụng cho phần code đang sửa.
+
+Agent chọn một luồng chính theo yêu cầu refactor, task trong plan hoặc thay đổi nhỏ. Các tài liệu bổ trợ nằm sẵn trong gói. Agent đối chiếu code, cấu hình và phiên bản dependency để mở phần cần thiết. Hướng dẫn riêng hiện có cho Python, ASP.NET Minimal API, EF Core, Java Spring Boot và Hibernate/JPA. Ví dụ dùng EF Core với controller thì chỉ tra EF Core khi cần chi tiết ORM. Không cần khai báo framework hay tải thêm upstream khi chạy.
+
+Kết quả cần có đường dẫn từ quy tắc đến file, class hoặc hàm, nhánh xử lý và test. Khi thiếu quyết định ảnh hưởng kết quả, chẳng hạn cho phép ghi một phần hay phải rollback cả lô, agent nêu điểm vướng và tiếp tục phần độc lập. Nếu chỉ chạy mô phỏng, báo rõ phần còn phải kiểm tra trên hệ quản trị dữ liệu đích.
+
+#### 5. Kiểm thử bằng dev-testing
+
+Chọn nhóm `development` và chuyên môn `DEV` như mục cài đặt. Không cần khai báo framework kiểm thử. Chọn phạm vi bằng cách nói rõ kết quả muốn nhận.
+
+| Bạn cần | Cách giao việc | Agent dừng ở đâu |
+|---|---|---|
+| Thiết kế test | Chỉ lập bảng test từ FR và use case | Đưa ca và điểm chưa rõ, không ghi file hay chạy test |
+| Đánh giá độ phủ | Audit test của module và chỉ ra assertion yếu | Trả bằng chứng và ca còn thiếu, không sửa code |
+| Bổ sung test | Chỉ viết và chạy test | Báo cả ca thất bại, giữ nguyên code nghiệp vụ |
+| Chạy test có sẵn | Chỉ chạy bộ test chỉ định | Báo lệnh, kết quả và ca bỏ qua, không tự sửa lỗi |
+| Sửa hành vi | Cho phép sửa theo yêu cầu đã duyệt bằng TDD | Dùng một chu trình cho mỗi hành vi, giữ ca hồi quy |
+
+Ví dụ thiết kế từ yêu cầu
+
+```text
+$dev-testing Chỉ thiết kế test cho FR-8 và UC-5.
+Chỉ chủ đơn được hoàn tiền, đơn phải ở trạng thái paid và tuổi đơn
+là số ngày nguyên từ 0 đến hết 30. Sai chủ được xét trước trạng thái,
+sau đó mới xét tuổi đơn. Không hoàn hai lần.
+Lập bảng mã ca, nguồn, dữ liệu, hành động, kết quả và tác động dữ liệu.
+```
+
+Agent phân lớp tuổi đơn và kiểm tra các mốc −1, 0, 1, 29, 30, 31 với các điều kiện khác hợp lệ. Bảng quyết định cần có trường hợp vừa sai chủ vừa quá hạn để kiểm tra thứ tự từ chối. Với chuỗi hoàn thành công rồi gửi lại, đối chiếu trạng thái và số khoản hoàn. Nếu hai tài liệu bất đồng về ngày 30, đánh dấu riêng ca đó và tiếp tục phần đã rõ.
+
+Ví dụ viết test mà giữ nguyên code nghiệp vụ
 
 ```text
 $dev-testing Chỉ bổ sung và chạy test tạo sản phẩm theo UC-05.
 Kiểm tra mã trùng, dữ liệu biên, quyền tạo và dữ liệu sau khi từ chối.
 Không sửa code nghiệp vụ. Báo riêng test thất bại và test chưa chạy.
 ```
+
+Ví dụ đánh giá chất lượng test
+
+```text
+$dev-testing Audit các test của module thanh toán, chỉ đọc.
+Tìm test chỉ xác nhận mock được gọi, thiếu kiểm tra số dư hoặc rollback.
+Nêu file, rủi ro, bằng chứng và ca nhỏ nhất có thể bắt được lỗi.
+```
+
+Khi cho phép sửa hành vi, `cycle.md` là nguồn duy nhất điều phối Red → Green → Refactor. Nếu đã có ca tái hiện từ bước debug, agent dùng lại ca và kết quả còn hiệu lực. Các hướng dẫn bổ trợ giúp chọn đầu vào, mức kiểm thử và assertion. Không khởi động lại TDD theo từng nguồn hay từng tầng.
+
+- Unit test quan sát hành vi qua giao diện công khai. Integration test kiểm tra kết nối thật giữa API, database và dependency trong môi trường cô lập. Contract test đối chiếu cả consumer và provider, kể cả phiên bản còn hỗ trợ.
+- Kiểm thử chuyển trạng thái xét chuỗi sự kiện nghiệp vụ. Kiểm thử transaction xác nhận commit, rollback và tính nguyên tử qua kết nối độc lập. Một mock báo đã gọi rollback chưa chứng minh dữ liệu được khôi phục.
+- Với dữ liệu, đối chiếu từng khóa, số bản ghi, giá trị sau biến đổi và kết quả chạy lại. Với hồi quy, giữ ca tái hiện trong bộ test thường dùng.
+- Chỉ tra hướng dẫn Python, Spring Boot hoặc Java Testcontainers sau khi xác minh công nghệ và phiên bản của dự án. Khi thiếu môi trường, agent phải ghi rõ phần mô phỏng hoặc chưa kiểm tra.
 
 #### 6. Sửa lỗi bằng dev-debugging
 
@@ -239,6 +468,30 @@ Tái hiện lỗi trên dữ liệu thử, xác định nguyên nhân, viết te
 sửa tối thiểu rồi chạy lại ca lỗi và các test liên quan.
 ```
 
+Ví dụ chỉ điều tra hiệu năng
+
+```text
+$dev-debugging Danh sách đơn chậm sau khi nâng phiên bản.
+Chỉ điều tra trên dữ liệu thử, không sửa file.
+So sánh một đơn với 50 đơn, đếm truy vấn trên mỗi request,
+đối chiếu execution plan nếu có và báo điều gì còn chưa chứng minh.
+```
+
+Chọn nhóm `development` và `DEV` phù hợp như khi cài đặt. Agent chọn một luồng chính cho lỗi chập chờn, lỗi build hoặc điều tra nguyên nhân. Mở thêm hướng dẫn khi cần bằng chứng cụ thể.
+
+| Khi gặp | Hướng dẫn bổ trợ | Bằng chứng cần tìm |
+|---|---|---|
+| API trả sai kết quả | `debug-api.md` | Điểm khác biệt giữa request, hợp đồng, response và cách client đọc dữ liệu |
+| Dữ liệu thiếu, thừa hoặc sai | `debug-database.md` | SQL, kiểu tham số, khóa và ràng buộc, trạng thái trước và sau commit hoặc rollback |
+| Deadlock hoặc race condition | `debug-concurrency.md` | Thứ tự đọc ghi, chủ khóa, chuỗi chờ và kết quả so với chạy tuần tự |
+| Chậm hoặc N+1 | `debug-performance.md` | Số câu lệnh, kế hoạch thực thi và thời gian trên cùng tải thử |
+| Lỗi giữa module hoặc hệ thống | `debug-integration.md` | Lần chuyển giao đầu tiên làm thay đổi dữ liệu, mất phản hồi hoặc giao lặp |
+| Lỗi sau thay đổi | `debug-regression.md` | Cùng đầu vào trên bản tốt và bản lỗi, đối chiếu code, cấu hình, schema và dữ liệu |
+
+`feedback.md` hướng dẫn rút ngắn thời gian tái hiện lỗi. Khi chỉ yêu cầu điều tra, agent giữ nguyên file. Nếu được phép đo bằng mã tạm, agent đánh dấu riêng từng điểm đo, tránh dữ liệu nhạy cảm, dọn phần đã thêm kể cả khi chưa sửa được lỗi và kiểm tra lại khi không còn mã đo. Giữ nguyên log của dự án và test hồi quy. Khi được phép sửa, dùng lại ca lỗi với `dev-testing` đúng một lần.
+
+Các gói có `dev-debugging` đều chứa hướng dẫn Java. Agent xác minh module, phiên bản JDK và dependency đang dùng trước khi đọc `java-debugging.md` cho luồng thực thi, `java-diagnostics.md` cho CPU, bộ nhớ, GC hoặc luồng bị chặn và `java-hibernate-jpa.md` cho ORM tương ứng. Không cần thêm biến cấu hình Java. Chọn `DEV=be` không tự động kích hoạt các hướng dẫn này.
+
 #### 7. Nghiệm thu bằng dev-review
 
 ```text
@@ -246,6 +499,39 @@ $dev-review Chỉ review các thay đổi chưa commit của chức năng tạo 
 Đối chiếu UC-05, thiết kế và test. Xếp lỗi theo mức ảnh hưởng, dẫn file
 và dòng. Tách tiêu chí đạt, không đạt và chưa xác minh. Không sửa file.
 ```
+
+Chọn nhóm `development` và `DEV` phù hợp. Không cần đặt biến riêng cho reviewer. Có thể chọn một hoặc nhiều phương diện trong prompt. Nếu chỉ yêu cầu review chung, agent chọn theo phần thay đổi và rủi ro.
+
+| Phương diện | Khi nào dùng | Trọng tâm |
+|---|---|---|
+| Business | Đổi quy tắc nghiệp vụ, điều kiện hoặc trạng thái | Truy vết FR, use case, ngoại lệ và kết quả. Tìm phần sai, thiếu hoặc vượt phạm vi |
+| Architecture | Đổi module, layer, interface hoặc quyền sở hữu dữ liệu | Kiểm tra quyết định kiến trúc đã duyệt, chiều phụ thuộc và tương thích với bên gọi |
+| Code | Đổi logic, refactor | Tính đúng đắn, xử lý lỗi, tên, độ phức tạp và chi phí bảo trì |
+| Database | Đổi schema, SQL, ORM hoặc transaction | Tính chính xác dữ liệu, ràng buộc, index, ghi đồng thời, rollback và migration |
+| Test | Thay đổi hành vi hoặc bộ kiểm thử | Kiểm tra assertion, nhánh thiếu, mock và khả năng bắt hồi quy |
+| Security | Đổi phân quyền hoặc xử lý dữ liệu nhạy cảm | Quyền trên tài nguyên, cách ly tenant và bảo vệ dữ liệu trong phản hồi, log, cache |
+| Performance | Đổi đường xử lý tốn tài nguyên hoặc tuyên bố tăng tốc | Kiểm tra số truy vấn, kế hoạch, tải và số đo trước sau trên điều kiện tương đương |
+
+**Đọc kết quả.** Đặc tả trả lời tính năng có làm đúng việc đã duyệt hay không. Tiêu chuẩn trả lời cách triển khai có tuân thủ quy định dự án hay không. Agent tách hai kết luận này, nêu mã quy tắc, file và dòng, điều kiện gây lỗi, hậu quả và cách kiểm tra lại. Quy ước suy ra từ code chỉ là gợi ý. Khi thiếu tài liệu hoặc bằng chứng đúng phiên bản, ghi rõ phần chưa xác minh. Không suy ra hiệu năng tốt hơn chỉ vì giảm số câu SQL.
+
+Ví dụ review giới hạn phạm vi
+
+```text
+$dev-review Chỉ review Database và Test cho diff từ main đến bản hiện tại.
+Đối chiếu giao dịch giữ hàng, khóa duy nhất, rollback và ca gửi lại.
+Chỉ đọc, không mở thêm agent.
+```
+
+**Review độc lập.** Thay đổi nhỏ thường do một agent đọc trực tiếp. Với thay đổi như ghi tiền, phân quyền, migration khó đảo ngược hoặc phá vỡ hợp đồng công khai, ưu tiên một reviewer mới nếu ứng dụng hỗ trợ và có quyền. Người review nhận đúng phiên bản, diff, tài liệu được duyệt, quy định và bằng chứng gốc. Giữ riêng lịch sử trao đổi và kết luận trước đó để tránh định hướng reviewer. Không chỉnh sửa song song trên cùng phiên bản đang review.
+
+```text
+$dev-review Review thay đổi hoàn tiền từ release-2 đến HEAD.
+Cho phép dùng một reviewer độc lập với ngữ cảnh mới, chỉ đọc.
+Đối chiếu FR-8 và ADR-4. Kiểm tra bằng chứng nghiệm thu.
+Nếu không thể mở phiên riêng, trả nội dung bàn giao cho reviewer.
+```
+
+Nếu thiếu khả năng mở phiên độc lập, agent vẫn review tại chỗ và ghi rõ phần còn chờ. Khi quy trình dự án yêu cầu xác nhận độc lập, lượt tự kiểm tra không đủ để nghiệm thu. Khi chỉ yêu cầu xác minh hoàn thành, agent đối chiếu từng tiêu chí với lệnh kiểm tra, kết quả và phiên bản tương ứng. Review không tự sửa file, chạy migration, đăng nhận xét hoặc merge.
 
 #### 8. Phối hợp nhiều giai đoạn bằng dev-workflow
 
@@ -256,7 +542,7 @@ Nếu có mâu thuẫn nghiệp vụ, hỏi đúng điểm cần chốt và ti�
 Báo kết quả test và tiêu chí chưa xác minh. Không commit, push hoặc deploy.
 ```
 
-**Cách dùng hằng ngày.** Với việc nhỏ, giao trực tiếp mục tiêu. Muốn duyệt trước khi code, dùng lần lượt phân tích → lập kế hoạch → triển khai → review. Nếu đã có kế hoạch thì bắt đầu từ task cần làm. Không cần lần nào cũng nạp cả tám skill.
+**Cách dùng hằng ngày.** Với việc nhỏ, giao trực tiếp mục tiêu. Muốn duyệt trước khi code, dùng lần lượt phân tích → lập kế hoạch → triển khai → review. Nếu đã có kế hoạch thì bắt đầu từ task cần làm. Chỉ nạp những hướng dẫn cần cho yêu cầu hiện tại.
 
 ## 6. Bộ skill lấy hướng dẫn ở đâu?
 
@@ -265,6 +551,7 @@ Bản cài chạy độc lập với sáu repo nguồn. `SKILL.md` chọn một 
 |Prompt thử|File chính trong dev-testing|Nguồn|
 |---|---|---|
 |Dùng dev-testing chỉ chạy test hiện có, báo lỗi và không sửa file.|SKILL.md (đọc trực tiếp)|Superpowers, verification-before-completion|
+|Dùng dev-testing audit độ phủ kiểm thử của API, chỉ đọc.|references/audit.md|Awesome Copilot, test-gap-audit|
 |Dùng dev-testing thiết kế test phân quyền, chưa viết code.|references/strategy.md|Agent Skills, test-driven-development|
 |Dùng dev-testing làm TDD cho quy tắc tính phí đã chốt.|references/cycle.md|Superpowers, test-driven-development|
 

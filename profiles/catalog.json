@@ -32,9 +32,7 @@
   },
   "targets": {
     "backend": [
-      "dev-implementation",
-      "dev-testing",
-      "dev-review"
+      "dev-implementation"
     ],
     "frontend": [
       "dev-implementation",
@@ -42,9 +40,7 @@
       "dev-review"
     ],
     "data-engineering": [
-      "dev-implementation",
-      "dev-testing",
-      "dev-review"
+      "dev-implementation"
     ],
     "devops": [
       "dev-implementation",

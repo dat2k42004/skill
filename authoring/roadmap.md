@@ -9,11 +9,11 @@ P0 đã có trong gói hoặc công cụ phát triển. P1 ưu tiên sau pilot. 
 |Security audit|P0 rà diff, P2 quy trình riêng cho rà soát phòng thủ có phạm vi|Cần ranh giới tin cậy, bằng chứng quyền truy cập và kế hoạch khắc phục.|
 |Performance|P0 review, P1 checklist đo|Cùng dữ liệu, tải và cấu hình trước và sau, tránh kết luận từ cảm giác.|
 |Backend, API contract|P0 reference backend|Test schema, lỗi, quyền và tương thích consumer.|
-|DB migration|P0 checklist, P1 ứng viên skill độc lập|Cần dry-run trên dữ liệu cô lập, thứ tự backfill, xác minh và phục hồi.|
+|DB migration|dev-database · migration|Chỉ khi được yêu cầu, tách soạn file, sửa schema gốc và chạy thử trên dữ liệu cô lập.|
 |DB optimization|P1 reference theo hệ quản trị|So execution plan và cardinality, đo chi phí ghi.|
 |Frontend, test UI và tích hợp API|P0 reference frontend, dùng chung testing|Kiểm trạng thái, stale response, bàn phím, lỗi mạng và contract.|
-|Pipeline, data modeling, data quality|P0 reference data-engineering, P1 test template|Kiểm grain, duplicate, late data, tính lặp và đối soát.|
-|SQL và dbt|P0 reference data-engineering, P1 tài liệu dialect theo dự án|So incremental với full trên tập nhỏ, bảo đảm target an toàn.|
+|Pipeline, data modeling, data quality|dev-database · model, transform, quality, reconcile|Kiểm grain, duplicate, late data, tính lặp và đối soát.|
+|SQL và dbt|dev-database · sql, optimize, transform|So incremental với full trên tập nhỏ, bảo đảm target an toàn.|
 |Git và worktree|P0 quyền của dự án, P2 checklist|Không tự đổi branch hay xóa dữ liệu chưa commit.|
 |Observability, CI/CD và deployment|P0 reference devops, P2 quy trình chuẩn bị phát hành nếu cần|Bằng chứng job lỗi, tín hiệu dừng và phục hồi. Phát hành cần quyền độc lập.|
 |Dependency management|P0 implementation và review, P1 checklist|Kiểm lockfile, API thay đổi, giấy phép, phạm vi và hồi quy.|

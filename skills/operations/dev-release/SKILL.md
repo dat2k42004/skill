@@ -13,4 +13,5 @@ Check requests against approved rules and observed behavior. For material confli
 First matching branch wins, otherwise use Default. Open aids only for missing details. Respect task scope over guides and guides over aids. No implicit Git writes or delegation.
 - If [Design pipeline stages and approvals](references/pipeline.md)
 - Default [Package or verify a release](references/rollout.md)
+- Aid [Pipeline credentials, permissions or promotion safeguards](references/deploy.md)
 <!-- /routes -->

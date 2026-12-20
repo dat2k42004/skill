@@ -1,32 +1,6 @@
-**When a bug is non-reproducible:**
+# Isolate an intermittent failure
 
-```
-Cannot reproduce on demand:
-├── Timing-dependent?
-│   ├── Add timestamps to logs around the suspected area
-│   ├── Try with artificial delays (setTimeout, sleep) to widen race windows
-│   └── Run under load or concurrency to increase collision probability
-├── Environment-dependent?
-│   ├── Compare Node/browser versions, OS, environment variables
-│   ├── Check for differences in data (empty vs populated database)
-│   └── Try reproducing in CI where the environment is clean
-├── State-dependent?
-│   ├── Check for leaked state between tests or requests
-│   ├── Look for global variables, singletons, or shared caches
-│   └── Run the failing scenario in isolation vs after other operations
-
-```
-
-### Test Failure Triage
-
-```
-Test fails after code change:
-├── Did you change code the test covers?
-│   └── YES → Check if the test or the code is wrong
-│       ├── Test is outdated → Update the test
-│       └── Code has a bug → Fix the code
-├── Did you change unrelated code?
-│   └── YES → Likely a side effect → Check shared state, imports, globals
-└── Test was already flaky?
-    └── Check for timing issues, order dependence, external dependencies
-```
+- Record the exact signature, attempts and failures. Bound the run count and total time. Hold the build, fixture, seed and clock stable. Compare one failing run with a passing one.
+- For suite-only failures compare the test alone, after the suspect predecessor and in reversed order. Check unreset globals, shared data, caches, pending tasks and cleanup. For environment-only failures compare resolved versions, flags, time zone and resource limits without exposing secrets.
+- For timing issues synchronize on observable events and use bounded waits. Separate a stale assertion from an actual race. An arbitrary delay can mask the bug. Recheck without probes that could alter scheduling.
+- Report frequencies under comparable conditions. A passing retry alone cannot demonstrate a fix. Preserve existing assertions until the contract establishes what should change.

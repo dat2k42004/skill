@@ -133,7 +133,7 @@ def deploy(project, selections, apply, upgrade, routing=False):
             packages[key] = release["save"](filename, data), digest(data)
         package, sha = packages[key]
         print(agent, "profile", profile, "groups", groups or "(legacy core)",
-              "skills", ", ".join(sorted(selection(groups, omit))))
+              "skills", ", ".join(sorted(selection(groups, omit, profile=profile))))
         params = dict(package=package, project=project, agent=agent, expected=sha, with_routing=routing)
         plans.append(install.plan_install(**params, upgrade=upgrade))
         checks.append(params)

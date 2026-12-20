@@ -56,27 +56,129 @@ Ma trận nghiên cứu gốc ghi nhận cả ý tưởng lẫn quy trình đã 
 
 Các nguyên tắc tra cứu, giả thuyết, bằng chứng, phân rã và nghiệm thu dùng được trên nhiều stack. Ví dụ JS, công cụ trình duyệt, worktree và script shell cần thay bằng công cụ của dự án. Chi phí đọc tệp lớn xem ở danh mục. Chi phí lặp lớn nhất về mặt thiết kế đến từ việc gọi thêm người thực hiện, review và nạp lại tài liệu cho mỗi task. Đây là rủi ro cần đo, chưa có số liệu token. Chỉ dùng một biểu mẫu đối soát và checklist theo lĩnh vực. Kiến trúc được kiểm tại review dựa vào quy định dự án, không buộc một pattern.
 
-## Bổ sung 0.5.0
+## Bổ sung từ 0.5.0
 
-Các dòng sau là hướng dẫn biên soạn có nguồn gốc. Đối chiếu [registry](../routing/registry.json) để xem commit và điều kiện. Quy tắc chung áp dụng cả khi người dùng gọi một skill trực tiếp.
+Từ 0.15.0, dbt-transformation-patterns cung cấp ví dụ về fact và dimension. Phần Data Vault do dự án bổ sung theo yêu cầu. Đối chiếu định nghĩa [grain của Kimball](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/) và vai trò [hub, link và satellite trong AutomateDV](https://automate-dv.readthedocs.io/en/v0.9.2/worked_example/we_loading/). Hai tài liệu này phục vụ biên soạn, không phải dependency khi chạy. Hướng dẫn ORM và transaction rút nguyên tắc chung từ tài liệu JPA. Chỉ áp dụng API và cấu hình theo stack đã xác nhận.
+
+Dòng có số dòng L chỉ đoạn trích giữ nguyên từ nguồn. Các dòng còn lại chỉ hướng dẫn biên soạn dựa trên nguồn tương ứng. Đối chiếu [registry](../routing/registry.json) để xem commit và điều kiện. Quy tắc chung áp dụng cả khi người dùng gọi một skill trực tiếp.
 
 | Điểm vào | Nhánh | File gốc |
 |---|---|---|
 | dev-design-analysis | challenge (support) | [agent-skills · doubt-driven-development](../upstream/agent-skills/skills/doubt-driven-development/SKILL.md) |
 | dev-qa-triage | verdict (default) | [mattpocock-skills · triage](../upstream/mattpocock-skills/skills/engineering/triage/SKILL.md) |
+| dev-qa-triage | report (support) | [github-awesome-copilot · bug-reproduction-brief](../upstream/github-awesome-copilot/skills/bug-reproduction-brief/SKILL.md) |
+| dev-qa-triage | reproduce (support) | [mattpocock-skills · diagnosing-bugs](../upstream/mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md) |
+| dev-qa-triage | impact (support) | [wshobson-agents · incident-runbook-templates](../upstream/wshobson-agents/plugins/incident-response/skills/incident-runbook-templates/SKILL.md) |
 | dev-qa-triage | pushback (support) | [superpowers · receiving-code-review](../upstream/superpowers/skills/receiving-code-review/SKILL.md) |
 | dev-clarify | goal (primary) | [agent-skills · interview-me](../upstream/agent-skills/skills/interview-me/SKILL.md) |
 | dev-clarify | round (default) | [mattpocock-skills · grilling](../upstream/mattpocock-skills/skills/productivity/grilling/SKILL.md) |
-| dev-solution | api (primary) | [agent-skills · api-and-interface-design](../upstream/agent-skills/skills/api-and-interface-design/SKILL.md) |
+| dev-solution | impact (primary) | [github-awesome-copilot · sql-object-impact-analysis](../upstream/github-awesome-copilot/skills/sql-object-impact-analysis/SKILL.md) |
+| dev-solution | improve (primary) | [mattpocock-skills · improve-codebase-architecture](../upstream/mattpocock-skills/skills/engineering/improve-codebase-architecture/SKILL.md) |
 | dev-solution | migration (primary) | [agent-skills · deprecation-and-migration](../upstream/agent-skills/skills/deprecation-and-migration/SKILL.md) |
+| dev-solution | transaction (primary) | [github-awesome-copilot · java-hibernate-jpa · locking-transactions-caching.md](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md) |
+| dev-solution | database (primary) | [github-awesome-copilot · sql-code-review](../upstream/github-awesome-copilot/skills/sql-code-review/SKILL.md) |
+| dev-solution | api (primary) | [agent-skills · api-and-interface-design](../upstream/agent-skills/skills/api-and-interface-design/SKILL.md) |
+| dev-solution | module (primary) | [mattpocock-skills · codebase-design](../upstream/mattpocock-skills/skills/engineering/codebase-design/SKILL.md) |
+| dev-solution | quality (primary) | [wshobson-agents · slo-implementation](../upstream/wshobson-agents/plugins/observability-monitoring/skills/slo-implementation/SKILL.md) |
 | dev-solution | boundary (default) | [wshobson-agents · architecture-patterns](../upstream/wshobson-agents/plugins/backend-development/skills/architecture-patterns/SKILL.md) |
 | dev-solution | map (support) | [github-awesome-copilot · architecture-blueprint-generator](../upstream/github-awesome-copilot/skills/architecture-blueprint-generator/SKILL.md) |
-| dev-solution | improve (support) | [mattpocock-skills · improve-codebase-architecture](../upstream/mattpocock-skills/skills/engineering/improve-codebase-architecture/SKILL.md) |
+| dev-solution | web (support) | [wshobson-agents · api-design-principles](../upstream/wshobson-agents/plugins/backend-development/skills/api-design-principles/SKILL.md) |
+| dev-code-standards | audit (primary) | [agent-skills · code-review-and-quality](../upstream/agent-skills/skills/code-review-and-quality/SKILL.md) |
+| dev-code-standards | refresh (primary) | [github-awesome-copilot · generate-custom-instructions-from-codebase](../upstream/github-awesome-copilot/skills/generate-custom-instructions-from-codebase/SKILL.md) |
 | dev-code-standards | layout (primary) | [github-awesome-copilot · folder-structure-blueprint-generator](../upstream/github-awesome-copilot/skills/folder-structure-blueprint-generator/SKILL.md) |
-| dev-code-standards | standard (default) | [agent-skills · constraint-driven-development](../upstream/agent-skills/skills/constraint-driven-development/SKILL.md) |
-| dev-security | model (primary) | [github-awesome-copilot · threat-model-analyst](../upstream/github-awesome-copilot/skills/threat-model-analyst/SKILL.md) |
-| dev-security | deploy (primary) | [agent-skills · ci-cd-and-automation](../upstream/agent-skills/skills/ci-cd-and-automation/SKILL.md) |
+| dev-code-standards | standard (default) | [github-awesome-copilot · copilot-instructions-blueprint-generator](../upstream/github-awesome-copilot/skills/copilot-instructions-blueprint-generator/SKILL.md) |
+| dev-code-standards | record (support) | [agent-skills · constraint-driven-development](../upstream/agent-skills/skills/constraint-driven-development/SKILL.md) |
+| dev-implementation | refactor (primary) | [agent-skills · code-simplification L32-42,113-117,169,175-183](../upstream/agent-skills/skills/code-simplification/SKILL.md) |
+| dev-implementation | execute (primary) | [superpowers · executing-plans](../upstream/superpowers/skills/executing-plans/SKILL.md) |
+| dev-implementation | increment (default) | [agent-skills · incremental-implementation L115-124,143-145,211](../upstream/agent-skills/skills/incremental-implementation/SKILL.md) |
+| dev-implementation | api (support) | [agent-skills · source-driven-development L65-74,93-95](../upstream/agent-skills/skills/source-driven-development/SKILL.md) |
+| dev-implementation | mapping (support) | [agent-skills · spec-driven-development](../upstream/agent-skills/skills/spec-driven-development/SKILL.md) |
+| dev-implementation | service (support) | [wshobson-agents · architecture-patterns](../upstream/wshobson-agents/plugins/backend-development/skills/architecture-patterns/SKILL.md) |
+| dev-implementation | contract (support) | [wshobson-agents · api-design-principles](../upstream/wshobson-agents/plugins/backend-development/skills/api-design-principles/SKILL.md) |
+| dev-implementation | queries (support) | [wshobson-agents · sql-optimization-patterns](../upstream/wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md) |
+| dev-implementation | migration (support) | [wshobson-agents · database-migration](../upstream/wshobson-agents/plugins/framework-migration/skills/database-migration/SKILL.md) |
+| dev-implementation | transaction (support) | [github-awesome-copilot · java-hibernate-jpa · locking-transactions-caching.md](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md) |
+| dev-implementation | replay (support) | [agent-skills · api-and-interface-design](../upstream/agent-skills/skills/api-and-interface-design/SKILL.md) |
+| dev-implementation | failure (support) | [wshobson-agents · python-error-handling](../upstream/wshobson-agents/plugins/python-development/skills/python-error-handling/SKILL.md) |
+| dev-implementation | python (support) | [wshobson-agents · python-design-patterns](../upstream/wshobson-agents/plugins/python-development/skills/python-design-patterns/SKILL.md) |
+| dev-implementation | minimal (support) | [github-awesome-copilot · aspnet-minimal-api-openapi](../upstream/github-awesome-copilot/skills/aspnet-minimal-api-openapi/SKILL.md) |
+| dev-implementation | ef (support) | [github-awesome-copilot · ef-core](../upstream/github-awesome-copilot/skills/ef-core/SKILL.md) |
+| dev-implementation | spring (support) | [github-awesome-copilot · java-springboot](../upstream/github-awesome-copilot/skills/java-springboot/SKILL.md) |
+| dev-implementation | jpa (support) | [github-awesome-copilot · java-hibernate-jpa](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/SKILL.md) |
+| dev-testing | run (primary) | [superpowers · verification-before-completion](../upstream/superpowers/skills/verification-before-completion/SKILL.md) |
+| dev-testing | audit (primary) | [github-awesome-copilot · test-gap-audit](../upstream/github-awesome-copilot/skills/test-gap-audit/SKILL.md) |
+| dev-testing | strategy (primary) | [agent-skills · test-driven-development L175-186,234-248,303-312](../upstream/agent-skills/skills/test-driven-development/SKILL.md) |
+| dev-testing | cycle (default) | [superpowers · test-driven-development L71-73,113,121-124,130-132,168,176-181,195-202](../upstream/superpowers/skills/test-driven-development/SKILL.md) |
+| dev-testing | runner (support) | [agent-skills · test-driven-development L28-32](../upstream/agent-skills/skills/test-driven-development/SKILL.md) |
+| dev-testing | quality (support) | [superpowers · test-driven-development · writing-good-tests.md L157-169,171-184](../upstream/superpowers/skills/test-driven-development/writing-good-tests.md) |
+| dev-testing | patterns (support) | [agent-skills · test-driven-development · testing-patterns.md L16-31](../upstream/agent-skills/skills/test-driven-development/references/shared/testing-patterns.md) |
+| dev-testing | requirements (support) | [agent-skills · spec-driven-development](../upstream/agent-skills/skills/spec-driven-development/SKILL.md) |
+| dev-testing | partitions (support) | [github-awesome-copilot · breakdown-test](../upstream/github-awesome-copilot/skills/breakdown-test/SKILL.md) |
+| dev-testing | decisions (support) | [github-awesome-copilot · breakdown-test](../upstream/github-awesome-copilot/skills/breakdown-test/SKILL.md) |
+| dev-testing | states (support) | [github-awesome-copilot · breakdown-test](../upstream/github-awesome-copilot/skills/breakdown-test/SKILL.md) |
+| dev-testing | unit (support) | [mattpocock-skills · tdd](../upstream/mattpocock-skills/skills/engineering/tdd/SKILL.md) |
+| dev-testing | integration (support) | [agent-skills · test-driven-development](../upstream/agent-skills/skills/test-driven-development/SKILL.md) |
+| dev-testing | contract (support) | [agent-skills · api-and-interface-design](../upstream/agent-skills/skills/api-and-interface-design/SKILL.md) |
+| dev-testing | transaction (support) | [github-awesome-copilot · java-hibernate-jpa · locking-transactions-caching.md](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md) |
+| dev-testing | data (support) | [wshobson-agents · data-quality-frameworks](../upstream/wshobson-agents/plugins/data-engineering/skills/data-quality-frameworks/SKILL.md) |
+| dev-testing | regression (support) | [superpowers · test-driven-development](../upstream/superpowers/skills/test-driven-development/SKILL.md) |
+| dev-testing | python (support) | [wshobson-agents · python-testing-patterns](../upstream/wshobson-agents/plugins/python-development/skills/python-testing-patterns/SKILL.md) |
+| dev-testing | spring (support) | [github-awesome-copilot · spring-boot-testing](../upstream/github-awesome-copilot/skills/spring-boot-testing/SKILL.md) |
+| dev-testing | containers (support) | [github-awesome-copilot · java-testcontainers](../upstream/github-awesome-copilot/skills/java-testcontainers/SKILL.md) |
+| dev-debugging | intermittent (primary) | [agent-skills · debugging-and-error-recovery](../upstream/agent-skills/skills/debugging-and-error-recovery/SKILL.md) |
+| dev-debugging | localize (primary) | [agent-skills · debugging-and-error-recovery L91-101,190-196,198-199](../upstream/agent-skills/skills/debugging-and-error-recovery/SKILL.md) |
+| dev-debugging | investigate (default) | [superpowers · systematic-debugging L48-68,120-141,143-160,168-170,180-183,186-188](../upstream/superpowers/skills/systematic-debugging/SKILL.md) |
+| dev-debugging | tracing (support) | [superpowers · systematic-debugging · root-cause-tracing.md](../upstream/superpowers/skills/systematic-debugging/root-cause-tracing.md) |
+| dev-debugging | waiting (support) | [superpowers · systematic-debugging · condition-based-waiting.md L34-46,89-93](../upstream/superpowers/skills/systematic-debugging/condition-based-waiting.md) |
+| dev-debugging | defense (support) | [superpowers · systematic-debugging · defense-in-depth.md L14-18](../upstream/superpowers/skills/systematic-debugging/defense-in-depth.md) |
+| dev-debugging | feedback (support) | [mattpocock-skills · diagnosing-bugs](../upstream/mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md) |
+| dev-debugging | debug-api (support) | [agent-skills · api-and-interface-design](../upstream/agent-skills/skills/api-and-interface-design/SKILL.md) |
+| dev-debugging | debug-database (support) | [wshobson-agents · sql-optimization-patterns](../upstream/wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md) |
+| dev-debugging | debug-concurrency (support) | [github-awesome-copilot · java-hibernate-jpa · locking-transactions-caching.md](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md) |
+| dev-debugging | debug-performance (support) | [wshobson-agents · sql-optimization-patterns](../upstream/wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md) |
+| dev-debugging | debug-integration (support) | [superpowers · systematic-debugging](../upstream/superpowers/skills/systematic-debugging/SKILL.md) |
+| dev-debugging | debug-regression (support) | [mattpocock-skills · diagnosing-bugs](../upstream/mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md) |
+| dev-debugging | java-debugging (support) | [github-awesome-copilot · java-debugging](../upstream/github-awesome-copilot/skills/java-debugging/SKILL.md) |
+| dev-debugging | java-diagnostics (support) | [github-awesome-copilot · java-diagnostics](../upstream/github-awesome-copilot/skills/java-diagnostics/SKILL.md) |
+| dev-debugging | java-hibernate-jpa (support) | [github-awesome-copilot · java-hibernate-jpa](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/SKILL.md) |
+| dev-review | feedback (primary) | [superpowers · receiving-code-review L68-84,113-129](../upstream/superpowers/skills/receiving-code-review/SKILL.md) |
+| dev-review | acceptance (primary) | [superpowers · verification-before-completion L27-33,38-48](../upstream/superpowers/skills/verification-before-completion/SKILL.md) |
+| dev-review | diff (default) | [mattpocock-skills · code-review](../upstream/mattpocock-skills/skills/engineering/code-review/SKILL.md) |
+| dev-review | business (support) | [mattpocock-skills · code-review](../upstream/mattpocock-skills/skills/engineering/code-review/SKILL.md) |
+| dev-review | architecture (support) | [agent-skills · code-review-and-quality](../upstream/agent-skills/skills/code-review-and-quality/SKILL.md) |
+| dev-review | code (support) | [agent-skills · code-review-and-quality](../upstream/agent-skills/skills/code-review-and-quality/SKILL.md) |
+| dev-review | database (support) | [github-awesome-copilot · sql-code-review](../upstream/github-awesome-copilot/skills/sql-code-review/SKILL.md) |
+| dev-review | tests (support) | [github-awesome-copilot · test-gap-audit](../upstream/github-awesome-copilot/skills/test-gap-audit/SKILL.md) |
+| dev-review | security (support) | [agent-skills · security-and-hardening](../upstream/agent-skills/skills/security-and-hardening/SKILL.md) |
+| dev-review | performance (support) | [agent-skills · performance-optimization](../upstream/agent-skills/skills/performance-optimization/SKILL.md) |
+| dev-review | independent (support) | [superpowers · requesting-code-review](../upstream/superpowers/skills/requesting-code-review/SKILL.md) |
+| dev-database | migration (primary) | [wshobson-agents · database-migration](../upstream/wshobson-agents/plugins/framework-migration/skills/database-migration/SKILL.md) |
+| dev-database | reconcile (primary) | [github-awesome-copilot · sql-server-table-reconciliation](../upstream/github-awesome-copilot/skills/sql-server-table-reconciliation/SKILL.md) |
+| dev-database | quality (primary) | [wshobson-agents · data-quality-frameworks](../upstream/wshobson-agents/plugins/data-engineering/skills/data-quality-frameworks/SKILL.md) |
+| dev-database | transform (primary) | [wshobson-agents · dbt-transformation-patterns](../upstream/wshobson-agents/plugins/data-engineering/skills/dbt-transformation-patterns/SKILL.md) |
+| dev-database | model (primary) | [wshobson-agents · dbt-transformation-patterns · details.md](../upstream/wshobson-agents/plugins/data-engineering/skills/dbt-transformation-patterns/references/details.md) |
+| dev-database | design (primary) | [wshobson-agents · postgresql-table-design](../upstream/wshobson-agents/plugins/database-design/skills/postgresql-table-design/SKILL.md) |
+| dev-database | transaction (primary) | [github-awesome-copilot · java-hibernate-jpa · locking-transactions-caching.md](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/references/locking-transactions-caching.md) |
+| dev-database | orm (primary) | [github-awesome-copilot · java-hibernate-jpa · queries-pagination-batching.md](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/references/queries-pagination-batching.md) |
+| dev-database | optimize (primary) | [wshobson-agents · sql-optimization-patterns](../upstream/wshobson-agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md) |
+| dev-database | sql (default) | [github-awesome-copilot · sql-code-review](../upstream/github-awesome-copilot/skills/sql-code-review/SKILL.md) |
+| dev-database | impact (support) | [github-awesome-copilot · sql-object-impact-analysis](../upstream/github-awesome-copilot/skills/sql-object-impact-analysis/SKILL.md) |
+| dev-database | postgres-review (support) | [github-awesome-copilot · postgresql-code-review](../upstream/github-awesome-copilot/skills/postgresql-code-review/SKILL.md) |
+| dev-database | postgres-plan (support) | [github-awesome-copilot · postgresql-optimization](../upstream/github-awesome-copilot/skills/postgresql-optimization/SKILL.md) |
+| dev-database | jpa (support) | [github-awesome-copilot · java-hibernate-jpa](../upstream/github-awesome-copilot/skills/java-hibernate-jpa/SKILL.md) |
 | dev-security | baseline (default) | [agent-skills · security-and-hardening](../upstream/agent-skills/skills/security-and-hardening/SKILL.md) |
+| dev-security | model (support) | [github-awesome-copilot · threat-model-analyst](../upstream/github-awesome-copilot/skills/threat-model-analyst/SKILL.md) |
+| dev-security | identity (support) | [wshobson-agents · auth-implementation-patterns](../upstream/wshobson-agents/plugins/developer-essentials/skills/auth-implementation-patterns/SKILL.md) |
+| dev-security | ownership (support) | [agent-skills · security-and-hardening](../upstream/agent-skills/skills/security-and-hardening/SKILL.md) |
+| dev-security | validation (support) | [agent-skills · api-and-interface-design](../upstream/agent-skills/skills/api-and-interface-design/SKILL.md) |
+| dev-security | sql (support) | [github-awesome-copilot · sql-code-review](../upstream/github-awesome-copilot/skills/sql-code-review/SKILL.md) |
+| dev-security | api (support) | [agent-skills · security-and-hardening](../upstream/agent-skills/skills/security-and-hardening/SKILL.md) |
+| dev-security | session (support) | [wshobson-agents · auth-implementation-patterns](../upstream/wshobson-agents/plugins/developer-essentials/skills/auth-implementation-patterns/SKILL.md) |
+| dev-security | secrets (support) | [wshobson-agents · secrets-management](../upstream/wshobson-agents/plugins/cicd-automation/skills/secrets-management/SKILL.md) |
+| dev-security | data (support) | [agent-skills · security-and-hardening](../upstream/agent-skills/skills/security-and-hardening/SKILL.md) |
+| dev-security | db-permissions (support) | [github-awesome-copilot · sql-code-review](../upstream/github-awesome-copilot/skills/sql-code-review/SKILL.md) |
+| dev-security | testing (support) | [wshobson-agents · security-requirement-extraction](../upstream/wshobson-agents/plugins/security-scanning/skills/security-requirement-extraction/SKILL.md) |
+| dev-security | dependencies (support) | [wshobson-agents · dependency-upgrade](../upstream/wshobson-agents/plugins/framework-migration/skills/dependency-upgrade/SKILL.md) |
 | dev-ui-ux | visual (primary) | [github-awesome-copilot · web-design-reviewer](../upstream/github-awesome-copilot/skills/web-design-reviewer/SKILL.md) |
 | dev-ui-ux | system (primary) | [wshobson-agents · design-system-patterns](../upstream/wshobson-agents/plugins/ui-design/skills/design-system-patterns/SKILL.md) |
 | dev-ui-ux | screen (default) | [agent-skills · frontend-ui-engineering](../upstream/agent-skills/skills/frontend-ui-engineering/SKILL.md) |
@@ -85,6 +187,7 @@ Các dòng sau là hướng dẫn biên soạn có nguồn gốc. Đối chiếu
 | dev-ui-ux | style (support) | [nextlevelbuilder-ui-ux-pro-max-skill · ui-ux-pro-max](../upstream/nextlevelbuilder-ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max/SKILL.md) |
 | dev-release | pipeline (primary) | [wshobson-agents · deployment-pipeline-design](../upstream/wshobson-agents/plugins/cicd-automation/skills/deployment-pipeline-design/SKILL.md) |
 | dev-release | rollout (default) | [agent-skills · shipping-and-launch](../upstream/agent-skills/skills/shipping-and-launch/SKILL.md) |
+| dev-release | deploy (support) | [agent-skills · ci-cd-and-automation](../upstream/agent-skills/skills/ci-cd-and-automation/SKILL.md) |
 | dev-operations | incident (primary) | [wshobson-agents · incident-runbook-templates](../upstream/wshobson-agents/plugins/incident-response/skills/incident-runbook-templates/SKILL.md) |
 | dev-operations | postmortem (primary) | [wshobson-agents · postmortem-writing](../upstream/wshobson-agents/plugins/incident-response/skills/postmortem-writing/SKILL.md) |
 | dev-operations | resources (primary) | [agent-skills · performance-optimization](../upstream/agent-skills/skills/performance-optimization/SKILL.md) |
