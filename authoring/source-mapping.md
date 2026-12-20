@@ -64,6 +64,11 @@ Dòng có số dòng L chỉ đoạn trích giữ nguyên từ nguồn. Các dò
 
 | Điểm vào | Nhánh | File gốc |
 |---|---|---|
+| dev-context | resume (primary) | [agent-skills · context-engineering](../upstream/agent-skills/skills/context-engineering/SKILL.md) |
+| dev-context | memory (primary) | [agent-skills · context-engineering](../upstream/agent-skills/skills/context-engineering/SKILL.md) |
+| dev-context | checkpoint (primary) | [mattpocock-skills · handoff](../upstream/mattpocock-skills/skills/productivity/handoff/SKILL.md) |
+| dev-context | lessons (support) | [agent-skills · debugging-and-error-recovery](../upstream/agent-skills/skills/debugging-and-error-recovery/SKILL.md) |
+| dev-context | record (support) | [agent-skills · context-engineering](../upstream/agent-skills/skills/context-engineering/SKILL.md) |
 | dev-design-analysis | challenge (support) | [agent-skills · doubt-driven-development](../upstream/agent-skills/skills/doubt-driven-development/SKILL.md) |
 | dev-qa-triage | verdict (default) | [mattpocock-skills · triage](../upstream/mattpocock-skills/skills/engineering/triage/SKILL.md) |
 | dev-qa-triage | report (support) | [github-awesome-copilot · bug-reproduction-brief](../upstream/github-awesome-copilot/skills/bug-reproduction-brief/SKILL.md) |

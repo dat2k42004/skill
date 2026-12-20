@@ -51,6 +51,7 @@ def main():
     args = parser.parse_args()
     count, label = counter(args.encoding, args.estimate)
     with ZipFile(args.package) as package:
+        meta = json.loads(package.read("manifest.json"))
         custom = {}
         for path in package.namelist():
             if path.startswith("skills/dev-") and "/assets/" not in path:
@@ -97,7 +98,10 @@ def main():
                          ("handover", "delivery")]:
         if skill in custom:
             row(skill, [(count(custom[skill]) + count(custom[skill + "/" + guide]), 2), None, None])
-    print("Optional routing tokens", count(routing_rule("codex", {"dev-" + k for k in custom if "/" not in k}).decode()))
+    rule = routing_rule("codex", {"dev-" + k for k in custom if "/" not in k},
+                        version=tuple(map(int, meta["version"].split("."))),
+                        memory=meta.get("memory", "off"), context=meta.get("context", "balanced"))
+    print("Optional routing tokens", count(rule.decode()))
 
 
 if __name__ == "__main__":

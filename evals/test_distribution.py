@@ -822,6 +822,8 @@ class Distribution(unittest.TestCase):
         receipt = self.target / ".custom-dev.json"
         meta = json.loads(receipt.read_bytes())
         meta.update(profile="data-engineering", version="0.14.0")
+        previous = launcher.install.routing_rule("codex", selection(["development"]), version=(0, 14, 0))
+        self.rules.write_bytes(b"private rules\n\n" + previous)
         receipt.write_bytes((json.dumps(meta, sort_keys=True, indent=2) + "\n").encode())
         profile, groups, omit = launcher.previous(self.project, "codex")
         for choice, expected in [(profile, True), ("frontend", False)]:
@@ -832,6 +834,64 @@ class Distribution(unittest.TestCase):
             self.assertEqual(b"dev-database" in self.rules.read_bytes(), expected)
             self.assertEqual(launcher.previous(self.project, "codex"), (choice, groups, omit))
         self.run_install(uninstall=True, apply=True)
+
+    def test_memory_policy_via_launcher_and_zip(self):
+        base = ["configured-install", "PROJECT=../sample app", "AGENTS=codex", "MODE=preview",
+                "SKILL_GROUPS=database", "MEMORY=standard", "CONTEXT=lean"]
+        args = launcher.parse_args(launcher.configured_args(base))
+        self.assertEqual((args.memory, args.context), ("standard", "lean"))
+        for invalid in ["MEMORY=unknown", "CONTEXT=skip"]:
+            with self.assertRaises(ValueError):
+                launcher.configured_args(base + [invalid])
+        self.assertEqual(set(validate(assemble("core", groups=["database"]))), {"dev-database"})
+        for mode in ["standard", "extended"]:
+            files = assemble("core", groups=["database"], memory=mode, context="lean")
+            self.assertEqual(validate(files), {"dev-database": {"dev-context"}, "dev-context": set()})
+            self.assertIn(b"matching object", files["dev-database/SKILL.md"])
+            self.assertIn(b"Never execute", files["dev-context/SKILL.md"])
+            self.assertEqual(b"fingerprints" in files["dev-context/SKILL.md"], mode == "extended")
+            for name in ["lessons", "checkpoint", "memory", "record", "resume"]:
+                self.assertIn(f"dev-context/references/{name}.md", files)
+        with self.assertRaises(ValueError):
+            assemble("core", memory="bogus")
+        with self.assertRaises(ValueError):
+            assemble("core", context="skip")
+
+    def test_memory_off_enabled_reconfigure_and_uninstall(self):
+        user = self.project / ".custom-dev"
+        (user / "tasks").mkdir(parents=True)
+        (user / "tasks/BE-01.md").write_bytes(b"private draft")
+        (user / "standards.md").write_bytes(b"preserve standards")
+        before = {p: p.read_bytes() for p in user.rglob("*") if p.is_file()}
+        groups = ["database"]
+        for n, (mode, context) in enumerate([("off", "balanced"), ("standard", "lean"),
+                                             ("extended", "thorough"), ("off", "balanced")]):
+            self.package.write_bytes(build("core", [], groups, mode, context)[1])
+            self.run_install(upgrade=bool(n), with_routing=True)
+            self.run_install(upgrade=bool(n), with_routing=True, apply=True)
+            self.run_install(check=True, with_routing=True)
+            self.assertEqual(launcher.previous(self.project, "codex", policy=True),
+                             ("core", groups, [], mode, context))
+            self.assertEqual(b"resume ID" in self.rules.read_bytes(), mode != "off")
+            self.assertEqual((self.target / "dev-context").exists(), mode != "off")
+            self.assertNotIn(b"private draft", self.package.read_bytes())
+        self.run_install(uninstall=True, apply=True)
+        self.assertEqual(before, {p: p.read_bytes() for p in user.rglob("*") if p.is_file()})
+
+    def test_memory_update_preserves_per_target_selection(self):
+        selections = {"codex": ("core", ["documentation"], [], "standard", "lean"),
+                      "claude": ("core", ["database"], [], "extended", "thorough")}
+        def save(filename, data):
+            path = self.root / filename
+            path.write_bytes(data)
+            return path
+        with patch.object(launcher.runpy, "run_path", return_value={"build": build, "save": save}):
+            launcher.deploy(self.project, selections, True, False)
+            self.assertFalse((self.project / ".custom-dev").exists())
+            saved = {agent: launcher.previous(self.project, agent, policy=True) for agent in selections}
+            launcher.deploy(self.project, saved, True, True)
+            self.assertEqual(selections, saved)
+            self.assertFalse((self.project / ".custom-dev").exists())
 
     def test_upgrade_group_selection(self):
         previous = ROOT / "dist/custom-dev-0.4.0-core.zip"

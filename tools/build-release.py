@@ -7,15 +7,16 @@ import sys
 from zipfile import ZipFile, ZipInfo
 import bindings
 
-from validate import ROOT, GROUPS, assemble, catalog, digest, plain, read, require
+from validate import ROOT, GROUPS, MEMORY_MODES, CONTEXT_MODES, assemble, catalog, digest, plain, read, require
 
 
-def build(profile, omit, groups=()):
+def build(profile, omit, groups=(), memory="off", context="balanced"):
     version = read(ROOT / "VERSION").decode().strip()
     require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid VERSION")
     compiled = bindings.compile_routes()
     sources = compiled
-    payload = {"skills/" + key: data for key, data in assemble(profile, omit, compiled=compiled, groups=groups).items()}
+    payload = {"skills/" + key: data for key, data in
+               assemble(profile, omit, compiled=compiled, groups=groups, memory=memory, context=context).items()}
     payload["NOTICE.txt"] = read(ROOT / "NOTICE.txt")
     # Warn about both original collections and only the selected external skills.
     inventory = bindings.inventory()
@@ -24,7 +25,7 @@ def build(profile, omit, groups=()):
         # A route may cite a nested reference instead of its owning SKILL.md.
         inventory[repo] = sorted({re.sub(r"/references/.*", "/SKILL.md", p).split("/")[-2]
                                   for p in paths if p.startswith(repo + "/")})
-    metadata = dict(version=version, upstream_skills=inventory, profile=profile,
+    metadata = dict(version=version, memory=memory, context=context, upstream_skills=inventory, profile=profile,
                     groups=sorted(groups), omitted=sorted(set(omit)),
                     bindings={k: v for k, v in sources.items() if "skills/" + k in payload},
                     files={k: digest(v) for k, v in payload.items()})
@@ -39,6 +40,8 @@ def build(profile, omit, groups=()):
     suffix = "".join("-no-" + name for name in metadata["omitted"])
     if groups:
         suffix = "-groups-" + "+".join(sorted(groups)) + suffix
+    if memory != "off" or context != "balanced":
+        suffix += f"-memory-{memory}-context-{context}"
     return f"custom-dev-{version}-{profile}{suffix}.zip", buf.getvalue()
 
 
@@ -63,8 +66,10 @@ def main():
     parser.add_argument("--omit", action="append", default=[], choices=catalog()["optional"])
     parser.add_argument("--groups", nargs="+", choices=[*GROUPS, "all"], default=[],
                         help="Defaults to core plus the database specialist for backend, full-stack and data-engineering.")
+    parser.add_argument("--memory", choices=MEMORY_MODES, default="off")
+    parser.add_argument("--context", choices=CONTEXT_MODES, default="balanced")
     args = parser.parse_args()
-    results = [build(p, args.omit, args.groups) for p in ([args.profile] if args.profile else catalog()["profiles"])]
+    results = [build(p, args.omit, args.groups, args.memory, args.context) for p in ([args.profile] if args.profile else catalog()["profiles"])]
     for filename, data in results:
         save(filename, data)
 

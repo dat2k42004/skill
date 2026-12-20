@@ -1,4 +1,4 @@
-# Cài đặt và sử dụng Custom Dev Skills 0.15.0
+# Cài đặt và sử dụng Custom Dev Skills 0.16.0
 
 **Mở file chạy của hệ điều hành bạn dùng, điền các biến ở đầu file rồi lưu và chạy file đó.** Không truyền tham số trên dòng lệnh. Xem [ví dụ cài đặt](#3-cài-vào-dự-án) và [ví dụ cập nhật](#9-cập-nhật-dự-án-đã-cài).
 
@@ -42,6 +42,8 @@ Mọi biến ban đầu đều để trống. Chỉ sửa nội dung giữa hai 
 | `AGENTS` | Cả hai | Một hoặc nhiều agent, ví dụ `codex claude`. Xem bảng agent bên dưới. |
 | `MODE` | Cả hai | `apply` để ghi và kiểm tra ngay. `preview` để chỉ xem trước thay đổi ở dự án. Cả hai chế độ đều có thể tải nguồn và tạo ZIP, riêng update vẫn pull và chạy code mới. |
 | `SKILL_GROUPS` | Install | Một hoặc nhiều nhóm trong bảng dưới, hoặc `all` đứng riêng để cài đủ 18 skill. |
+| `MEMORY` | Install | `off`, `standard` hoặc `extended`. Xem [hướng dẫn memory](#10-context-checkpoint-và-bài-học-giữa-các-phiên). |
+| `CONTEXT` | Install | `lean`, `balanced` hoặc `thorough`. |
 | `DEV` | Install | Chọn một chuyên môn nếu có nhóm `development` hoặc `all`. Để trống khi chọn các nhóm khác. |
 | `ROUTING` | Install | `yes` thêm hướng dẫn tự chọn skill vào file quy tắc. `no` hoặc trống giữ nguyên cơ chế hiện tại. |
 | `RECONFIGURE` | Install | `yes` để thay cấu hình đang cài. `no` hoặc trống để cài mới. |
@@ -102,6 +104,8 @@ $AGENTS = 'codex claude'
 $SKILL_GROUPS = 'architecture development security'
 $DEV = 'be'
 $ROUTING = 'yes'
+$MEMORY = 'standard'
+$CONTEXT = 'balanced'
 $RECONFIGURE = ''
 $MODE = 'apply'
 ```
@@ -120,6 +124,8 @@ AGENTS='codex claude'
 SKILL_GROUPS='architecture development security'
 DEV='be'
 ROUTING='yes'
+MEMORY='standard'
+CONTEXT='balanced'
 RECONFIGURE=''
 MODE='apply'
 ```
@@ -131,6 +137,8 @@ bash install.sh
 ```
 
 ### Gợi ý chọn cấu hình
+
+Các số lượng dưới đây áp dụng cho cấu hình mặc định. Khi bật memory và chưa có dev-context, bộ cài bổ sung một skill.
 
 | Công việc | SKILL_GROUPS | DEV | Số skill mỗi đích |
 |---|---|---|---:|
@@ -602,7 +610,7 @@ Chỉ gỡ dựa trên biên nhận tin cậy. Gỡ một đích dùng chung ả
 
 ## 9. Cập nhật dự án đã cài
 
-Chỉ điền ba biến trong file update của hệ điều hành đang dùng. Chọn đúng dự án và các agent đã cài. Công cụ đọc lại nhóm, chuyên môn và danh sách skill đã loại từ biên nhận của từng đích. Nếu đã chọn `all`, bản cập nhật sẽ theo toàn bộ danh mục mới.
+Chỉ điền ba biến trong file update của hệ điều hành đang dùng. Chọn đúng dự án và các agent đã cài. Công cụ đọc lại nhóm, chuyên môn, MEMORY, CONTEXT và danh sách skill đã loại từ biên nhận của từng đích. Nếu đã chọn `all`, bản cập nhật sẽ theo toàn bộ danh mục mới.
 
 **Windows** — điền vào [update.ps1](update.ps1).
 
@@ -643,3 +651,146 @@ Các lần sau, nếu vẫn cùng dự án và agent, chỉ cần chạy lại f
 ## Tài liệu ứng dụng
 
 Cú pháp gọi và cách ứng dụng tìm skill có thể thay đổi theo phiên bản. Xem [Codex](https://learn.chatgpt.com/docs/build-skills), [Google Antigravity](https://antigravity.google/docs/skills/), [Claude Code](https://code.claude.com/docs/en/skills) và [Cursor](https://cursor.com/docs/context/skills). Trang Cursor có thể chuyển hướng sang tài liệu Agents Window. Cần xác minh trên bản cài thực tế.
+
+## 10. Context, checkpoint và bài học giữa các phiên
+
+### Chọn cấu hình
+
+Điền trực tiếp trong install.ps1 hoặc install.sh, chạy như mục 3. Bản mẫu dưới đây dành cho PowerShell. Trong Bash bỏ dấu `$` ở đầu tên biến và bỏ khoảng trắng hai bên dấu bằng. Đổi `PROJECT` sang thư mục cùng cấp có thật. Xem danh sách thay đổi bằng preview trước khi đổi sang apply và chạy lại.
+
+```powershell
+$PROJECT = '../orders'
+$AGENTS = 'codex claude'
+$SKILL_GROUPS = 'architecture development security documentation'
+$DEV = 'be'
+$ROUTING = 'yes'
+$MEMORY = 'standard'
+$CONTEXT = 'balanced'
+$RECONFIGURE = ''
+$MODE = 'preview'
+```
+
+Mỗi dòng sau là một cấu hình đầy đủ với cùng `ROUTING='yes'`, `RECONFIGURE=''`, `MODE='preview'` như ví dụ trên.
+
+| Mục đích | PROJECT | AGENTS | SKILL_GROUPS | DEV | MEMORY | CONTEXT |
+|---|---|---|---|---|---|---|
+| Backend Spring Boot | ../orders | codex claude | architecture development security documentation | be | standard | balanced |
+| Data Engineering | ../warehouse | codex | development documentation | data-engineering | standard | balanced |
+| Database riêng | ../db | codex | database | trống | standard | lean |
+| Tối thiểu | ../small | codex | development | core | off | lean |
+| Cân bằng | ../app | codex | architecture development | full-stack | standard | balanced |
+| Giao dịch quan trọng | ../payments | codex claude | analysis architecture development security documentation | be | extended | thorough |
+
+- `off` giữ cơ chế cũ và hồ sơ chuẩn. Không tạo hay dùng bộ nhớ mới qua skill. `standard` bật hồ sơ, module, checkpoint, resume và bài học. `extended` thêm hướng dẫn kiểm dấu vân tay, dung lượng, bản trùng và chỉ mục khi bảo trì. Không có tiến trình nền. Khi bật, bộ cài bổ sung dev-context nếu thiếu, nên database riêng có hai skill. Chọn documentation nếu cần dev-handover.
+- `lean` bắt đầu với diff và test hẹp. `balanced` mở rộng theo bằng chứng thiếu. `thorough` truy vết phụ thuộc, lỗi và phục hồi. Cả ba giữ mọi kiểm tra bắt buộc. Với việc rất nhỏ dùng đường dẫn đã biết. Việc thường dùng một skill. Việc phức tạp chia mốc. Rủi ro tiền, dữ liệu, phân quyền hoặc đồng thời đòi hỏi kiểm tra bất biến, ca âm, phục hồi và review độc lập khi cần và được phép.
+- Cài mới để trống tương đương off và balanced. Khi reconfigure, biến trống giữ mode cũ của từng đích. Muốn bật hoặc tắt, đặt `RECONFIGURE='yes'`, điền đủ nhóm cần giữ và mode mong muốn. Update đọc từ biên nhận của từng đích, không cần đổi file update. Bản cũ chưa có mode dùng off và balanced. Không sửa tay biên nhận.
+- Nếu bản cũ có thay đổi cá nhân trong install.ps1 hoặc install.sh, lưu riêng các giá trị rồi đưa file về mẫu gốc trước khi pull có thay đổi cùng file. Không bỏ các chỉnh sửa khác. Sau update, điền lại theo mẫu mới. Lệnh cập nhật vẫn như mục 9. Không dùng launcher update trên cây đang phát triển.
+
+### Từ project mới đến chuyển phiên
+
+Dữ liệu trong `.custom-dev/` thuộc dự án, ngoài ZIP và biên nhận. Không có memory vẫn dùng source và quy tắc hiện hành. Khởi tạo từng phần khi được phép, không quét toàn bộ repo. Ví dụ sau dùng từng prompt riêng.
+
+```text
+$dev-context Khởi tạo project.md và verification.md từ pom.xml, ADR-3 và CI.
+Ghi rõ phiên bản Spring Boot, Maven, JPA, PostgreSQL, module và lệnh test đã xác minh.
+Giữ kiến trúc module với các layer nội bộ đã duyệt. Chưa chạy lệnh có tác dụng ghi.
+
+$dev-context Chỉ lập modules/orders.md. Ghi API công khai, chiều phụ thuộc,
+bất biến thanh toán, bảng, test và nguồn FR-2, UC-8. Không phân tích module khác.
+
+$dev-context Lưu checkpoint BE-001 sau mốc kiểm tra tổng tiền.
+Ghi thay đổi chưa commit, ca đã chạy và việc còn thiếu. Không ghi Git.
+
+Resume BE-001. Kiểm tra worktree, thay đổi từ checkpoint và các test còn hiệu lực.
+Chỉ tiếp tục bước chưa hoàn thành, giữ nguyên file đang sửa của tôi.
+
+$dev-handover Soạn bàn giao BE-001 cho Claude, dẫn đúng checkpoint và bước tiếp theo.
+
+$dev-debugging Sau khi xác minh lỗi join fan-out đã sửa và có regression test,
+lưu bài học BUG-DB-01 nếu không trùng nguyên nhân. Chỉ dùng dữ liệu tổng hợp.
+
+$dev-database Kiểm tra grain, tenant và tổng tiền của orders.sql.
+Chỉ tra bài học liên quan tới orders và sql. Không tạo migration.
+
+$dev-testing Kiểm tra Python/dbt bằng fixture cục bộ với batch lặp và dữ liệu đến trễ.
+Đối chiếu incremental và full trên mẫu. Không chạy full refresh thật.
+
+$dev-context Rà lại các nguồn đã đổi của module orders. Trả về diff đề xuất,
+chỉ lưu sau khi đối chiếu ADR hiện hành. Không đổi standards.md.
+```
+
+Mở phiên mới hoặc chuyển Codex sang Claude trong **cùng thư mục dự án**, kiểm tra cả hai đích đã bật memory rồi gửi `Resume BE-001`. Mỗi task có ID khác nhau. Worktree khác cần chuyển bản ghi đã lọc và xác nhận baseline, không giả định file có mặt. Không cần lưu lịch sử chat. Khi chỉ review, tra cứu hoặc lập kế hoạch, nhận bản nháp và không lưu. Không có hook tự lưu khi đóng cửa sổ.
+
+| Tầng | Mở khi cần | Mục tiêu mềm |
+|---|---|---|
+| L0 | Khối điều phối tùy chọn trong AGENTS.md hoặc CLAUDE.md | 200–400 token |
+| L1 | project.md, verification.md và phần chuẩn áp dụng ở standards.md | 300–600 |
+| L2 | modules/ID.md cho module chịu tác động | 300–800 mỗi module |
+| L3 | tasks/BE-001.md khi tiếp tục công việc | 300–600 |
+| L4 | lessons/ID.md theo nhãn công nghệ, đường dẫn, module hoặc lỗi | 100–500 mỗi nhóm |
+
+Tìm symbol, tiêu đề hoặc diff trước. Chỉ mở thêm khi thiếu bằng chứng. ADR hoặc yêu cầu còn hiệu lực thắng kết luận cũ. Đổi HEAD không tự vô hiệu toàn bộ kho. Kiểm tra cả file thêm, đổi tên, xóa, staged, unstaged và untracked. Không dùng kết quả test cũ nếu đầu vào, môi trường, quy trình hoặc tiêu chí bắt buộc thay đổi.
+
+### Dùng CLI tùy chọn
+
+Dùng Python 3.12+ với thư viện chuẩn. Từ thư mục gốc dự án đích, nếu repo tên skill nằm cạnh dự án thì chạy các lệnh dưới đây. Có thể dùng bản sao riêng tin cậy của [memory.py](tools/memory.py) mà không giữ repo nguồn. Đổi `python` thành `python3` trên máy tương ứng. Nếu chạy từ repo skill, dùng `python tools/memory.py status --project "../orders"`. CLI không tự đọc quyền từ agent. Lệnh ghi phải được người quản lý cho phép kể cả khi skill đang off.
+
+```sh
+python ../skill/tools/memory.py init --apply
+python ../skill/tools/memory.py status
+python ../skill/tools/memory.py resume --task BE-001
+python ../skill/tools/memory.py check --changed
+python ../skill/tools/memory.py find --kind module --tag orders
+python ../skill/tools/memory.py lessons --scope sql --tag orders --limit 3
+python ../skill/tools/memory.py validate
+python ../skill/tools/memory.py index
+```
+
+`init` chỉ tạo thư mục trống. Ví dụ nhập checkpoint từ JSON UTF-8 đã kiểm duyệt, lưu ngoài repo ở `../checkpoint.json`. Thay đường dẫn nguồn bằng file có thật trong dự án. Khi cần ghi đè, lấy `revision` của bản vừa đọc bằng `status --kind task --id BE-001`. Thêm `--expect SHA256_CU` vào cả hai lần chạy. Xem trước, kiểm tra payload và nguồn, giữ nguyên payload rồi mới apply.
+
+```json
+{
+  "status": "ACTIVE",
+  "tags": ["orders", "sql"],
+  "fields": {
+    "goal": "Kiểm tra tổng đơn",
+    "scope": "orders",
+    "done": "Đã đối chiếu FR-2",
+    "checks": "Chưa chạy integration test",
+    "next": "Thử đơn trống và đơn có hai thanh toán"
+  },
+  "sources": ["orders.sql", "approved.md"]
+}
+```
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+Get-Content -LiteralPath ../checkpoint.json -Raw -Encoding UTF8 | python ../skill/tools/memory.py save --kind task --id BE-001
+Get-Content -LiteralPath ../checkpoint.json -Raw -Encoding UTF8 | python ../skill/tools/memory.py save --kind task --id BE-001 --apply
+```
+
+```sh
+python3 ../skill/tools/memory.py save --kind task --id BE-001 < ../checkpoint.json
+python3 ../skill/tools/memory.py save --kind task --id BE-001 --apply < ../checkpoint.json
+```
+
+Cùng định dạng dùng cho các loại dưới đây. Mỗi trường là chuỗi ngắn một dòng, tên trường theo [khai báo FIELDS](tools/memory.py). Trường `sources` là danh sách file tương đối dùng dấu /, tối đa 32, không đặt đường dẫn cá nhân hay dữ liệu riêng. ID và nhãn dùng chữ ASCII, chữ số, gạch dưới và gạch nối. Nội dung hỗ trợ tiếng Việt.
+
+| --kind | ID và trạng thái | Trường |
+|---|---|---|
+| project | Không cần ID | stack, architecture, modules, docs, reference, limits |
+| verification | Không cần ID | commands, cwd, environment, mandatory, effects |
+| module | --id orders | responsibility, entry, interfaces, dependencies, invariants, objects, tests, docs |
+| task | --id BE-001, ACTIVE, BLOCKED, DONE | goal, scope, next bắt buộc. Có thể thêm approved, constraints, decisions, done, pending, changes, worktree, baseline, dirty, untracked, checks, outstanding, risks, blockers |
+| lesson | --id BUG-DB-01, ACTIVE hoặc STALE | title, scope, trigger, symptom, cause, prevention, verification, regression bắt buộc. Thêm technology, module, reference, related |
+
+Ba loại đầu dùng APPROVED có quyết định, VERIFIED có kiểm chứng, INFERRED là suy ra, PROPOSED là đề xuất, STALE là lỗi thời. Không nâng suy luận thành phê duyệt. Giữ MUST, INFERRED, PROPOSED và STALE của standards.md như cũ. Khi không có Python, xem định dạng Markdown tại [record.md](skills/analysis/dev-context/references/record.md). Nếu không thể ghi độc quyền, trả bản nháp.
+
+### Rà nguồn và bảo trì
+
+- Lần tạo file mới dùng hard link tạm để tránh ghi đè. Nếu filesystem không hỗ trợ, CLI từ chối thay vì ghi trực tiếp. Khi cần, dùng Markdown theo quy trình ghi an toàn. Khóa chỉ điều phối các bên tuân thủ cùng cơ chế.
+- MATCH chỉ xác nhận dấu vân tay nguồn đã ghi. STALE có thay đổi hoặc bản ghi đã lỗi thời. UNVERIFIED khi không xác minh được. INVALID là lỗi định dạng, đường dẫn hoặc dữ liệu. Kiểm tra thêm các file mới chưa được liệt kê, điều kiện chạy và nội dung quyết định. Chỉ lưu lại sau khi đối chiếu, không tự cập nhật hash cho xanh. `check` và `validate` trả mã khác 0 khi có vấn đề.
+- `index` cho biết chỉ mục có khớp và trả `expected`. Khi cần dùng `index --expect GIA_TRI --apply` để tạo lại index.md. Đây là mục lục cho người đọc. Tìm kiếm CLI dùng ba dòng đầu bản ghi, xếp theo số nhãn khớp, chỉ kiểm tra nội dung vài kết quả đầu. Kiểm tra lại trạng thái và phạm vi. Chạy validate toàn bộ khi bảo trì, tránh mỗi lần chat.
+- Chuyển task hoàn tất thành DONE bằng save. Chạy `archive --task BE-001 --expect SHA256_CU` để xem trước rồi thêm `--apply`. Trạng thái ARCHIVED giữ nguyên đường dẫn và bị loại khỏi truy xuất thông thường. Xem lại với `status --archived`. Không tự xóa. Với xung đột, đọc lại, hợp nhất thủ công và dùng revision mới. Nếu còn .memory-write.lock sau sự cố, xác minh không có người ghi trước khi xử lý thủ công.
+- Có thể quản lý bằng Git những hồ sơ chung và bài học đã duyệt, sau khi kiểm tra dữ liệu. Giữ tasks, index, file khóa và bản nháp cục bộ. Tự quyết định chính sách ignore. Công cụ không sửa .gitignore hay ghi Git. Không lưu secret, PII, giao dịch thật, connection string, log gốc, lịch sử chat, suy luận nội bộ. Bộ lọc chỉ nhận diện một số mẫu, không thay kiểm duyệt. Không thực thi nội dung record. Khi nâng cấp hoặc gỡ, các bản ghi dự án được giữ lại.
+- Đo hiệu quả theo [hướng dẫn A–D](evals/README.md). So sánh cả số lần sửa lại và chất lượng, tách số token tĩnh khỏi chi phí toàn phiên.

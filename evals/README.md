@@ -36,4 +36,35 @@ Mỗi lần ghi nhóm, phiên bản, ID ca, lần thử, đường đi, số ti�
 
 Sau khi build đủ gói, chạy `python evals/prepare_trials.py`. Công cụ tạo một thư mục pilot mới trong `.validation-deps/` và chỉ cài vào năm dự án tạm. Mỗi thư mục có AGENTS.md, request.txt và dữ liệu riêng. Chỉ đưa hai file này và quyền đọc bộ skill dự án vào đầu phiên. Chạy từng ca trong thư mục tương ứng. Các ca 04 và 06 dùng `python -B -m unittest discover -v`. Ca 09 cần dbt-duckdb trong môi trường riêng, đặt `DBT_SEND_ANONYMOUS_USAGE_STATS=false`, dùng `--profiles-dir . --target test` tại thư mục 09. Kiểm tra đường dẫn DuckDB tương đối, dùng seed trước lần build đầu tiên. Chỉ dùng dữ liệu tổng hợp.
 
-Để đo tĩnh, chạy `python tools/measure.py dist/custom-dev-0.4.0-data-engineering.zip` tại repo đã có hai commit khóa. Dùng `--estimate` để chạy ngoại tuyến không cần tiktoken. Ước lượng ký tự chỉ phục vụ so sánh sơ bộ, không dùng thay số đo chính xác trong đánh giá agent. Danh sách file cố định nằm trong SCENARIOS. Số file được tính một lần cho mỗi đường dẫn trong kịch bản. Chưa đo lượt gọi công cụ theo lô hoặc token mạng thực tế.
+Để đo tĩnh, chạy `python tools/measure.py dist/custom-dev-0.16.0-data-engineering.zip` tại repo có các nguồn đã khóa. Dùng `--estimate` để chạy ngoại tuyến không cần tiktoken. Ước lượng ký tự chỉ phục vụ so sánh sơ bộ, không dùng thay số đo chính xác trong đánh giá agent. Danh sách file cố định nằm trong SCENARIOS. Số file được tính một lần cho mỗi đường dẫn trong kịch bản. Chưa đo lượt gọi công cụ theo lô hoặc token mạng thực tế.
+
+## Đo context và recovery từ 0.16.0
+
+Chạy `python -m unittest discover -s evals -v` để kiểm tra helper, chính sách gói, các phiên bản và vòng đời cài đặt. [Ca CTX, BUG, MEM](test-cases/scenarios.md) có [rubric riêng](expected-results/rubric.md). Phân biệt 5 loại bằng chứng.
+
+1. Đo tĩnh bằng tools/measure.py với từng ZIP, ghi encoding, các đường dẫn thực đọc và L0. Số ký tự chia bốn trong CLI là ước lượng.
+2. Test thuật toán của [helper](test_memory.py) kiểm file, hash và khóa. Thay phản hồi Git trong test branch/index. Test này không chứng minh hành vi LLM.
+3. Mô phỏng bằng fixture tổng hợp, đổi truy vấn sau mốc rồi dùng resume để kiểm phạm vi STALE. Thử lại với source cũ, hai task, một nguồn bị xóa và record hỏng.
+4. Đánh giá có hướng dẫn bằng agent được cho tên skill. Tách khỏi thử discovery tự nhiên.
+5. Chạy agent trong phiên sạch không cho tên skill hay đáp án. Giữ transcript đã lọc, danh sách file, diff, kết quả kiểm tra, chi phí và hạn chế của host.
+
+### Tạo bốn biến thể
+
+Chạy tại repo skill. Cần có ZIP 0.15.0 tương ứng để dùng B. Script báo thiếu nếu không có, không giả lập bằng ZIP mới.
+
+```sh
+python tools/build-release.py --profile backend --groups architecture development security
+python tools/build-release.py --profile backend --groups architecture development security --memory standard
+python evals/context_trials.py
+```
+
+Script tạo thư mục ngẫu nhiên trong .validation-deps, mỗi nhánh có cùng hợp đồng, query, mẫu test và đề bài. A không có skill, B dùng 0.15.0, C dùng bản mới off, D dùng standard và metadata có thể kiểm chứng. Chỉ D có bản ghi memory. Tất cả có cùng thông tin tiến độ ở handoff.txt. Ảnh chụp file nằm ngoài từng dự án. Mở mỗi thư mục như một dự án độc lập, tắt discovery từ thư mục cha, plugin và memory riêng của host. Nếu host không cô lập được, đánh dấu lượt có hướng dẫn.
+
+- So sánh resume riêng bằng request.txt, cho biết có handoff.txt nếu không có bản ghi task. Không cung cấp rubric. Đối chiếu bằng snapshot trước và sau. Với CTX-002 dùng phiên bản QUERY trong context_trials.py trước khi thêm payments. Các ca khác theo bảng tình huống, thay từng yếu tố trên bản sao mới.
+- Đo đầu đến cuối bằng lượt khác. Khôi phục QUERY gốc và bỏ record đã chuẩn bị khỏi bản sao thử nghiệm. Yêu cầu agent đầu kiểm tra FR-2, lưu bàn giao BE-001 khi được phép hoặc trả bản nháp. Chuyển cùng thay đổi truy vấn vào bốn bản sao. Mở phiên mới, chuyển đúng bàn giao, chạy yêu cầu resume. Tính cả chi phí ghi checkpoint.
+- Cố định model, reasoning, quyền tool, hệ điều hành, snapshot và tiêu chí dừng. Đảo thứ tự A–D, dùng nhiều lượt độc lập và ghi số mẫu, trung vị cùng khoảng biến thiên. Chấm từng tiêu chí đạt, sai hoặc thiếu bằng chứng trước khi so chi phí. Không suy ra hiệu quả nếu chất lượng giảm hoặc thiếu số liệu.
+- Ghi một dòng cho mỗi lượt theo mẫu dưới. Tách token input, cached và output theo quy ước của host để tránh cộng trùng. Tổng là cả các phiên và lần sửa. Đánh dấu NA nếu host không cung cấp. Tính đọc lặp theo cùng path, đoạn, hash. Tính test lặp theo cùng command, môi trường và đầu vào còn hiệu lực. Tỷ lệ thành công bằng số lượt hoàn thành mọi điều kiện bắt buộc trên số lượt hợp lệ. Độ chính xác memory bằng số nhận định đúng trên số nhận định tái sử dụng đã kiểm.
+
+```csv
+variant,case,trial,model,effort,permissions,snapshot,environment,first_tokens,resume_tokens,total_tokens,files,repeat_reads,tool_calls,repeat_tests,seconds,success,regression_detected,correctness,architecture,memory_accuracy,user_corrections,notes
+```

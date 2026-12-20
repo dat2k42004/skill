@@ -18,17 +18,56 @@
     }
   },
   "dev-context": {
+    "resume": {
+      "role": "primary",
+      "when": "Resume an interrupted task or named ID",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/context-engineering/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "memory": {
+      "role": "primary",
+      "when": "Enabled memory initialization, refresh or maintenance",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/context-engineering/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "checkpoint": {
+      "role": "primary",
+      "when": "Enabled task checkpoint or transfer",
+      "source": "custom",
+      "derived_from": {
+        "source": "mattpocock-skills/skills/productivity/handoff/SKILL.md",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      }
+    },
+    "lessons": {
+      "role": "support",
+      "when": "Enabled scoped lesson search or verified defect capture",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/debugging-and-error-recovery/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
+    "record": {
+      "role": "support",
+      "when": "Enabled record format, safe writes or conflicts",
+      "source": "custom",
+      "derived_from": {
+        "source": "agent-skills/skills/context-engineering/SKILL.md",
+        "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488"
+      }
+    },
     "map": {
       "role": "default",
       "when": "Trace code and reusable patterns",
       "source": "agent-skills/skills/context-engineering/SKILL.md",
       "lines": "82,90,94-98,105"
-    },
-    "resume": {
-      "role": "primary",
-      "when": "Resume a previous session",
-      "source": "agent-skills/skills/context-engineering/SKILL.md",
-      "lines": "125-133,137"
     }
   },
   "dev-design-analysis": {

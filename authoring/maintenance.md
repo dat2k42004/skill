@@ -18,3 +18,7 @@ Từ 0.4.0, kiểm tra [binding](decisions/004-distribution.md) với `python to
 - Giữ ZIP, SHA-256 từ kênh tin cậy, commit repo phát triển, tham số profile và phiên bản công cụ cùng biên bản kiểm. ZIP sử dụng file không nén, thời gian và thứ tự cố định, nội dung hướng dẫn chuẩn hóa LF. Giới hạn 4 MiB cho gói Markdown. Không có chữ ký số, hash trong manifest không xác thực nhà phát hành.
 - Đọc mục 8 trong [hướng dẫn](../HUONG-DAN-SU-DUNG.md) để thử `--upgrade` hoặc `--uninstall`. Luôn xem trước khi thêm `--apply`. Chỉ dùng biên nhận tin cậy.
 - Kho cha đã có lịch sử Git. Ghi commit thực tế của bản phát hành sau khi đã duyệt. Không suy ra commit phát hành từ phiên bản ZIP.
+
+## Kiểm tra memory và nâng cấp
+
+Thử upgrade ở cả hai trạng thái memory trên fixture, xác minh hồ sơ cũ và các file riêng sau uninstall. Chạy kiểm tra CLI theo [hướng dẫn](../HUONG-DAN-SU-DUNG.md#10-context-checkpoint-và-bài-học-giữa-các-phiên). Không tự sửa file không nhận diện. Không tự phá khóa ghi khi tiến trình có thể còn chạy. Khi đổi schema cần duy trì khả năng đọc bản cũ hoặc tài liệu chuyển đổi có preview. Dùng [bộ ca hành vi](../evals/README.md) trước khi đổi điều hướng.

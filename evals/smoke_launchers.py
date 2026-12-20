@@ -62,7 +62,7 @@ def smoke(base):
         template = (remote / name).read_text("utf8")
         values = dict(PROJECT="../sample app", AGENTS="codex antigravity claude", MODE=mode)
         if action == "install":
-            values.update(SKILL_GROUPS="architecture development security", DEV="be", ROUTING="yes")
+            values.update(SKILL_GROUPS="architecture development security", DEV="be", ROUTING="yes", MEMORY="standard", CONTEXT="lean")
         for key, value in values.items():
             prefix = key + (" = " if os.name == "nt" else "=")
             template = template.replace(prefix + "''", prefix + "'" + value + "'")
@@ -101,6 +101,7 @@ def smoke(base):
     for receipt in receipts:
         meta = json.loads(receipt.read_bytes())
         assert meta["version"] == version and meta["profile"] == "backend"
+        assert meta["memory"] == "standard" and meta["context"] == "lean"
         assert meta["groups"] == ["architecture", "development", "security"]
         assert standards.read_bytes() == learned
         assert b".custom-dev/standards.md" in (receipt.parent / "dev-implementation/SKILL.md").read_bytes()

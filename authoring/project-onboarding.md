@@ -34,3 +34,7 @@ Làm theo [hướng dẫn cài đặt](../README.md). Chạy thử trong bản s
 |Chỉ review diff|Có bằng chứng theo quy tắc dự án, không sửa code, không báo xanh khi thiếu kết quả|
 
 Thử bằng lời tự nhiên trước rồi gọi đích danh nếu cần. Nếu chỉ gọi đích danh mới chạy được, kiểm tra discovery và mô tả. Nếu chọn đúng skill nhưng sai module, kiểm tra hướng dẫn dự án. Nếu cùng lỗi lặp ở nhiều repo, sửa skill chung và bổ sung ca hồi quy tại kho phát triển.
+
+## 4. Memory theo phạm vi
+
+Chọn mode theo [hướng dẫn](../HUONG-DAN-SU-DUNG.md#10-context-checkpoint-và-bài-học-giữa-các-phiên). Thử một task có ID, lưu mốc được phép rồi mở phiên mới và xác minh đúng phạm vi nguồn đã thay đổi. Chọn một module, một lệnh test và một ADR trước. Không chép hàng loạt ví dụ, bài học hoặc bí mật. Giữ standards.md làm nơi duy nhất lưu quy ước.

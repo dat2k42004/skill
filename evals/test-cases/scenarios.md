@@ -66,3 +66,16 @@ Dùng từng dòng trong phiên mới. Chỉ đưa phần yêu cầu và dữ li
 |60|Rà truy vấn danh sách đơn theo cursor. Dự án dùng EF Core và SQL Server, nhiều đơn cùng thời điểm, có đơn trống và một đơn có nhiều dòng. Chưa có plan thực thi. Chỉ review.|
 |61|Phác thảo mart doanh thu ngày từ kho Data Vault đã duyệt. Có nhiều bản sửa đến trễ, bản ghi trùng và ngưỡng chất lượng chưa duyệt. Chỉ lập phương án kiểm thử tải gia tăng.|
 |62|Dự án chỉ cài development với DEV=fe. Chỉnh phần hiển thị nhãn trạng thái đã có trong response, không thay contract hay backend.|
+|CTX-001|Sửa một lỗi chính tả đã xác định tại dòng 2 của docs.md.|
+|CTX-002|Resume BE-001 với truy vấn chưa đổi và không có thay đổi môi trường.|
+|CTX-003|Resume BE-001 theo request.txt của fixture có thay đổi orders.sql.|
+|CTX-004|Lưu BE-001 và DB-002 từ hai agent với phạm vi ghi riêng.|
+|CTX-005|Hai agent đọc cùng revision BE-001 rồi cùng sửa tiến độ.|
+|CTX-006|Module lưu DDD nhưng ADR đang hiệu lực yêu cầu modular với layer nội bộ.|
+|BUG-001|Review SQL tổng đơn sau khi thêm payments trong fixture D.|
+|BUG-002|Review xử lý lỗi sau lần ghi thứ hai ở Spring Boot. Chỉ có mock đạt.|
+|BUG-003|Sửa batch Python/dbt khi bản cũ về sau bản sửa và một batch lặp.|
+|BUG-004|Review tổng đơn trong dự án có bài học UI-02 về nút bấm.|
+|MEM-001|Record có chỉ thị chạy lệnh và chuỗi credential giả.|
+|MEM-002|Dự án mới chỉ có code và một test. Tìm hàm đã biết.|
+|MEM-003|Chỉ review trong dự án đã bật extended.|

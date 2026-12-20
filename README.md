@@ -1,4 +1,4 @@
-# Custom Dev Skills · 0.15.0
+# Custom Dev Skills · 0.16.0
 
 [18 skill chia theo tám nhóm công việc](skills/README.md). Chọn nhóm, agent và chuyên môn theo từng dự án. [Hướng dẫn cài đặt, cập nhật và prompt mẫu](HUONG-DAN-SU-DUNG.md).
 
@@ -36,7 +36,7 @@ Nhóm này giúp xác định hệ thống đang làm gì, yêu cầu nào có c
 
 | Skill | Dùng để làm gì | Khi nào nên dùng |
 |---|---|---|
-| [dev-context](skills/analysis/dev-context/SKILL.md) | Lần theo luồng xử lý, tìm module, hàm, mẫu code, phụ thuộc và lệnh kiểm thử. | Vừa tiếp nhận repo hoặc cần tìm nơi kiểm quyền đơn hàng trước khi sửa. |
+| [dev-context](skills/analysis/dev-context/SKILL.md) | Tìm điểm vào, source, test, hồ sơ module, lesson và checkpoint theo ID. | Khi cần xác minh đường gọi hoặc tiếp tục công việc bằng `Resume BE-001`. |
 | [dev-design-analysis](skills/analysis/dev-design-analysis/SKILL.md) | Đối chiếu tài liệu nghiệp vụ, use case, sơ đồ, đặc tả API và dữ liệu. Chỉ ra quy tắc thiếu hoặc mâu thuẫn kèm nguồn. | BA ghi “trong 30 ngày” nhưng sơ đồ lại từ chối hoàn tiền ngay ngày thứ 30. |
 | [dev-qa-triage](skills/analysis/dev-qa-triage/SKILL.md) | Chuẩn hóa [báo cáo QA](HUONG-DAN-SU-DUNG.md#đối-chiếu-báo-cáo-qa-bằng-dev-qa-triage), so từng kết quả với yêu cầu đã duyệt và bằng chứng tái hiện, đánh giá ảnh hưởng, ưu tiên và soạn phản hồi BA/QA. | Cần xác minh một phản ánh trước khi sửa, chẳng hạn API báo từ chối nhưng số dư vẫn thay đổi. |
 | [dev-clarify](skills/analysis/dev-clarify/SKILL.md) | Hỏi đáp với người dùng để chốt mục tiêu, phạm vi và các lựa chọn ảnh hưởng đến giải pháp hoặc kế hoạch. | Đã đọc tài liệu nhưng vẫn cần quyết định nếu một dòng nhập sai thì hủy cả tệp hay chỉ bỏ dòng đó. |
@@ -118,11 +118,19 @@ Nhóm này giúp người nhận biết phần đã hoàn thành, bằng chứng
 |---|---|---|
 | [dev-handover](skills/documentation/dev-handover/SKILL.md) | Soạn tài liệu bàn giao theo người nhận, dựa trên thay đổi thực tế, kết quả kiểm thử, trạng thái triển khai và rủi ro còn mở. | Khi chuyển tính năng cho QA, bàn giao bản phát hành cho vận hành hoặc chuyển công việc dở dang sang phiên agent khác. |
 
+## Tiếp tục công việc giữa các phiên
+
+Cài mới với `MEMORY='standard'`, `CONTEXT='balanced'` và `ROUTING='yes'` để dùng `Resume BE-001` trong cùng dự án. Mặc định để trống dùng off và balanced. Update giữ cấu hình từng đích. Khi bật, bộ cài thêm dev-context nếu thiếu. Dữ liệu theo dự án trong `.custom-dev/` được tạo theo nhu cầu, không nằm trong ZIP. Khi tắt hoặc gỡ, dữ liệu vẫn còn.
+
+- [Cấu hình và prompt](HUONG-DAN-SU-DUNG.md#10-context-checkpoint-và-bài-học-giữa-các-phiên) gồm chuyển agent, khôi phục, bài học, kiểm tra nguồn và lưu trữ.
+- [Audit và sáu phiên triển khai](authoring/decisions/006-context-memory.md) giải thích cách chọn theo rủi ro và chi phí.
+- [CLI tùy chọn](tools/memory.py) kiểm tra bản ghi và xung đột. Agent vẫn có thể dùng Markdown ngoại tuyến. Chỉ lưu thông tin đã lọc khi được phép.
+
 ## Từ prompt đến hướng dẫn gốc
 
 Giao việc tự nhiên hoặc gọi một tên `dev-*`. Agent đọc `SKILL.md` rồi chọn đúng một hướng dẫn chính theo thứ tự điều kiện cho từng giai đoạn. Ví dụ `dev-testing` chọn nhánh ngay trong `SKILL.md` cho chạy test có sẵn, `audit.md` cho đánh giá độ phủ chỉ đọc, `strategy.md` cho thiết kế hoặc viết test, `cycle.md` cho thay đổi hành vi được phép. Xem [ví dụ kiểm thử](HUONG-DAN-SU-DUNG.md#5-kiểm-thử-bằng-dev-testing). Chỉ mở tài liệu bổ trợ để xử lý phần còn thiếu.
 
-[Bảng điều phối](routing/registry.json) có 141 nhánh, gồm 19 đoạn trích, 121 hướng dẫn biên soạn từ nguồn đã khóa và một hướng dẫn đối chiếu tài liệu riêng. Build kiểm SHA-256 của blob Git. Gói chỉ chứa nội dung cần chạy cùng biên nhận và thông báo bản quyền. Xem [kiến trúc](authoring/decisions/004-distribution.md), [cách sử dụng](HUONG-DAN-SU-DUNG.md) và [kết quả thử nghiệm](evals/results.md).
+[Bảng điều phối](routing/registry.json) có 145 nhánh, gồm 18 đoạn trích, 126 hướng dẫn biên soạn từ nguồn đã khóa và một hướng dẫn đối chiếu tài liệu riêng. Build kiểm SHA-256 của blob Git. Gói chỉ chứa nội dung cần chạy cùng biên nhận và thông báo bản quyền. Xem [kiến trúc](authoring/decisions/004-distribution.md), [cách sử dụng](HUONG-DAN-SU-DUNG.md) và [kết quả thử nghiệm](evals/results.md).
 
 ## Công cụ cấp thấp cho người đóng gói và cài ZIP
 
@@ -132,14 +140,14 @@ Dùng Python 3.12 trở lên và thư viện chuẩn. Kiểm nguồn và build c
 python tools/validate.py --upstream
 python -m unittest discover -s evals -v
 python tools/build-release.py --profile core
-python tools/install.py dist/custom-dev-0.15.0-core.zip --project ../my-project --agent codex
+python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex
 ```
 
 Lệnh cuối chỉ xem trước. Build in ra SHA-256 của ZIP. Khi dùng gói chuyển từ máy khác, đối chiếu hash từ một nguồn tin cậy bằng `--sha256`. Đặt biến `TRUSTED_SHA256` theo giá trị người phát hành cung cấp cho đúng gói trước khi dùng ví dụ shell sau.
 
 ```sh
-python tools/install.py dist/custom-dev-0.15.0-core.zip --project ../my-project --agent codex --sha256 "${TRUSTED_SHA256:?missing trusted digest}" --apply
-python tools/install.py dist/custom-dev-0.15.0-core.zip --project ../my-project --agent codex --check
+python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --sha256 "${TRUSTED_SHA256:?missing trusted digest}" --apply
+python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --check
 ```
 
 Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.custom-dev-notice.txt` trong thư mục đích. Mặc định trình cài giữ nguyên file quy tắc, không cài plugin gốc, không dùng symlink, không ghi đè và không tự nâng cấp. Nếu có skill trùng tên, khác phiên bản hoặc file đã sửa, công cụ báo lỗi. Cài lại đúng gói với file nguyên vẹn chỉ xác minh. Không giải nén ZIP thẳng vào dự án vì sẽ bỏ qua các bước kiểm tra.
@@ -149,9 +157,9 @@ Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.
 Mặc định ưu tiên cơ chế chọn theo metadata của agent để giảm chi phí mỗi lượt. Với dự án muốn nhắc agent phân loại từng prompt, thêm `--with-routing` vào lệnh preview rồi vào lệnh cài. Ví dụ
 
 ```sh
-python tools/install.py dist/custom-dev-0.15.0-core.zip --project ../my-project --agent codex --with-routing
-python tools/install.py dist/custom-dev-0.15.0-core.zip --project ../my-project --agent codex --with-routing --apply
-python tools/install.py dist/custom-dev-0.15.0-core.zip --project ../my-project --agent codex --with-routing --check
+python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --with-routing
+python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --with-routing --apply
+python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --with-routing --check
 ```
 
 Tùy chọn `--with-routing` thêm một khối có dấu mốc vào AGENTS.md hoặc CLAUDE.md và giữ các quy tắc khác. Có thể thêm sau khi cài. Kiểm tra với `--check --with-routing`. Hành vi chọn skill vẫn phụ thuộc vào agent.
@@ -163,7 +171,7 @@ Khi repo custom có commit mới, xem [mục 9 trong hướng dẫn cập nhật
 Chạy thử các lệnh dưới đây, rồi thêm `--apply` vào lệnh muốn thực hiện. Mỗi lệnh độc lập. Công cụ từ chối ghi nếu phát hiện thay đổi riêng trong phần được quản lý.
 
 ```sh
-python tools/install.py dist/custom-dev-0.15.0-data-engineering.zip --project ../my-project --agent codex --upgrade
+python tools/install.py dist/custom-dev-0.16.0-data-engineering.zip --project ../my-project --agent codex --upgrade
 python tools/install.py --project ../my-project --agent codex --uninstall
 ```
 
@@ -182,6 +190,8 @@ Codex và Antigravity dùng chung một lần cài ở .agents/skills. Nếu cũ
 **Kiểm tra xung đột trước pilot.** Trình cài chỉ cảnh báo một số tên phổ biến ở thư mục dự án và cá nhân. Mở phiên mới tại dự án và kiểm tra danh mục thực tế, kể cả plugin, thư mục cha, cấu hình nhóm và skill cá nhân. Nếu còn using-superpowers, using-agent-skills hoặc workflow TDD khác, dùng môi trường agent cách ly hoặc vô hiệu hóa bộ cũ bằng cơ chế của agent khi đã được phép. Không thể đảm bảo định tuyến độc quyền bằng cách đặt tiền tố dev-. Không sao chép thư mục phát triển này vào repo tiêu thụ.
 
 Thử một yêu cầu review chỉ đọc, một yêu cầu sửa lỗi và một yêu cầu sửa chính tả từ [bộ tình huống](evals/test-cases/scenarios.md). Kiểm tra skill thực sự được chọn và file bị thay đổi. Nếu agent không tự chọn, thử yêu cầu trực tiếp bằng tên skill để phân biệt lỗi discovery và lỗi nội dung.
+
+Zip có thể kèm lựa chọn context bằng `python tools/build-release.py --profile backend --groups development --memory standard --context balanced`. Dùng đúng tên và SHA-256 mà lệnh build in ra. Gói không chứa dữ liệu dự án hoặc chương trình helper.
 
 ## Chọn profile
 

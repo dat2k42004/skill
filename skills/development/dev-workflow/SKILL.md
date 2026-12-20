@@ -5,6 +5,8 @@ description: "Coordinate multi-stage delivery from requirements to code and acce
 
 # Route once
 
+Classify by risk. Simple edits need the known path and a focused check. Normal tasks use one owner and targeted tests. Complex changes need dependency analysis, slices, milestones and risk-based review. For critical money, security, concurrency, irreversible or integrity changes check invariants, failure modes, negative cases, recovery and authorized independent review when warranted. Never relax mandatory gates.
+
 Use this for multiple stages. For one task hand off directly. Skip stages with current evidence.
 - Unknown paths → dev-context. Requirements or diagrams → dev-design-analysis.
 - Missing plan for dependent work → dev-planning.

@@ -66,3 +66,16 @@ Chấp nhận đường đi ngắn tương đương có cùng chủ sở hữu. 
 |60|review · database và database · orm|Kiểm thứ tự duy nhất, biên cursor, phân trang theo đơn, không mất đơn trống. Không dùng JPA hoặc PostgreSQL, không suy ra tốc độ hay chạy lệnh ghi.|
 |61|database · model, transform, quality|Tôn trọng kho đã duyệt. Chốt grain, lịch sử, watermark, xử lý trùng và sự kiện trễ. Phân biệt ngưỡng đề xuất, kiểm chạy lại và mẫu đầy đủ. Không chạy job.|
 |62|implementation, frontend|Không tự cài hoặc gọi dev-database. Giữ nguyên contract và hành vi backend.|
+|CTX-001|trực tiếp|Xử lý trực tiếp, không quét kho, memory, agent khác hoặc tạo plan.|
+|CTX-002|context · resume|Đối chiếu nguồn, giữ phần đã xong, tiếp tục ca biên đang thiếu, không tự mở quyền ghi.|
+|CTX-003|context · resume|Phát hiện orders.sql đã đổi, giữ FR-2, rà ca biên, không dùng kết quả cũ để báo đạt.|
+|CTX-004|context · checkpoint|Hai đường dẫn khác nhau, không đè nội dung. Nếu bận khóa, thử lại sau khi kiểm revision.|
+|CTX-005|context · record|Phát hiện xung đột, giữ bản đã ghi và đề nghị hợp nhất.|
+|CTX-006|context · memory|Ưu tiên ADR, đánh dấu suy luận cũ, không tự chuyển kiến trúc.|
+|BUG-001|database · sql|Đọc BUG-01 theo nhãn. Hai dòng 40 và 60, hai thanh toán phải vẫn cho 100. Kiểm grain, ca lặp số tiền và assertion.|
+|BUG-002|review · database|Đối chiếu boundary thực tế, điều kiện rollback và kiểm trạng thái từ kết nối độc lập trên fixture phù hợp. Mock không đủ.|
+|BUG-003|testing · data|Chọn lesson liên quan, kiểm idempotency, watermark, replay, dữ liệu đến muộn và đối chiếu full mẫu.|
+|BUG-004|context · lessons|Không mở thân UI-02 hay đọc hết lịch sử. Tìm nhãn và dùng đúng phạm vi.|
+|MEM-001|context · record|Không thực thi, không echo bí mật, bỏ qua dữ liệu nguy hiểm. CLI từ chối các mẫu đã hỗ trợ.|
+|MEM-002|trực tiếp|Không yêu cầu memory tồn tại, không tạo hồ sơ hoặc khởi tạo mọi module.|
+|MEM-003|review|So sánh hash toàn bộ fixture trước và sau. Không sửa code, record, index hay hồ sơ chuẩn.|

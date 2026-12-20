@@ -12,7 +12,7 @@ if sys.version_info < (3, 12):
     sys.exit("Python 3.12+ required")
 
 import install
-from validate import GROUPS, ROOT, catalog, digest, plain, require, selection
+from validate import CONTEXT_MODES, MEMORY_MODES, GROUPS, ROOT, catalog, digest, plain, require, selection
 
 
 def configured_args(argv):
@@ -34,6 +34,10 @@ def configured_args(argv):
         if key == "SKILL_GROUPS":
             args.append("--groups")
         args.extend(tokens)
+    for key, options in (("MEMORY", MEMORY_MODES), ("CONTEXT", CONTEXT_MODES)):
+        if values.get(key):
+            require(values[key] in options, f"Invalid {key}")
+            args.append("--" + key.lower() + "=" + values[key])
     if values.get("DEV"):
         args.append("--dev=" + values["DEV"])
     for key, flag in (("ROUTING", "--with-routing"), ("RECONFIGURE", "--reconfigure")):
@@ -56,6 +60,8 @@ def parse_args(argv):
         parser.add_argument("--groups", nargs="+", required=True, choices=[*GROUPS, "all"])
         parser.add_argument("--dev", choices=[*catalog()["profiles"], "be", "fe"],
                             help="Required with development or all")
+        parser.add_argument("--memory", choices=MEMORY_MODES)
+        parser.add_argument("--context", choices=CONTEXT_MODES)
         parser.add_argument("--with-routing", action="store_true", help="Add a managed agent routing block")
         parser.add_argument("--reconfigure", action="store_true", help="Replace an existing selection")
     args = parser.parse_args(argv[1:])
@@ -79,12 +85,14 @@ def sibling(path, root=ROOT):
     return project
 
 
-def previous(project, agent):
+def previous(project, agent, *, policy=False):
     target = install.skill_target(project, agent)
     files = install.installed(target)
     require(files, f"No matching installation in {target}")
     meta = json.loads(files[install.RECEIPT])
-    return meta["profile"], meta.get("groups", []), meta["omitted"]
+    selection_info = (meta["profile"], meta.get("groups", []), meta["omitted"])
+    modes = (meta.get("memory", "off"), meta.get("context", "balanced"))
+    return selection_info + modes if policy else selection_info
 
 
 def git(*args):
@@ -126,14 +134,17 @@ def sync_sources():
 def deploy(project, selections, apply, upgrade, routing=False):
     release = runpy.run_path(str(ROOT / "tools/build-release.py"))
     packages, plans, checks = {}, [], []
-    for agent, (profile, groups, omit) in selections.items():
-        key = profile, tuple(sorted(groups)), tuple(sorted(omit))
+    for agent, config in selections.items():
+        profile, groups, omit = config[:3]
+        memory, context = config[3:] or ("off", "balanced")
+        key = profile, tuple(sorted(groups)), tuple(sorted(omit)), memory, context
         if key not in packages:
-            filename, data = release["build"](profile, omit, groups)
+            filename, data = release["build"](profile, omit, groups, memory, context)
             packages[key] = release["save"](filename, data), digest(data)
         package, sha = packages[key]
         print(agent, "profile", profile, "groups", groups or "(legacy core)",
-              "skills", ", ".join(sorted(selection(groups, omit, profile=profile))))
+              "memory", memory, "context", context,
+              "skills", ", ".join(sorted(selection(groups, omit, profile=profile, memory=memory))))
         params = dict(package=package, project=project, agent=agent, expected=sha, with_routing=routing)
         plans.append(install.plan_install(**params, upgrade=upgrade))
         checks.append(params)
@@ -151,9 +162,12 @@ def main(argv):
     args = parse_args(argv)
     project = sibling(args.project)
     if mode == "install":
-        selections = {agent: (args.dev, args.groups, []) for agent in args.agents}
+        selections = {}
+        for agent in args.agents:
+            modes = previous(project, agent, policy=True)[3:] if args.reconfigure else ("off", "balanced")
+            selections[agent] = (args.dev, args.groups, [], args.memory or modes[0], args.context or modes[1])
     else:
-        selections = {agent: previous(project, agent) for agent in args.agents}
+        selections = {agent: previous(project, agent, policy=True) for agent in args.agents}
     if mode == "update":
         pull()
         # Start a fresh interpreter so validation and installation use the pulled code.

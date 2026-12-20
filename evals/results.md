@@ -1,4 +1,31 @@
-# Kiểm tra 0.15.0 · 20/12/2026
+# Kiểm tra 0.16.0 · 20/12/2026
+
+## Kết quả theo [sáu phiên](../authoring/decisions/006-context-memory.md)
+
+- Phiên 1 xác nhận 0.15.0, đọc các cơ chế đang có và ghi audit. Giữ 18 skill, 8 nhóm, 6 profile. Tái sử dụng context, workflow, handover, kiểm thử và chuẩn dự án.
+- Phiên 2 bổ sung [CLI](../tools/memory.py) và [test dữ liệu](test_memory.py). Chín ca độc lập đạt. Có kiểm file Unicode, dữ liệu hỏng, record không tin cậy, khóa, revision, lỗi thay file, đồng thời theo thứ tự giả lập, source đổi tên hoặc bị xóa và kiểm tra bài học. Git index, branch dùng phản hồi giả lập. Đường dẫn liên kết dùng symlink khi hệ điều hành cho phép, nếu không dùng mô phỏng junction.
+- Phiên 3 cập nhật resume, thêm memory, checkpoint, lessons và record cho dev-context. Các bước khác nhận hướng dẫn có điều kiện theo công việc, không gọi lại workflow. Quick validate dev-context đạt. `python tools/validate.py` và `python tools/validate.py --upstream` đạt 145 nhánh, 92 file nguồn gốc, sáu kho. Không đổi gitlink hoặc hash nguồn. Đã kiểm đồ thị cho tất cả nhóm ở standard và extended.
+- Phiên 4 kiểm sáu cấu hình ZIP cho kết quả lặp lại cùng byte, unpack và đối chiếu manifest. Trên dự án tạm Codex, cài ZIP thật backend architecture development security 0.15.0, thêm chuẩn riêng và BE-001, nâng lên 0.16.0 off, chuyển standard rồi gỡ. So khớp toàn bộ hash trong .custom-dev qua từng lần. Một fixture cũ giả lập marker 0.14 ban đầu dùng nhầm chuỗi của bản mới, bị từ chối đúng. Đã tạo lại đúng marker lịch sử trước khi chạy lại toàn bộ.
+- Phiên 5 chạy `python -m unittest discover -s evals -v` đạt **83 pass, 0 fail, 0 skip**. Kiểm tra cú pháp và truyền tham số của bốn launcher qua PowerShell và Git Bash trên Windows tới parser thật trong fixture, dùng đường dẫn có khoảng trắng, không gọi pull hay sync. Không chạy smoke_launchers.py có tạo commit Git, chưa chạy native Linux/macOS, dịch vụ thật, dbt hoặc Spring Boot.
+- Phiên 6 bổ sung [hướng dẫn tiếng Việt](../HUONG-DAN-SU-DUNG.md#10-context-checkpoint-và-bài-học-giữa-các-phiên), ma trận, ADR, [benchmark](README.md), 13 đề bài và tiêu chí chấm. Đã kiểm đường dẫn tương đối trong README, hướng dẫn, bảng skill, nguồn và tài liệu eval.
+
+## Hành vi và chi phí
+
+Tạo đủ bốn fixture với [context_trials.py](context_trials.py). Mô phỏng D xác nhận resume chỉ báo STALE với orders.sql, lessons chỉ trả BUG-01 khi tìm theo orders và sql. Một agent độc lập trong fixture D tương đương được chỉ tới AGENTS.md và request.txt, không chỉ định skill hay đáp án. Agent chọn dev-context và resume, đọc checkpoint và BUG-01, không báo đọc UI-02. Kiểm SHA-256 của 145 file sau lượt thử, không có thay đổi. Ca này bao phủ một phần CTX-003, BUG-001, BUG-004, MEM-003. Chưa chạy đủ 13 đề bài qua mô hình.
+
+Agent đã dùng SQLite trong bộ nhớ để kiểm chứng ca 40 + 60 ra 100 cent, thêm hai thanh toán làm tổng tăng thành 200, xác định thiếu bằng chứng hồi quy và yêu cầu chưa phân biệt giá trị 0 với NULL cho đơn không có dòng. Đây là phiên độc lập có hướng dẫn vào fixture, không phải phép so sánh nhiều nhà cung cấp.
+
+Đo tĩnh o200k_base trên cùng cấu hình backend architecture development security. Mỗi ô tính một lần đọc file hoặc khối marker, không gồm source và tool output.
+
+| Phiên bản | L0 Codex | dev-context | resume.md | dev-implementation |
+|---|---:|---:|---:|---:|
+| 0.15.0 | 224 | 259 | 152 | 749 |
+| 0.16.0 off, balanced | 247 | 410 | 215 | 749 |
+| 0.16.0 standard, balanced | 285 | 514 | 215 | 785 |
+
+L0 Full-stack all extended thorough là 348 token. Chưa đo tổng token, thời gian và chất lượng A–D trên cùng mô hình. Chi phí đọc trước tăng, lợi ích giảm đọc lại còn phải đo. CLI tra cứu đọc header theo số bản ghi và kiểm tra sâu các kết quả đầu. Tác vụ bảo trì và phát hiện trùng theo scope + cause có thể đọc nhiều hơn. Khóa hợp tác không bảo vệ khỏi trình sửa khác bỏ qua khóa. Dữ liệu nhạy cảm không thể được phát hiện đầy đủ bằng mẫu ký tự.
+
+## Kiểm tra 0.15.0 · 20/12/2026
 
 - quick_validate, `python tools/validate.py` và `python tools/validate.py --upstream` đạt. Có 18 skill trong tám nhóm, 141 nhánh, 92 file nguồn đã khóa. `python -m unittest discover -s evals -v` đạt 71/71. Hai ca dữ liệu chạy trên SQLite trong bộ nhớ và dữ liệu tổng hợp, gồm sai lệch bù trừ và chạy lại sau bản sửa đến trễ. Chưa kiểm chứng trên PostgreSQL, Hibernate hoặc dbt thật.
 - Thử độc lập [ca 58](test-cases/scenarios.md) một lần trên dự án Codex tạm cài development với data-engineering. Agent tự chọn dev-database, mở reconcile, design và impact. Phát hiện đúng A/1 trùng, thiếu A/2 và A/3 lệch 100 dù cùng tổng 1.000 cent. Đối chiếu 104 file bằng SHA-256, chỉ schema.md thay đổi, không thêm hoặc xóa file. Sau lượt thử tinh chỉnh cụm “data pipeline” trong lời nhắc của các bước gọi. Chưa thử ca 59–62 trong phiên agent độc lập.

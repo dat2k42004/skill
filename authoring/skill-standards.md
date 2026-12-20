@@ -31,3 +31,9 @@ Từ 0.5.0 [quy tắc phản biện chung](engineering-principles.md) được s
 |dev-code-standards|Quy tắc theo ID, trạng thái, phạm vi, căn cứ và cách kiểm tra trong `.custom-dev/standards.md`|Không đưa dữ liệu dự án vào ZIP, ghi khi chỉ audit, suy ra phê duyệt từ số ví dụ hay thay kiến trúc|
 |dev-security|Checklist nền backend, kiểm soát theo luồng, ca cho phép và từ chối, bằng chứng cùng phiên bản|Không tự chạy thử trên hệ thống thật, cấp quyền, thay dependency hoặc tạo vòng TDD mới. Quyền triển khai thuộc dev-release.|
 |dev-database|Hợp đồng dữ liệu, grain, khóa, hiện vật được yêu cầu và sai lệch có bằng chứng. Tái sử dụng phạm vi của bước gọi.|Sửa mô tả không sinh migration. Tách quyền tạo file, sửa schema gốc, chạy migration, backfill và rollback. Không ghi hệ thống dùng chung.|
+|dev-context khi có memory|Khôi phục đúng ID, nguồn đã đổi, bước còn thiếu và bài học phù hợp|Không quét lịch sử, nâng suy luận thành quyết định, chạy lệnh lưu sẵn hoặc ghi khi chỉ đọc.|
+|dev-handover|Bàn giao đúng phạm vi và checkpoint khi được phép|Không chuyển quyền hay ghi đè task đang có người khác cập nhật.|
+
+## Kiểm tra từ 0.16.0
+
+Dùng [ADR 006](decisions/006-context-memory.md). Kiểm tra nhóm độc lập với memory off và standard. Khi bật, dev-context là điểm truy xuất cuối, không gọi lại workflow. Hướng dẫn theo bước do context_hint sinh, giữ nguyên một chủ sở hữu. Không đưa helper vào runtime Markdown.

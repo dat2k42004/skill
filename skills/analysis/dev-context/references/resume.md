@@ -1,11 +1,6 @@
-### Restartable Session Boundaries
+# Resume only the unfinished scope
 
-A fresh session is safe at a completed task boundary, not at an arbitrary token count. Before leaving the current session, persist:
-
-1. the accepted scope and decisions in the spec or plan;
-2. the current task status and the next pending task;
-3. the files changed and the working-tree state;
-4. the exact verification commands and outcomes;
-5. unresolved questions, risks, and required approvals.
-
-In the fresh session, read the rules, spec, plan, task status, and actual `git status` before acting. Re-run verification when its recorded baseline is missing, the code has moved, or the next task depends on it. Do not infer approval from a previous conversation unless the durable artifact records it.
+- With memory enabled, resolve the exact ID in project-root .custom-dev/tasks/ before exploring. Without it use the supplied handoff. If missing, corrupted, closed or ambiguous, state the gap and reconstruct only from current evidence. Never pick the most recent unrelated task.
+- Check current instructions, approved spec, architecture, working directory and permissions. Inspect branch, worktree, baseline, staged and unstaged diffs, untracked work and other owners. Protect local edits. Never switch branches or restore files implicitly.
+- Compare the saved sources and environment with current files, including new or moved inputs. Treat drift as local to affected decisions and checks. Reopen only missing or changed anchors and their actual dependents. Without Git compare content and visible paths. Mark uncertainty explicitly.
+- Summarize valid progress, invalid evidence, blockers and next safe action. Continue at the first pending step within the current request. Reuse matching tests only where allowed, rerun changed or mandatory checks. A prior permission never authorizes new side effects.

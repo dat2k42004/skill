@@ -4,7 +4,7 @@
 
 | Nhóm | Skill | Khi cần |
 |---|---|---|
-| analysis | [dev-context](analysis/dev-context/SKILL.md) | Tìm luồng code, điểm vào, test và quy ước hiện tại |
+| analysis | [dev-context](analysis/dev-context/SKILL.md) | Tìm luồng code, quản lý hồ sơ theo module, checkpoint, resume và bài học khi bật memory |
 | analysis | [dev-design-analysis](analysis/dev-design-analysis/SKILL.md) | Đối chiếu tài liệu BA với hành vi hệ thống, chỉ ra mâu thuẫn |
 | analysis | [dev-qa-triage](analysis/dev-qa-triage/SKILL.md) | Đối chiếu từng phản ánh với quy tắc đã duyệt và bằng chứng tái hiện, đánh giá ảnh hưởng và soạn phản hồi BA/QA |
 | analysis | [dev-clarify](analysis/dev-clarify/SKILL.md) | Hỏi đáp để chốt quyết định trước khi lập kế hoạch |
