@@ -13,7 +13,7 @@ Use this for multiple stages. For one task hand off directly. Skip stages with c
 - Implement or refactor → dev-implementation. Tests only → dev-testing.
 - Failure → dev-debugging. Review or sign-off → dev-review.
 
-Use installed skill names or sibling SKILL.md files. Pass only decisions, source anchors, outstanding work and checks. Never re-enter this router. Stop at the requested deliverable. Prefer sequential work. Reconcile delegated diffs and verify the combined result.
+Resolve installed names through index.md at the skills root. Pass only decisions, source anchors, outstanding work and checks. Never re-enter this router. Stop at the requested deliverable. Prefer sequential work. Reconcile delegated diffs and verify the combined result.
 
 Use installed specialists only where evidence is missing. Start with disputed QA reports or unresolved decisions, then solution and coding rules before planning. Check sensitive boundaries before implementation. For UI work establish states and accessibility. After review proceed to release, operations and handover only when requested. Never imply deployment from packaging.
 

@@ -1,4 +1,4 @@
-# Custom Dev Skills · 0.16.0
+# Custom Dev Skills · 0.18.0
 
 [18 skill chia theo tám nhóm công việc](skills/README.md). Chọn nhóm, agent và chuyên môn theo từng dự án. [Hướng dẫn cài đặt, cập nhật và prompt mẫu](HUONG-DAN-SU-DUNG.md).
 
@@ -14,6 +14,8 @@
 Điền `PROJECT`, `AGENTS` và `MODE` trong file bạn chạy. Chọn `apply` để ghi hoặc `preview` để xem trước thay đổi trong dự án. Khi cài, chọn thêm `SKILL_GROUPS` và điền `DEV` nếu chọn development hoặc all. Update luôn pull và chạy code mới từ origin/main, dùng lại lựa chọn trong biên nhận. Giữ các giá trị riêng ở máy cá nhân, không đưa vào commit.
 
 ## Chọn nhóm và skill theo công việc
+
+Mỗi đích cài có [bản đồ skill đã cài](HUONG-DAN-SU-DUNG.md#bản-đồ-skill-đã-cài) ở `.agents/skills/index.md`, `.claude/skills/index.md` hoặc `.cursor/skills/index.md`. Từ 0.18.0, bản cài giữ nguyên tầng nhóm, ví dụ `.agents/skills/development/dev-review/SKILL.md`. File update tự chuyển bản cài cũ theo biên nhận. Bật `ROUTING='yes'` để thêm chỉ dẫn tra bản đồ vào quy tắc của agent khi cần.
 
 Khi cài, điền tên nhóm vào `SKILL_GROUPS`. Khi giao việc, bạn có thể mô tả mục tiêu để agent tự chọn hoặc gọi đích danh một skill đã cài. Ví dụ, với báo cáo “khách bị trừ tiền hai lần”, dùng `dev-qa-triage` nếu cần xác minh phản ánh của QA, `dev-debugging` nếu đã xác nhận lỗi và cần tìm nguyên nhân, hoặc `dev-testing` nếu cần viết ca kiểm thử hồi quy.
 
@@ -140,14 +142,14 @@ Dùng Python 3.12 trở lên và thư viện chuẩn. Kiểm nguồn và build c
 python tools/validate.py --upstream
 python -m unittest discover -s evals -v
 python tools/build-release.py --profile core
-python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex
+python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex
 ```
 
 Lệnh cuối chỉ xem trước. Build in ra SHA-256 của ZIP. Khi dùng gói chuyển từ máy khác, đối chiếu hash từ một nguồn tin cậy bằng `--sha256`. Đặt biến `TRUSTED_SHA256` theo giá trị người phát hành cung cấp cho đúng gói trước khi dùng ví dụ shell sau.
 
 ```sh
-python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --sha256 "${TRUSTED_SHA256:?missing trusted digest}" --apply
-python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --check
+python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --sha256 "${TRUSTED_SHA256:?missing trusted digest}" --apply
+python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --check
 ```
 
 Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.custom-dev-notice.txt` trong thư mục đích. Mặc định trình cài giữ nguyên file quy tắc, không cài plugin gốc, không dùng symlink, không ghi đè và không tự nâng cấp. Nếu có skill trùng tên, khác phiên bản hoặc file đã sửa, công cụ báo lỗi. Cài lại đúng gói với file nguyên vẹn chỉ xác minh. Không giải nén ZIP thẳng vào dự án vì sẽ bỏ qua các bước kiểm tra.
@@ -157,9 +159,9 @@ Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.
 Mặc định ưu tiên cơ chế chọn theo metadata của agent để giảm chi phí mỗi lượt. Với dự án muốn nhắc agent phân loại từng prompt, thêm `--with-routing` vào lệnh preview rồi vào lệnh cài. Ví dụ
 
 ```sh
-python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --with-routing
-python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --with-routing --apply
-python tools/install.py dist/custom-dev-0.16.0-core.zip --project ../my-project --agent codex --with-routing --check
+python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --with-routing
+python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --with-routing --apply
+python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --with-routing --check
 ```
 
 Tùy chọn `--with-routing` thêm một khối có dấu mốc vào AGENTS.md hoặc CLAUDE.md và giữ các quy tắc khác. Có thể thêm sau khi cài. Kiểm tra với `--check --with-routing`. Hành vi chọn skill vẫn phụ thuộc vào agent.
@@ -171,7 +173,7 @@ Khi repo custom có commit mới, xem [mục 9 trong hướng dẫn cập nhật
 Chạy thử các lệnh dưới đây, rồi thêm `--apply` vào lệnh muốn thực hiện. Mỗi lệnh độc lập. Công cụ từ chối ghi nếu phát hiện thay đổi riêng trong phần được quản lý.
 
 ```sh
-python tools/install.py dist/custom-dev-0.16.0-data-engineering.zip --project ../my-project --agent codex --upgrade
+python tools/install.py dist/custom-dev-0.18.0-data-engineering.zip --project ../my-project --agent codex --upgrade
 python tools/install.py --project ../my-project --agent codex --uninstall
 ```
 
@@ -189,7 +191,7 @@ Codex và Antigravity dùng chung một lần cài ở .agents/skills. Nếu cũ
 
 **Kiểm tra xung đột trước pilot.** Trình cài chỉ cảnh báo một số tên phổ biến ở thư mục dự án và cá nhân. Mở phiên mới tại dự án và kiểm tra danh mục thực tế, kể cả plugin, thư mục cha, cấu hình nhóm và skill cá nhân. Nếu còn using-superpowers, using-agent-skills hoặc workflow TDD khác, dùng môi trường agent cách ly hoặc vô hiệu hóa bộ cũ bằng cơ chế của agent khi đã được phép. Không thể đảm bảo định tuyến độc quyền bằng cách đặt tiền tố dev-. Không sao chép thư mục phát triển này vào repo tiêu thụ.
 
-Thử một yêu cầu review chỉ đọc, một yêu cầu sửa lỗi và một yêu cầu sửa chính tả từ [bộ tình huống](evals/test-cases/scenarios.md). Kiểm tra skill thực sự được chọn và file bị thay đổi. Nếu agent không tự chọn, thử yêu cầu trực tiếp bằng tên skill để phân biệt lỗi discovery và lỗi nội dung.
+Thử một yêu cầu review chỉ đọc, một yêu cầu sửa lỗi và một yêu cầu sửa chính tả từ [bộ tình huống](evals/test-cases/scenarios.md). Kiểm tra skill thực sự được chọn và file bị thay đổi. Khả năng tự phát hiện thư mục lồng nhau tùy ứng dụng. Nếu agent không tự chọn, yêu cầu đọc `skills/index.md` của đúng đích cài hoặc chỉ rõ đường dẫn đến `SKILL.md`.
 
 Zip có thể kèm lựa chọn context bằng `python tools/build-release.py --profile backend --groups development --memory standard --context balanced`. Dùng đúng tên và SHA-256 mà lệnh build in ra. Gói không chứa dữ liệu dự án hoặc chương trình helper.
 

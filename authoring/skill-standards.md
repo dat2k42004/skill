@@ -1,6 +1,8 @@
 # Quy ước biên soạn
 
-Từ 0.6.0 đặt mỗi skill trong đúng một thư mục `skills/<nhóm>/dev-<tên>/`. Khi thêm skill, cập nhật `GROUPS` trong [bindings.py](../tools/bindings.py), [bảng công việc](../skills/README.md), điều kiện điều phối, danh sách phụ thuộc và ca kiểm thử. Công cụ build bỏ tầng nhóm khi tạo ZIP để giữ nguyên đường dẫn biên nhận và discovery của agent.
+Từ 0.17.0, bộ đóng gói sinh `skills/index.md` từ các điểm vào sau khi chọn nhóm, profile, phụ thuộc và memory. Viết description ngắn, nêu rõ khi nào dùng và ranh giới dễ nhầm. Giữ bản đồ bên ngoài đồ thị phụ thuộc, không tạo skill tên index. Khi thay định dạng, giữ khả năng xác minh bản đồ và marker của phiên bản cũ.
+
+Từ 0.6.0 đặt mỗi skill trong đúng một thư mục `skills/<nhóm>/dev-<tên>/`. Khi thêm skill, cập nhật `GROUPS` trong [bindings.py](../tools/bindings.py), [bảng công việc](../skills/README.md), điều kiện điều phối, danh sách phụ thuộc và ca kiểm thử. Từ 0.18.0, giữ tầng nhóm trong ZIP, bản đồ và biên nhận, kể cả khóa binding. Registry và đồ thị nội bộ vẫn dùng khóa `dev-<tên>/...`. Khi đổi nhóm, giữ ánh xạ theo phiên bản để tiếp tục xác minh được các biên nhận cũ.
 
 Từ 0.4.0, [binding](decisions/004-distribution.md) là bắt buộc cho từng điểm vào. Chỉ viết điều kiện chọn, ghép bước và giới hạn đặc thù ngoài khối routes. Không sửa thủ công nội dung sinh từ sáu nguồn. Reference được đọc theo tình huống. Không thêm metadata binding vào prompt. Hướng dẫn cần viết lại phải có `derived_from`. Nhánh ngắn dùng `inline`. Mỗi nhánh chỉ dựa trên một nguồn chính.
 

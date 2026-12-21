@@ -6,6 +6,7 @@ from zipfile import ZipFile
 
 import bindings
 from install import routing_rule
+from validate import SKILL_INDEX, logical_path
 
 # Explicit reference workloads. S+A reads both lists, including duplicate names.
 SCENARIOS = {
@@ -52,10 +53,12 @@ def main():
     count, label = counter(args.encoding, args.estimate)
     with ZipFile(args.package) as package:
         meta = json.loads(package.read("manifest.json"))
+        version = tuple(map(int, meta["version"].split(".")))
         custom = {}
         for path in package.namelist():
-            if path.startswith("skills/dev-") and "/assets/" not in path:
-                key = path[11:].replace("/SKILL.md", "").replace("/references/", "/").removesuffix(".md")
+            if path.startswith("skills/") and path != "skills/" + SKILL_INDEX and "/assets/" not in path:
+                relative = logical_path(path.removeprefix("skills/"), version)
+                key = relative.removeprefix("dev-").replace("/SKILL.md", "").replace("/references/", "/").removesuffix(".md")
                 custom[key] = package.read(path).decode()
     lock = json.loads((bindings.ROOT / "authoring/upstream.lock.json").read_text())
     inventory = bindings.inventory()
@@ -99,7 +102,7 @@ def main():
         if skill in custom:
             row(skill, [(count(custom[skill]) + count(custom[skill + "/" + guide]), 2), None, None])
     rule = routing_rule("codex", {"dev-" + k for k in custom if "/" not in k},
-                        version=tuple(map(int, meta["version"].split("."))),
+                        version=version,
                         memory=meta.get("memory", "off"), context=meta.get("context", "balanced"))
     print("Optional routing tokens", count(rule.decode()))
 

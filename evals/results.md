@@ -1,4 +1,17 @@
-# Kiểm tra 0.16.0 · 20/12/2026
+# Kiểm tra 0.18.0 · 21/12/2026
+
+- `python tools/validate.py`, `python tools/validate.py --upstream` và `python -m unittest discover -s evals -v` đạt. 88 test đạt, 0 lỗi, 0 bỏ qua. Xác minh 145 nhánh điều phối, 6 profile, 6 nguồn và các chế độ memory.
+- Kiểm tra ZIP chứa 2, 10 và 18 skill. Đối chiếu đường dẫn trong bản đồ, manifest và binding. Từ chối đường dẫn phẳng hoặc sai nhóm trong gói mới, kể cả khi đã sửa hash trong manifest.
+- Thử nâng cấp các ZIP 0.17.0 trong dự án tạm ở các đích `.agents`, `.claude`, `.cursor`. Kiểm tra xem trước, xung đột tên, bảo toàn skill riêng, khôi phục khi ghi lỗi và gỡ. Với đích Claude và Cursor native, kiểm tra lần lượt 147 và 20 liên kết tài liệu bổ trợ sau nâng cấp, giữ nguyên mục lục memory riêng.
+- Đây là kiểm tra bộ cài và file sinh ra. Chưa chạy thử cơ chế tự phát hiện skill lồng nhau trên ứng dụng agent thực tế.
+
+## Kiểm tra 0.17.0 · 21/12/2026
+
+- `python tools/validate.py`, `python tools/validate.py --upstream` và `python -m unittest discover -s evals -v` đạt. 86 test đạt, 0 lỗi, 0 bỏ qua.
+- Kiểm tra tên, mô tả và liên kết trong `skills/index.md` cho nhóm riêng, phụ thuộc tự thêm, skill bị loại và các mode memory. Đóng gói và xác minh ba ZIP mẫu với 2, 10 và 18 skill. Kiểm tra từ chối bản đồ bị sửa cả khi manifest đã cập nhật hash.
+- Thử nâng từ ZIP core 0.16.0 trên dự án tạm, cập nhật marker, đổi sang security và gỡ. Bảo toàn `.custom-dev/index.md`, từ chối ghi đè bản đồ riêng hoặc đã chỉnh sửa. Kiểm tra đường dẫn điều phối theo từng đích. Đây là kiểm tra bằng công cụ, chưa đo hành vi tự chọn của agent trong phiên mới.
+
+## Kiểm tra 0.16.0 · 20/12/2026
 
 ## Kết quả theo [sáu phiên](../authoring/decisions/006-context-memory.md)
 

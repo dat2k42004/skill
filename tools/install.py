@@ -10,11 +10,14 @@ import uuid
 import bindings
 from zipfile import BadZipFile, ZipFile, ZIP_STORED
 
-from validate import CONTEXT_MODES, MEMORY_MODES, context_hint, AVAILABLE, selection, digest, plain, require, validate, validate_sources, validate_legacy_sources, REF
+from validate import (CONTEXT_MODES, MEMORY_MODES, context_hint, AVAILABLE, selection, digest, plain,
+                      GROUPED_VERSION, logical_path, grouped_path,
+                      require, validate, validate_sources, validate_legacy_sources, REF, SKILL_INDEX, skill_index)
 
 TARGETS = {"codex": ".agents", "antigravity": ".agents", "cursor": ".agents",
            "standard": ".agents", "claude": ".claude", "cursor-native": ".cursor"}
 LIMIT = 4 * 1024 * 1024
+INDEX_VERSION = (0, 17, 0)
 
 # Seed only. The project owns this file independently of all agent receipts.
 STANDARDS_SEED = b"""# Project coding standards
@@ -39,7 +42,7 @@ def warn_conflicts(project, home, inventory=None, agent="standard"):
             if hits:
                 print("Possible overlapping skills in", parent, ", ".join(hits),
                       f"- {agent}: disable the overlapping plugin or exclude its skill directory "
-                      f"from discovery in this workspace. Keep {TARGETS[agent]}/skills/dev-* active.", file=sys.stderr)
+                      f"from discovery in this workspace. Keep the dev-* skills under {TARGETS[agent]}/skills/ active.", file=sys.stderr)
 
 
 def unpack(path, expected=None):
@@ -72,9 +75,15 @@ def unpack(path, expected=None):
 
 def verify_package(meta, files):
     version = tuple(map(int, meta["version"].split(".")))
+    if version >= INDEX_VERSION:
+        files = files.copy()
+        index = files.pop(SKILL_INDEX, None)
+        require(index is not None, "Missing skills/index.md")
+    # Keep the paths used for writes intact. The graph and source registry use skill names.
+    files = {logical_path(k, version): v for k, v in files.items()}
     graph = validate(files, legacy=version < (0, 4, 0))
     if version >= (0, 4, 0):
-        validate_sources(files, meta["bindings"])
+        validate_sources(files, {logical_path(k, version): v for k, v in meta["bindings"].items()})
     elif version >= (0, 3, 0):
         validate_legacy_sources(files, meta["bindings"])
     else:
@@ -94,6 +103,9 @@ def verify_package(meta, files):
         require(memory == "off" and context == "balanced", "Unexpected legacy policy")
     require(set(graph) == selection(groups, omitted, profile=meta["profile"], version=version, memory=memory),
             "Incomplete package")
+    if version >= INDEX_VERSION:
+        require(index == skill_index(files, meta["profile"], memory, context, grouped=version >= GROUPED_VERSION),
+                "Incorrect skills/index.md")
 
 
 START = b"<!-- custom-dev:routing:start -->"
@@ -131,6 +143,11 @@ def routing_rule(agent, names, legacy=False, *, version=None, memory="off", cont
         standards = (f"Before coding, planning or review read matching rules in {bindings.STANDARDS_PATH} if unlinked. "
                      "Verify MUST sources. INFERRED is advisory. ")
     execution = ""
+    lookup = ""
+    if version is None or version >= GROUPED_VERSION:
+        lookup = f"Resolve skill names via {TARGETS[agent]}/skills/{SKILL_INDEX} (<group>/<skill>/SKILL.md). "
+    elif version >= INDEX_VERSION:
+        lookup = f"If unsure, consult {TARGETS[agent]}/skills/{SKILL_INDEX} for triggers and paths. "
     if version is None or version >= (0, 16, 0):
         if memory != "off":
             roles["context"] = "code search, checkpoint, resume ID or memory"
@@ -141,7 +158,7 @@ def routing_rule(agent, names, legacy=False, *, version=None, memory="off", cont
     table = ", ".join(f"{role} -> dev-{name}" for name, role in roles.items()
                       if "dev-" + name in names)
     body = (f"## Custom Dev Skills\n\nFor each development request choose the closest match from "
-            f"{TARGETS[agent]}/skills/ unless the user specifies one. Skip trivial edits. "
+            f"{TARGETS[agent]}/skills/ unless the user specifies one. Skip trivial edits. {lookup}"
             f"Load only its SKILL.md and needed references or handoffs. {table}. "
             f"{standards}{execution}Keep review and planning read-only.\n").encode()
 
@@ -161,13 +178,16 @@ def installed(target):
     raw = receipt.read_bytes()
     meta = json.loads(raw, object_pairs_hook=bindings.unique_keys)
     require(raw == (json.dumps(meta, sort_keys=True, indent=2) + "\n").encode(), "Local receipt drift")
+    version = tuple(map(int, meta["version"].split(".")))
     files = {}
     for path, sha in meta["files"].items():
         if path == "NOTICE.txt":
             key = NOTICE
+        elif path == "skills/" + SKILL_INDEX:
+            key = SKILL_INDEX
         else:
             prefix, _, key = path.partition("/")
-            name, _, rel = key.partition("/")
+            name, _, rel = logical_path(key, version).partition("/")
             require(prefix == "skills" and name in AVAILABLE and
                     (rel == "SKILL.md" or re.fullmatch(REF, rel) or
                      re.fullmatch(r"assets/(agent-skills|superpowers)-[a-z0-9-]+\.md", rel)),
@@ -179,7 +199,7 @@ def installed(target):
         files[key] = data
     require(NOTICE in files, "Missing notice")
     verify_package(meta, {k: v for k, v in files.items() if k != NOTICE})
-    for name in owners(files):
+    for name in skill_roots(files):
         for path in (target / name).rglob("*"):
             plain(path)
             require(path.is_dir() or path.relative_to(target).as_posix() in files, f"Extra file: {path}")
@@ -187,8 +207,12 @@ def installed(target):
     return files
 
 
+def skill_roots(files):
+    return {key.removesuffix("/SKILL.md") for key in files if key.endswith("/SKILL.md")}
+
+
 def owners(files):
-    return {key.split("/")[0] for key in files if "/" in key}
+    return {root.rsplit("/", 1)[-1] for root in skill_roots(files)}
 
 
 def package_rule(agent, files):
@@ -300,12 +324,14 @@ def plan_install(package, project, agent="standard", check=False, expected=None,
         inventory = json.loads(new[RECEIPT]).get("upstream_skills")
         if inventory:
             warn_conflicts(project, Path.home(), inventory, agent)
-    for name in owners(new) - owners(old):
-        path = target / name
-        plain(path)
+    # Check both destinations and unmanaged legacy names, allowing a managed flat upgrade.
+    for name in (skill_roots(new) | owners(new)) - skill_roots(old):
+        path = bindings.local(target, name)
+        require(not path.parent.exists() or path.parent.is_dir(), f"Not a folder: {path.parent}")
         require(not path.exists(), f"Existing file or private skill: {name}")
     changes = {}
-    if "dev-code-standards/references/record.md" in new:
+    record = "dev-code-standards/references/record.md"
+    if record in new or grouped_path(record) in new:
         standards = bindings.local(project, bindings.STANDARDS_PATH)
         require(not standards.parent.exists() or standards.parent.is_dir(),
                 f"Invalid standards directory: {standards.parent}")
@@ -356,13 +382,18 @@ def commit_plans(plans, project, apply):
 
 def prune_empty(target, old):
     # Only prune empty managed directories. Never recurse into private skills.
-    for name in owners(old):
+    roots = skill_roots(old)
+    for name in roots:
         for suffix in ("references", "assets", ""):
             if suffix and not any(p.startswith(f"{name}/{suffix}/") for p in old):
                 continue
             folder = target / name / suffix
             if folder.is_dir() and not any(folder.iterdir()):
                 folder.rmdir()
+    for group in {name.partition("/")[0] for name in roots if "/" in name}:
+        folder = bindings.local(target, group)
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
 
 
 def install(package, project, agent="standard", apply=False, check=False, expected=None,

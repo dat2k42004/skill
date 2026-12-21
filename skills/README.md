@@ -1,6 +1,6 @@
 # Chọn skill theo công việc
 
-Điền tên các nhóm cách nhau bằng khoảng trắng vào biến `SKILL_GROUPS` trong [file cài đặt](../HUONG-DAN-SU-DUNG.md). Bản cài trong dự án giữ cấu trúc `skills/dev-*/SKILL.md` để agent tìm thấy từng skill.
+Điền tên các nhóm cách nhau bằng khoảng trắng vào biến `SKILL_GROUPS` trong [file cài đặt](../HUONG-DAN-SU-DUNG.md). Bản cài trong dự án giữ cấu trúc `skills/<nhóm>/dev-<tên>/SKILL.md`. Agent tra `skills/index.md` để tìm các skill đã cài.
 
 | Nhóm | Skill | Khi cần |
 |---|---|---|

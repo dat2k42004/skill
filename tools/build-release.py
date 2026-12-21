@@ -7,27 +7,29 @@ import sys
 from zipfile import ZipFile, ZipInfo
 import bindings
 
-from validate import ROOT, GROUPS, MEMORY_MODES, CONTEXT_MODES, assemble, catalog, digest, plain, read, require
+from validate import (ROOT, GROUPS, MEMORY_MODES, CONTEXT_MODES, SKILL_INDEX, assemble, catalog,
+                      digest, grouped_path, plain, read, require, skill_index)
 
 
 def build(profile, omit, groups=(), memory="off", context="balanced"):
     version = read(ROOT / "VERSION").decode().strip()
     require(re.fullmatch(r"\d+\.\d+\.\d+", version), "Invalid VERSION")
     compiled = bindings.compile_routes()
-    sources = compiled
-    payload = {"skills/" + key: data for key, data in
-               assemble(profile, omit, compiled=compiled, groups=groups, memory=memory, context=context).items()}
+    skills = assemble(profile, omit, compiled=compiled, groups=groups, memory=memory, context=context)
+    sources = {grouped_path(k): v for k, v in compiled.items() if k in skills}
+    payload = {"skills/" + grouped_path(key): data for key, data in skills.items()}
+    payload["skills/" + SKILL_INDEX] = skill_index(skills, profile, memory, context)
     payload["NOTICE.txt"] = read(ROOT / "NOTICE.txt")
     # Warn about both original collections and only the selected external skills.
     inventory = bindings.inventory()
     for repo in inventory.keys() - {"superpowers", "agent-skills"}:
-        paths = (v.get("derived_from", v)["source"] for k, v in sources.items() if "skills/" + k in payload)
+        paths = (v.get("derived_from", v)["source"] for v in sources.values())
         # A route may cite a nested reference instead of its owning SKILL.md.
         inventory[repo] = sorted({re.sub(r"/references/.*", "/SKILL.md", p).split("/")[-2]
                                   for p in paths if p.startswith(repo + "/")})
     metadata = dict(version=version, memory=memory, context=context, upstream_skills=inventory, profile=profile,
                     groups=sorted(groups), omitted=sorted(set(omit)),
-                    bindings={k: v for k, v in sources.items() if "skills/" + k in payload},
+                    bindings=sources,
                     files={k: digest(v) for k, v in payload.items()})
     payload["manifest.json"] = (json.dumps(metadata, indent=2, sort_keys=True) + "\n").encode()
     buf = io.BytesIO()

@@ -77,7 +77,7 @@ def smoke(base):
     receipts = [project / d / "skills/.custom-dev.json" for d in (".agents", ".claude")]
     original = [p.read_bytes() for p in receipts]
     assert original[0] == original[1]
-    assert all(len(list(p.parent.glob("dev-*/SKILL.md"))) == 12 for p in receipts)
+    assert all(len(list(p.parent.glob("*/dev-*/SKILL.md"))) == 12 for p in receipts)
     standards = project / ".custom-dev/standards.md"
     learned = standards.read_bytes() + b"| API-01 | MUST | api/* | Use the service | ADR-7 | import test |\n"
     standards.write_bytes(learned)
@@ -104,8 +104,8 @@ def smoke(base):
         assert meta["memory"] == "standard" and meta["context"] == "lean"
         assert meta["groups"] == ["architecture", "development", "security"]
         assert standards.read_bytes() == learned
-        assert b".custom-dev/standards.md" in (receipt.parent / "dev-implementation/SKILL.md").read_bytes()
-        assert b"Fixture update." in (receipt.parent / "dev-implementation/references/backend.md").read_bytes()
+        assert b".custom-dev/standards.md" in (receipt.parent / "development/dev-implementation/SKILL.md").read_bytes()
+        assert b"Fixture update." in (receipt.parent / "development/dev-implementation/references/backend.md").read_bytes()
     print("Native launcher smoke passed", os.name)
 
 

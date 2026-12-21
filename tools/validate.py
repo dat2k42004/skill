@@ -9,6 +9,8 @@ import bindings
 from bindings import GROUPS
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILL_INDEX = "index.md"
+GROUPED_VERSION = (0, 18, 0)
 NAME = r"dev-[a-z0-9]+(?:-[a-z0-9]+)*"
 REF = r"references/[a-z0-9]+(?:-[a-z0-9]+)*\.md"
 CORE = {"dev-" + s for s in "workflow context design-analysis planning implementation testing debugging review".split()}
@@ -138,6 +140,59 @@ def quality(path, text):
             f"Unresolved dependency: {path}")
 
 
+def parse_entry(name, text):
+    header = re.fullmatch(r'---\nname: ([\w-]+)\ndescription: (".*")\n---\n([\s\S]+)', text)
+    require(header and header[1] == name, f"Invalid frontmatter: {name}/SKILL.md")
+    description = json.loads(header[2])
+    body = header[3].strip()
+    require(0 < len(description.strip()) <= 1024 and body, f"Missing description/body: {name}")
+    return description, body
+
+
+def grouped_path(key):
+    """Map a compiler key to its unique path below the installed skills directory."""
+    return bindings.GROUP_OF[key.partition("/")[0]] + "/" + key
+
+
+def logical_path(path, version):
+    if version < GROUPED_VERSION:
+        return path
+    group, _, key = path.partition("/")
+    require(bindings.GROUP_OF.get(key.partition("/")[0]) == group, f"Invalid skill group: {path}")
+    return key
+
+
+def skill_index(files, profile, memory, context, *, grouped=True):
+    """Render the package's own entries, including dependencies and excluding private skills."""
+    entries = {p.split("/")[0]: data for p, data in files.items() if p.endswith("/SKILL.md")}
+    require(entries and entries.keys() <= AVAILABLE, "Unknown or missing skill in index")
+    lines = [
+        "# Custom Dev Skills",
+        "",
+        f"Profile `{profile}` · Memory `{memory}` · Context `{context}` · {len(entries)} installed",
+        "",
+        "Match the requested outcome to one skill per stage. Honor an explicit skill choice. "
+        "Open its linked SKILL.md, follow the first matching branch and load only the references needed. "
+        "Resolve links from this directory and references from the chosen skill's directory.",
+        "",
+        "For a direct request, give the skill name, task, relevant paths and constraints. "
+        "Keep planning and review read-only. Trivial edits need no skill.",
+    ]
+    for group, members in GROUPS.items():
+        names = sorted(members & entries.keys())
+        if not names:
+            continue
+        lines.extend(["", f"## {group}", ""])
+        for name in names:
+            description, _ = parse_entry(name, entries[name].decode("utf-8"))
+            if name == "dev-context" and memory == "off":
+                description = ("Locate unfamiliar code, dependencies and checks or resume from a supplied "
+                               "handoff. Keep checkpoints inline while memory is off.")
+            path = grouped_path(name) if grouped else name
+            lines.append(f"- [{name}]({path}/SKILL.md) — {' '.join(description.split())}")
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
 def validate(files, legacy=False):
     graph = {}
     unique = set()
@@ -154,11 +209,7 @@ def validate(files, legacy=False):
             r"(?i)\b(?:upstream|superpowers|TODO|FIXME|TBD)\b|[a-z]:[\\/]|(?<!\w)/(?:home|users|tmp|var|mnt|opt|etc)/|~[/\\]", text
         ), f"Non-portable or unfinished text: {path}")
         if rel == "SKILL.md":
-            header = re.fullmatch(r'---\nname: ([\w-]+)\ndescription: (".*")\n---\n([\s\S]+)', text)
-            require(header and header[1] == name, f"Invalid frontmatter: {path}")
-            description = json.loads(header[2])
-            body = header[3].strip()
-            require(0 < len(description.strip()) <= 1024 and body, f"Missing description/body: {name}")
+            description, body = parse_entry(name, text)
             for value in (description, body):
                 key = " ".join(value.casefold().split())
                 require(key not in unique, f"Duplicate workflow or description: {name}")

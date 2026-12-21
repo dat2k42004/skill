@@ -1,4 +1,4 @@
-# Cài đặt và sử dụng Custom Dev Skills 0.16.0
+# Cài đặt và sử dụng Custom Dev Skills 0.18.0
 
 **Mở file chạy của hệ điều hành bạn dùng, điền các biến ở đầu file rồi lưu và chạy file đó.** Không truyền tham số trên dòng lệnh. Xem [ví dụ cài đặt](#3-cài-vào-dự-án) và [ví dụ cập nhật](#9-cập-nhật-dự-án-đã-cài).
 
@@ -153,7 +153,48 @@ Các số lượng dưới đây áp dụng cho cấu hình mặc định. Khi b
 
 Nếu muốn xem trước, đặt `MODE` thành `preview`, chạy file và kiểm tra `Target`, `CREATE`, `UPDATE`, `REMOVE`. Đổi sang `apply` rồi chạy lại để ghi. Bộ chạy đồng bộ nguồn, kiểm tra binding, đóng gói, kiểm tra các đích trước khi ghi và xác minh lại từng đích. Khi thành công, mỗi đích báo `Verified existing package.`
 
-Mỗi đích chứa các thư mục `dev-*/SKILL.md`, tài liệu bổ trợ, thông báo bản quyền và biên nhận `.custom-dev.json`. Giữ biên nhận để cập nhật. Agent đọc skill trực tiếp trong dự án.
+Từ 0.18.0, mỗi đích dùng cấu trúc `skills/<nhóm>/<tên-skill>/SKILL.md`. Nhóm lấy theo danh mục ở mục 2. Không cần thêm biến cấu hình. Ví dụ rút gọn cho Codex với `SKILL_GROUPS='development security'` và `DEV='backend'` (chỉ liệt kê một số skill).
+
+```text
+.agents/skills/
+├── index.md
+├── .custom-dev.json
+├── .custom-dev-notice.txt
+├── analysis/
+│   └── dev-context/SKILL.md
+├── development/
+│   ├── dev-review/SKILL.md
+│   └── dev-testing/
+│       ├── SKILL.md
+│       └── references/cycle.md
+├── database/
+│   └── dev-database/SKILL.md
+└── security/
+    └── dev-security/SKILL.md
+```
+
+Mỗi skill nằm trong nhóm gốc của nó, kể cả khi được tự thêm theo phụ thuộc hoặc chuyên môn. Ví dụ trên có thêm nhóm `analysis` và `database`. Tài liệu bổ trợ nằm trong `references/` của từng skill. Giữ biên nhận `.custom-dev.json` để cập nhật.
+
+### Bản đồ skill đã cài
+
+Từ 0.17.0, bộ cài tự tạo `index.md` trong từng thư mục skill kể cả khi `ROUTING` hoặc `MEMORY` tắt. Không cần thêm biến. Với dự án đã cài bản cũ, chạy update theo mục 9 khi phiên bản mới có trên repo.
+
+| Agent | Bản đồ trong dự án |
+|---|---|
+| Codex, Antigravity, Cursor dùng chung và standard | `.agents/skills/index.md` |
+| Claude Code | `.claude/skills/index.md` |
+| Cursor native | `.cursor/skills/index.md` |
+
+Bản đồ ghi profile, chế độ memory và context, số skill, nhóm, công dụng, khi nào nên dùng và liên kết đến từng `SKILL.md`. Liên kết tương đối theo thư mục chứa bản đồ. Ví dụ với Codex, `development/dev-review/SKILL.md` mở `.agents/skills/development/dev-review/SKILL.md`. Chỉ có skill của gói đang cài, kể cả phụ thuộc tự thêm. Skill riêng của dự án không được đưa vào.
+
+Nên đặt `ROUTING='yes'` để khối trong `AGENTS.md` hoặc `CLAUDE.md` chỉ agent tới bản đồ. Khả năng tự tìm skill qua nhiều tầng thư mục tùy ứng dụng và phiên bản. Nếu chưa thấy tên skill trong danh sách, có thể giao việc bằng đường dẫn như sau.
+
+```text
+Đọc .agents/skills/index.md và chọn skill phù hợp để review thay đổi SQL
+trong orders.sql. Chỉ đọc, nêu rủi ro và bằng chứng cần kiểm tra.
+```
+
+Khi đổi nhóm hoặc cập nhật, bộ cài tạo lại bản đồ. Khi gỡ, bộ cài chỉ xóa bản đồ do nó quản lý nếu còn khớp biên nhận. Nếu có `index.md` riêng hoặc bản đồ đã sửa thủ công, bộ cài dừng để tránh ghi đè. Hãy giữ nội dung riêng ở file khác rồi khôi phục bản do bộ cài quản lý nếu có. `.custom-dev/index.md` là mục lục memory độc lập, không bị thay đổi.
 
 ## 4. Cấu hình theo dự án và thử lần đầu
 
@@ -568,7 +609,7 @@ Nếu chưa biết lệnh chạy thì mở thêm `runner.md`. Để kiểm tra, 
 ```powershell
 $Project = '../sales-management'
 $Receipt = Get-Content -Raw -LiteralPath (Join-Path $Project '.agents/skills/.custom-dev.json') | ConvertFrom-Json
-$Receipt.bindings.'dev-testing/references/cycle.md' | Format-List
+$Receipt.bindings.'development/dev-testing/references/cycle.md' | Format-List
 ```
 
 Với đoạn trích, `source`, `commit` và `lines` ghi file và khoảng dòng gốc. Với hướng dẫn biên soạn lại, `derived_from` ghi file gốc và commit. Hai nhánh ngắn có `inline` nằm trong `SKILL.md`. Để xem nguyên văn, dùng repo phát triển đã đồng bộ và tra đúng commit trong `upstream/`. Bản cài không tải nguồn. Xem [bảng điều phối](routing/registry.json) và [giới hạn](authoring/decisions/004-distribution.md).
@@ -589,7 +630,7 @@ Muốn xem nguồn tại repo phát triển, chạy `python tools/bindings.py`. 
 | `No matching installation` | Kiểm tra tên dự án, agent và biên nhận. Cài mới bằng file install cho đích chưa có. |
 | `Existing file or private skill`, `Extra file`, `drift` hoặc lỗi dấu mốc | Sao lưu và đối chiếu chỉnh sửa riêng với bản gốc. Hợp nhất thủ công các thay đổi cần giữ trước khi chạy lại. Chỉ dùng `RECONFIGURE` để đổi một cấu hình đã cài nguyên vẹn. |
 | `Possible overlapping skills` | Đọc tên và đường dẫn cảnh báo. Với Codex hoặc Antigravity, kiểm tra danh mục đang bật và bản trùng trong .agents/skills. Với Claude Code kiểm tra cả plugin và .claude/skills. Với Cursor chỉ giữ một đích discovery giữa .cursor/skills và .agents/skills. Dùng cấu hình agent để tắt plugin trùng trong workspace hoặc cách ly thư mục skill cá nhân trước khi thử lại. Bộ cài không tự tắt hoặc gỡ skill khác. |
-| Cài thành công nhưng agent không tìm thấy | Kiểm tra đúng thư mục đích, mở phiên mới ở gốc dự án và thử gọi đích danh. Với Cursor, kiểm tra hỗ trợ đường dẫn của phiên bản đang dùng. |
+| Cài thành công nhưng agent không tìm thấy | Mở phiên mới ở gốc dự án và yêu cầu đọc bản đồ ở mục 3 hoặc chỉ rõ đường dẫn tới `SKILL.md`. Kiểm tra đích cài, khối định tuyến và hỗ trợ thư mục lồng nhau của agent. |
 | Gọi tên được nhưng agent tự chọn sai | Nêu rõ kết quả cần nhận, phạm vi sửa và điều kiện dừng. Xem lại quy tắc dự án và cân nhắc `ROUTING`. |
 | Chọn đúng skill nhưng chạy sai lệnh | Cập nhật thư mục thực thi và lệnh đã kiểm chứng ở mục 4. Kiểm tra dependency của chính dự án. |
 
@@ -609,6 +650,8 @@ python tools/install.py --project ../sales-management --agent codex --uninstall 
 Chỉ gỡ dựa trên biên nhận tin cậy. Gỡ một đích dùng chung ảnh hưởng mọi agent cùng đọc thư mục đó. Có thể truyền thêm ZIP cũ ngay sau `tools/install.py` để đối chiếu. Không chạy đồng thời các tiến trình sửa dự án. Nếu bị ngắt giữa chừng, kiểm tra các file `.custom-dev-*.bak` và bản sao lưu.
 
 ## 9. Cập nhật dự án đã cài
+
+**Nâng cấp từ 0.17.0 trở về trước** bằng file update như dưới đây khi repo đã có bản mới. Giữ nguyên các thư mục cũ và biên nhận. Trong `preview`, các dòng `REMOVE` ở đường dẫn cũ đi kèm `CREATE` dưới nhóm cho các skill được giữ lại. Khi `apply`, bộ cài chuyển các file đã quản lý, cập nhật bản đồ và khối định tuyến nếu đã bật. Nếu gặp skill riêng trùng đường dẫn hoặc file đã sửa, bộ cài dừng trước khi ghi. Cập nhật các đường dẫn tự viết trong prompt hoặc tài liệu dự án theo `skills/index.md` mới.
 
 Chỉ điền ba biến trong file update của hệ điều hành đang dùng. Chọn đúng dự án và các agent đã cài. Công cụ đọc lại nhóm, chuyên môn, MEMORY, CONTEXT và danh sách skill đã loại từ biên nhận của từng đích. Nếu đã chọn `all`, bản cập nhật sẽ theo toàn bộ danh mục mới.
 

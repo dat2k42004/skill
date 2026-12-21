@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 from pathlib import Path
 import runpy
 import sys
@@ -14,7 +15,7 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from install import install, warn_conflicts
-from validate import GROUPS, selection, assemble, catalog, digest, validate, validate_sources, quality
+from validate import GROUPS, grouped_path, skill_index, selection, assemble, catalog, digest, validate, validate_sources, quality
 import bindings
 import project as launcher
 
@@ -30,7 +31,7 @@ class Structure(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid reference"):
             validate(self.files)
 
-    def test_authoring_groups_flatten_only_for_runtime(self):
+    def test_authoring_groups_map_to_logical_compiler_keys(self):
         index = (ROOT / "skills/README.md").read_text("utf8")
         for group, names in GROUPS.items():
             for name in names:
@@ -124,7 +125,7 @@ class Structure(unittest.TestCase):
         raw = build("core", ["dev-workflow", "dev-planning"])[1]
         with ZipFile(io.BytesIO(raw)) as archive:
             mapping = json.loads(archive.read("manifest.json"))["bindings"]
-            self.assertFalse(any(k.startswith(("dev-workflow/", "dev-planning/")) for k in mapping))
+            self.assertFalse(any(k.startswith(("development/dev-workflow/", "development/dev-planning/")) for k in mapping))
 
     def test_corrupted_sources(self):
         records = bindings.verify()
@@ -174,13 +175,13 @@ class Structure(unittest.TestCase):
         self.assertEqual(routes.keys(), origins.keys())
         with ZipFile(io.BytesIO(build("core", [], ["security"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
-            self.assertEqual({p.split("/")[0] for p in meta["bindings"]}, {"dev-security"})
+            self.assertEqual({p.split("/")[1] for p in meta["bindings"]}, {"dev-security"})
             for key, origin in origins.items():
-                path = f"dev-security/references/{key}.md"
+                path = f"security/dev-security/references/{key}.md"
                 record = meta["bindings"][path]
                 self.assertIn("/" + origin + "/", record["derived_from"]["source"])
                 self.assertEqual(digest(archive.read("skills/" + path)), record["sha256"])
-            self.assertIn(b".custom-dev/standards.md", archive.read("skills/dev-security/SKILL.md"))
+            self.assertIn(b".custom-dev/standards.md", archive.read("skills/security/dev-security/SKILL.md"))
         self.assertIn("dev-release/references/deploy.md", assemble("core", groups=["operations"]))
 
     def test_backend_security_is_available_on_direct_calls_only_when_selected(self):
@@ -212,11 +213,11 @@ class Structure(unittest.TestCase):
                          "superpowers/skills/verification-before-completion/SKILL.md")
         with ZipFile(io.BytesIO(build("backend", [], ["development"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
-            entry = archive.read("skills/dev-review/SKILL.md")
+            entry = archive.read("skills/development/dev-review/SKILL.md")
             for key, source in origins.items():
                 relative = f"references/{key}.md"
                 self.assertEqual(entry.count(f"({relative})".encode()), 1)
-                path = "dev-review/" + relative
+                path = "development/dev-review/" + relative
                 record = meta["bindings"][path]
                 self.assertIn("/" + source + "/", record["derived_from"]["source"])
                 self.assertEqual(digest(archive.read("skills/" + path)), record["sha256"])
@@ -226,7 +227,7 @@ class Structure(unittest.TestCase):
         self.assertEqual(validate(assemble("core", groups=["development"]))["dev-review"], set())
         with ZipFile(io.BytesIO(build("core", [], ["analysis"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
-            self.assertFalse(any(k.startswith("dev-review/") for k in meta["bindings"]))
+            self.assertFalse(any(k.startswith("development/dev-review/") for k in meta["bindings"]))
             self.assertNotIn("code-review", meta["upstream_skills"]["mattpocock-skills"])
 
     def test_review_routing_preserves_historical_versions(self):
@@ -249,14 +250,14 @@ class Structure(unittest.TestCase):
         with ZipFile(io.BytesIO(build("core", [], ["analysis"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
             for key, origin in expected.items():
-                path = f"dev-qa-triage/references/{key}.md"
+                path = f"analysis/dev-qa-triage/references/{key}.md"
                 record = meta["bindings"][path]
                 self.assertEqual(record["role"], "default" if key == "verdict" else "support")
                 self.assertIn("/" + origin + "/", record["derived_from"]["source"])
                 self.assertEqual(digest(archive.read("skills/" + path)), record["sha256"])
         with ZipFile(io.BytesIO(build("backend", [], ["development"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
-            self.assertFalse(any(k.startswith("dev-qa-triage/") for k in meta["bindings"]))
+            self.assertFalse(any(k.startswith("analysis/dev-qa-triage/") for k in meta["bindings"]))
             self.assertNotIn("bug-reproduction-brief", meta["upstream_skills"]["github-awesome-copilot"])
 
     def test_debugging_routes_keep_one_investigation(self):
@@ -286,15 +287,15 @@ class Structure(unittest.TestCase):
             meta = json.loads(archive.read("manifest.json"))
             self.assertIn("diagnosing-bugs", meta["upstream_skills"]["mattpocock-skills"])
             self.assertIn("java-diagnostics", meta["upstream_skills"]["github-awesome-copilot"])
-            entry = archive.read("skills/dev-debugging/SKILL.md")
+            entry = archive.read("skills/development/dev-debugging/SKILL.md")
             for name in ("api", "database", "concurrency", "performance", "integration", "regression"):
                 ref = f"references/debug-{name}.md"
                 self.assertEqual(entry.count(f"({ref})".encode()), 1)
-                path = "dev-debugging/" + ref
+                path = "development/dev-debugging/" + ref
                 self.assertEqual(digest(archive.read("skills/" + path)), meta["bindings"][path]["sha256"])
         with ZipFile(io.BytesIO(build("core", [], ["analysis"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
-            self.assertFalse(any(k.startswith("dev-debugging/") for k in meta["bindings"]))
+            self.assertFalse(any(k.startswith("development/dev-debugging/") for k in meta["bindings"]))
             # Triage also uses the reproduction guidance, without installing debugging.
             self.assertIn("diagnosing-bugs", meta["upstream_skills"]["mattpocock-skills"])
             self.assertNotIn("java-diagnostics", meta["upstream_skills"]["github-awesome-copilot"])
@@ -330,16 +331,16 @@ class Structure(unittest.TestCase):
         with ZipFile(io.BytesIO(build("backend", [], ["development"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
             for key, origin in expected.items():
-                path = f"dev-testing/references/{key}.md"
+                path = f"development/dev-testing/references/{key}.md"
                 record = meta["bindings"][path]
                 self.assertEqual(record["role"], "primary" if key == "audit" else "support")
                 self.assertIn("/" + origin + "/", record["derived_from"]["source"])
                 self.assertEqual(digest(archive.read("skills/" + path)), record["sha256"])
             self.assertIn("test-gap-audit", meta["upstream_skills"]["github-awesome-copilot"])
             self.assertIn("tdd", meta["upstream_skills"]["mattpocock-skills"])
-            self.assertIn(b".custom-dev/standards.md", archive.read("skills/dev-testing/SKILL.md"))
+            self.assertIn(b".custom-dev/standards.md", archive.read("skills/development/dev-testing/SKILL.md"))
         with ZipFile(io.BytesIO(build("core", [], ["analysis"])[1])) as archive:
-            self.assertFalse(any(p.startswith("skills/dev-testing/") for p in archive.namelist()))
+            self.assertFalse(any(p.startswith("skills/development/dev-testing/") for p in archive.namelist()))
             meta = json.loads(archive.read("manifest.json"))
             self.assertNotIn("test-gap-audit", meta["upstream_skills"]["github-awesome-copilot"])
 
@@ -374,7 +375,7 @@ class Structure(unittest.TestCase):
     def test_implementation_aids_do_not_leak_into_a_different_group(self):
         with ZipFile(io.BytesIO(build("core", [], ["analysis"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
-            self.assertFalse(any(k.startswith("dev-implementation/") for k in meta["bindings"]))
+            self.assertFalse(any(k.startswith("development/dev-implementation/") for k in meta["bindings"]))
             self.assertNotIn("ef-core", meta["upstream_skills"]["github-awesome-copilot"])
             self.assertNotIn("python-error-handling", meta["upstream_skills"]["wshobson-agents"])
 
@@ -418,7 +419,7 @@ class Structure(unittest.TestCase):
         raw = build("core", [], ["architecture"])[1]
         with ZipFile(io.BytesIO(raw)) as archive:
             meta = json.loads(archive.read("manifest.json"))
-        routes = {v["key"]: v for k, v in meta["bindings"].items() if k.startswith("dev-solution/")}
+        routes = {v["key"]: v for k, v in meta["bindings"].items() if k.startswith("architecture/dev-solution/")}
         expected = {"boundary": "architecture-patterns", "module": "codebase-design",
                     "improve": "improve-codebase-architecture", "map": "architecture-blueprint-generator",
                     "api": "api-and-interface-design", "web": "api-design-principles",
@@ -469,7 +470,7 @@ class Structure(unittest.TestCase):
         with ZipFile(io.BytesIO(build("core", [], ["database"])[1])) as archive:
             meta = json.loads(archive.read("manifest.json"))
             records = meta["bindings"]
-            self.assertEqual({k.partition("/")[0] for k in records}, {"dev-database"})
+            self.assertEqual({k.split("/")[1] for k in records}, {"dev-database"})
             self.assertEqual({r["key"] for r in records.values()}, {
                 "design", "sql", "optimize", "transaction", "migration", "orm", "model",
                 "transform", "quality", "reconcile", "impact", "postgres-review", "postgres-plan", "jpa"})
@@ -553,8 +554,8 @@ class Structure(unittest.TestCase):
             self.assertEqual((name, raw), build(profile, []))
             with ZipFile(io.BytesIO(raw)) as archive:
                 actual = set(archive.namelist())
-                self.assertEqual(actual, {"skills/" + key for key in assemble(profile)}
-                                 | {"manifest.json", "NOTICE.txt"})
+                self.assertEqual(actual, {"skills/" + grouped_path(key) for key in assemble(profile)}
+                                 | {"manifest.json", "NOTICE.txt", "skills/index.md"})
                 bound = json.loads(archive.read("manifest.json"))["bindings"]
                 selected = {Path(k).stem for k in actual if "dev-implementation/references/" in k
                             and k.removeprefix("skills/") not in bound}
@@ -593,9 +594,157 @@ class Distribution(unittest.TestCase):
     def run_install(self, **kwargs):
         install(self.package, self.project, **kwargs)
 
+    def simulate_old_receipt(self, version, **overrides):
+        # Recreate a flat installation inside this fixture, including its old marker.
+        receipt = self.target / ".custom-dev.json"
+        meta = json.loads(receipt.read_bytes())
+        meta.update(version=version, **overrides)
+        parts = tuple(map(int, version.split(".")))
+        names = selection(meta["groups"], meta["omitted"], profile=meta["profile"], version=parts)
+        for name in names:
+            src, dst = self.target / grouped_path(name), self.target / name
+            self.assertTrue(all(p.resolve().is_relative_to(self.root.resolve()) for p in (src, dst)))
+            src.rename(dst)
+            if not any(src.parent.iterdir()):
+                src.parent.rmdir()
+        meta["bindings"] = {k.split("/", 1)[1]: v for k, v in meta["bindings"].items()}
+        meta["files"] = {re.sub(r"^skills/[^/]+/", "skills/", k): v for k, v in meta["files"].items()}
+        index = self.target / "index.md"
+        if parts < (0, 17, 0):
+            del meta["files"]["skills/index.md"]
+            index.unlink()
+        else:
+            entries = {n + "/SKILL.md": (self.target / n / "SKILL.md").read_bytes() for n in names}
+            body = skill_index(entries, meta["profile"], meta["memory"], meta["context"], grouped=False)
+            index.write_bytes(body)
+            meta["files"]["skills/index.md"] = digest(body)
+        receipt.write_bytes((json.dumps(meta, sort_keys=True, indent=2) + "\n").encode())
+        previous = launcher.install.routing_rule("codex", names, version=parts)
+        self.rules.write_bytes(b"private rules\n\n" + previous)
+
     def test_preview_nonmutating(self):
         self.run_install()
         self.assertEqual(list(self.project.iterdir()), [self.rules])
+
+    def test_index_matches_packaged_skills_and_configuration(self):
+        for profile, groups, omit, memory in [
+            ("core", ["database"], [], "off"),
+            ("core", ["database"], [], "standard"),
+            ("backend", ["development"], ["dev-workflow", "dev-planning"], "off"),
+            ("full-stack", ["all"], [], "extended"),
+        ]:
+            with self.subTest(profile=profile, memory=memory):
+                raw = build(profile, omit, groups, memory, "lean")[1]
+                with ZipFile(io.BytesIO(raw)) as archive:
+                    body = archive.read("skills/index.md")
+                    meta = json.loads(archive.read("manifest.json"))
+                    self.assertEqual(meta["files"]["skills/index.md"], digest(body))
+                    text = body.decode()
+                    for setting in (profile, memory, "lean"):
+                        self.assertIn(setting, text)
+                    links = re.findall(r"\[(dev-[\w-]+)\]\(([^)]+)\)", text)
+                    names = selection(groups, omit, profile=profile, memory=memory)
+                    self.assertCountEqual(links, [(n, bindings.GROUP_OF[n] + "/" + n + "/SKILL.md") for n in names])
+                    self.assertEqual(set(re.findall(r"\bdev-[a-z0-9-]+", text)), names)
+                    for name, link in links:
+                        entry = archive.read("skills/" + link).decode()
+                        if name != "dev-context" or memory != "off":
+                            self.assertIn(json.loads(entry.splitlines()[2].split(": ", 1)[1]), text)
+
+    def test_index_upgrade_and_reconfigure_keep_memory_separate(self):
+        memory_index = self.project / ".custom-dev/index.md"
+        memory_index.parent.mkdir()
+        memory_index.write_bytes(b"private memory")
+        index = self.target / "index.md"
+        old = ROOT / "dist/custom-dev-0.16.0-core.zip"
+        if old.is_file():
+            install(old, self.project, apply=True, with_routing=True)
+        else:
+            self.run_install(apply=True, with_routing=True)
+            self.simulate_old_receipt("0.16.0")
+        self.assertFalse(index.exists())
+        self.assertNotIn(b"skills/index.md", self.rules.read_bytes())
+        self.run_install(upgrade=True)
+        self.assertFalse(index.exists())
+        self.run_install(upgrade=True, apply=True)
+        self.run_install(check=True, with_routing=True)
+        self.assertIn(b".agents/skills/index.md", self.rules.read_bytes())
+        self.assertIn(b"dev-implementation", index.read_bytes())
+        self.package.write_bytes(build("core", [], ["security"])[1])
+        self.run_install(upgrade=True, apply=True)
+        self.assertNotIn(b"dev-implementation", index.read_bytes())
+        self.assertIn(b"security/dev-security/SKILL.md", index.read_bytes())
+        self.run_install(uninstall=True, apply=True)
+        self.assertFalse(index.exists())
+        self.assertEqual(memory_index.read_bytes(), b"private memory")
+
+    def test_upgrade_flat_index_and_preserve_private_sibling(self):
+        old = ROOT / "dist/custom-dev-0.17.0-backend-groups-development+security.zip"
+        self.package.write_bytes(build("backend", [], ["development", "security"])[1])
+        if old.is_file():
+            install(old, self.project, apply=True, with_routing=True)
+        else:
+            self.run_install(apply=True, with_routing=True)
+            self.simulate_old_receipt("0.17.0")
+        index = self.target / "index.md"
+        private = self.target / "development/local/SKILL.md"
+        private.parent.mkdir(parents=True)
+        private.write_bytes(b"private")
+        flat = self.target / "dev-review"
+        grouped = self.target / "development/dev-review"
+        self.run_install(upgrade=True)
+        self.assertIn(b"](dev-review/SKILL.md)", index.read_bytes())
+        self.assertTrue((flat / "SKILL.md").is_file())
+        self.assertFalse(grouped.exists())
+        grouped.mkdir()
+        with self.assertRaisesRegex(ValueError, "private skill"):
+            self.run_install(upgrade=True, apply=True)
+        grouped.rmdir()
+        self.run_install(upgrade=True, apply=True)
+        self.run_install(check=True, with_routing=True)
+        self.assertIn(b"](development/dev-review/SKILL.md)", index.read_bytes())
+        self.assertFalse(list(self.target.glob("dev-*")))
+        self.assertTrue((grouped / "SKILL.md").is_file())
+        self.run_install(uninstall=True, apply=True)
+        self.assertFalse(grouped.exists())
+        self.assertFalse((self.target / "security").exists())
+        self.assertEqual(private.read_bytes(), b"private")
+
+    def test_grouped_upgrade_rollback(self):
+        self.run_install(apply=True, with_routing=True)
+        self.simulate_old_receipt("0.17.0")
+        before = launcher.install.installed(self.target)
+        rule = self.rules.read_bytes()
+        original = Path.open
+
+        def fail_index(path, mode="r", *args, **kwargs):
+            if mode == "xb" and path == self.target / "index.md":
+                raise OSError("simulated disk failure")
+            return original(path, mode, *args, **kwargs)
+
+        with patch.object(Path, "open", fail_index), self.assertRaisesRegex(OSError, "disk failure"):
+            self.run_install(upgrade=True, apply=True)
+        self.assertEqual(launcher.install.installed(self.target), before)
+        self.assertFalse((self.target / "development").exists())
+        self.assertEqual(self.rules.read_bytes(), rule)
+        install(None, self.project, uninstall=True, apply=True)
+
+    def test_index_private_collision_and_local_drift(self):
+        self.target.mkdir(parents=True)
+        path = self.target / "index.md"
+        path.write_bytes(b"private")
+        with self.assertRaisesRegex(ValueError, "Existing file"):
+            self.run_install(apply=True)
+        self.assertEqual(list(self.target.iterdir()), [path])
+        self.assertEqual(path.read_bytes(), b"private")
+        path.unlink()
+        self.run_install(apply=True)
+        self.assertTrue(path.is_file())
+        path.write_bytes(b"local edits")
+        for flags in [dict(check=True), dict(upgrade=True, apply=True), dict(uninstall=True, apply=True)]:
+            with self.assertRaisesRegex(ValueError, "drift"):
+                self.run_install(**flags)
+            self.assertEqual(path.read_bytes(), b"local edits")
 
     def test_sibling_project_only(self):
         source = self.root / "skill"
@@ -620,13 +769,13 @@ class Distribution(unittest.TestCase):
             before = {agent: launcher.previous(self.project, agent) for agent in selections}
             self.assertEqual(before, selections)
             launcher.deploy(self.project, before, True, True)
-            self.assertTrue((self.target / "dev-testing/references/frontend.md").is_file())
-            self.assertFalse((self.target / "dev-workflow").exists())
-            self.assertFalse((self.project / ".claude/skills/dev-testing").exists())
+            self.assertTrue((self.target / "development/dev-testing/references/frontend.md").is_file())
+            self.assertFalse((self.target / "development/dev-workflow").exists())
+            self.assertFalse((self.project / ".claude/skills/development/dev-testing").exists())
 
     def test_drift_in_second_agent_prevents_first_write(self):
         self.run_install(agent="claude", apply=True)
-        changed = self.project / ".claude/skills/dev-testing/SKILL.md"
+        changed = self.project / ".claude/skills/development/dev-testing/SKILL.md"
         changed.write_bytes(b"private")
         self.run_install(apply=True)
         before = (self.target / ".custom-dev.json").read_bytes()
@@ -665,14 +814,14 @@ class Distribution(unittest.TestCase):
         private = self.target / "private/SKILL.md"
         private.parent.mkdir()
         private.write_bytes(b"mine")
-        key = self.target / "dev-implementation/references/data-engineering.md"
+        key = self.target / "development/dev-implementation/references/data-engineering.md"
         self.package.write_bytes(build("data-engineering", ["dev-workflow"])[1])
         self.run_install(upgrade=True)
         self.assertFalse(key.exists())
         self.run_install(upgrade=True, apply=True)
         self.run_install(check=True, with_routing=True)
         self.assertTrue(key.exists())
-        self.assertFalse((self.target / "dev-workflow").exists())
+        self.assertFalse((self.target / "development/dev-workflow").exists())
         self.assertNotIn(b"dev-workflow", self.rules.read_bytes())
         install(None, self.project, uninstall=True)
         self.assertTrue(key.exists())
@@ -695,7 +844,7 @@ class Distribution(unittest.TestCase):
         receipt = json.loads(path.read_bytes())
         receipt["files"]["skills/../../AGENTS.md"] = digest(b"private rules")
         path.write_bytes((json.dumps(receipt, sort_keys=True, indent=2) + "\n").encode())
-        with self.assertRaisesRegex(ValueError, "Unsafe receipt"):
+        with self.assertRaisesRegex(ValueError, "Unsafe receipt|Invalid skill group"):
             install(None, self.project, uninstall=True, apply=True)
 
     def test_upgrade_local_previous_release(self):
@@ -707,7 +856,7 @@ class Distribution(unittest.TestCase):
         self.run_install(upgrade=True, apply=True)
         self.run_install(check=True)
         self.assertFalse(list(self.target.glob("dev-*/assets")))
-        self.assertTrue((self.target / "dev-implementation/references/backend.md").is_file())
+        self.assertTrue((self.target / "development/dev-implementation/references/backend.md").is_file())
 
     def test_shared_standards_survive_reconfigure_upgrade_and_uninstall(self):
         path = self.project / bindings.STANDARDS_PATH
@@ -730,9 +879,9 @@ class Distribution(unittest.TestCase):
         self.run_install(uninstall=True, agent="claude", apply=True)
         self.package.write_bytes(build("frontend", [], ["development"])[1])
         self.run_install(upgrade=True, apply=True)
-        self.assertFalse((self.target / "dev-code-standards").exists())
+        self.assertFalse((self.target / "architecture/dev-code-standards").exists())
         self.assertNotIn(bindings.STANDARDS_PATH.encode(), self.rules.read_bytes())
-        self.assertIn(bindings.STANDARDS_PATH.encode(), (self.target / "dev-review/SKILL.md").read_bytes())
+        self.assertIn(bindings.STANDARDS_PATH.encode(), (self.target / "development/dev-review/SKILL.md").read_bytes())
         self.run_install(uninstall=True, apply=True)
         self.assertEqual(path.read_bytes(), learned)
 
@@ -773,13 +922,8 @@ class Distribution(unittest.TestCase):
     def test_qa_routing_upgrade(self):
         self.package.write_bytes(build("core", [], ["analysis"])[1])
         self.run_install(apply=True, with_routing=True)
-        receipt = self.target / ".custom-dev.json"
-        meta = json.loads(receipt.read_bytes())
-        meta["version"] = "0.11.0"
-        receipt.write_bytes((json.dumps(meta, sort_keys=True, indent=2) + "\n").encode())
-        previous = launcher.install.routing_rule("codex", selection(["analysis"]), version=(0, 11, 0))
-        self.assertIn(b"QA reports -> dev-qa-triage", previous)
-        self.rules.write_bytes(b"private rules\n\n" + previous)
+        self.simulate_old_receipt("0.11.0")
+        self.assertIn(b"QA reports -> dev-qa-triage", self.rules.read_bytes())
         self.run_install(upgrade=True, apply=True)
         self.run_install(check=True, with_routing=True)
         self.assertIn(b"disputed defects -> dev-qa-triage", self.rules.read_bytes())
@@ -796,13 +940,7 @@ class Distribution(unittest.TestCase):
             self.package.write_bytes(build("core", [], sorted(set(GROUPS) - {"database"}))[1])
             self.run_install(apply=True)
             self.package.write_bytes(build("full-stack", [], ["all"])[1])
-            receipt = self.target / ".custom-dev.json"
-            meta = json.loads(receipt.read_bytes())
-            meta["version"] = "0.6.0"
-            meta["groups"] = ["all"]
-            receipt.write_bytes((json.dumps(meta, sort_keys=True, indent=2) + "\n").encode())
-            legacy = launcher.install.routing_rule("codex", selection(["all"]), version=(0, 6, 0))
-            self.rules.write_bytes(b"private rules\n\n" + legacy)
+            self.simulate_old_receipt("0.6.0", groups=["all"])
         before = self.rules.read_bytes()
         self.assertIn(b"architecture options -> dev-solution", before)
         self.rules.write_bytes(before.replace(b"architecture options", b"private text"))
@@ -812,25 +950,20 @@ class Distribution(unittest.TestCase):
         self.run_install(upgrade=True, apply=True)
         self.run_install(check=True, with_routing=True)
         self.assertIn(b"change impact -> dev-solution", self.rules.read_bytes())
-        self.assertTrue((self.target / "dev-solution/references/transaction.md").is_file())
+        self.assertTrue((self.target / "architecture/dev-solution/references/transaction.md").is_file())
         self.run_install(uninstall=True, apply=True)
 
     def test_database_auto_upgrade_and_profile_change(self):
         # Reproduce a pre-0.15 development receipt without the optional specialist.
         self.package.write_bytes(build("core", [], ["development"])[1])
         self.run_install(apply=True, with_routing=True)
-        receipt = self.target / ".custom-dev.json"
-        meta = json.loads(receipt.read_bytes())
-        meta.update(profile="data-engineering", version="0.14.0")
-        previous = launcher.install.routing_rule("codex", selection(["development"]), version=(0, 14, 0))
-        self.rules.write_bytes(b"private rules\n\n" + previous)
-        receipt.write_bytes((json.dumps(meta, sort_keys=True, indent=2) + "\n").encode())
+        self.simulate_old_receipt("0.14.0", profile="data-engineering")
         profile, groups, omit = launcher.previous(self.project, "codex")
         for choice, expected in [(profile, True), ("frontend", False)]:
             self.package.write_bytes(build(choice, omit, groups)[1])
             self.run_install(upgrade=True, apply=True)
             self.run_install(check=True, with_routing=True)
-            self.assertEqual((self.target / "dev-database/SKILL.md").exists(), expected)
+            self.assertEqual((self.target / "database/dev-database/SKILL.md").exists(), expected)
             self.assertEqual(b"dev-database" in self.rules.read_bytes(), expected)
             self.assertEqual(launcher.previous(self.project, "codex"), (choice, groups, omit))
         self.run_install(uninstall=True, apply=True)
@@ -873,7 +1006,7 @@ class Distribution(unittest.TestCase):
             self.assertEqual(launcher.previous(self.project, "codex", policy=True),
                              ("core", groups, [], mode, context))
             self.assertEqual(b"resume ID" in self.rules.read_bytes(), mode != "off")
-            self.assertEqual((self.target / "dev-context").exists(), mode != "off")
+            self.assertEqual((self.target / "analysis/dev-context").exists(), mode != "off")
             self.assertNotIn(b"private draft", self.package.read_bytes())
         self.run_install(uninstall=True, apply=True)
         self.assertEqual(before, {p: p.read_bytes() for p in user.rglob("*") if p.is_file()})
@@ -903,7 +1036,7 @@ class Distribution(unittest.TestCase):
             self.package.write_bytes(build("backend", [], groups)[1])
             self.run_install(upgrade=True, apply=True)
             self.run_install(check=True, with_routing=True)
-            self.assertEqual(len(list(self.target.glob("dev-*/SKILL.md"))), expected)
+            self.assertEqual(len(list(self.target.glob("*/dev-*/SKILL.md"))), expected)
             self.assertEqual(b"dev-security" in self.rules.read_bytes(), bool(groups))
         self.run_install(uninstall=True, apply=True)
 
@@ -963,15 +1096,18 @@ class Distribution(unittest.TestCase):
             with self.subTest(agent=agent):
                 self.run_install(apply=True, agent=agent)
                 folder = self.project / dest / "skills"
-                self.assertEqual(len(list(folder.glob("dev-*/SKILL.md"))), 9)
-                self.assertTrue((folder / "dev-database/SKILL.md").is_file())
+                self.assertEqual(len(list(folder.glob("*/dev-*/SKILL.md"))), 9)
+                self.assertTrue((folder / "database/dev-database/SKILL.md").is_file())
+                self.assertTrue((folder / "index.md").is_file())
+                rule = launcher.install.package_rule(agent, launcher.install.installed(folder))
+                self.assertIn(f"{dest}/skills/index.md".encode(), rule)
                 self.run_install(check=True, agent=agent)
-                self.assertTrue((folder / "dev-implementation/references/backend.md").is_file())
-                self.assertFalse((folder / "dev-implementation/references/devops.md").exists())
+                self.assertTrue((folder / "development/dev-implementation/references/backend.md").is_file())
+                self.assertFalse((folder / "development/dev-implementation/references/devops.md").exists())
 
     def test_detect_drift(self):
         self.run_install(apply=True)
-        edited = self.target / "dev-review/SKILL.md"
+        edited = self.target / "development/dev-review/SKILL.md"
         edited.write_bytes(b"local edit")
         for mode in ({"check": True}, {"apply": True}, {"upgrade": True, "apply": True},
                      {"uninstall": True, "apply": True}):
@@ -987,15 +1123,17 @@ class Distribution(unittest.TestCase):
         self.package.write_bytes(build("core", [])[1])
         with self.assertRaises(ValueError):
             self.run_install(apply=True)
-        self.assertTrue((self.target / "dev-implementation/references/frontend.md").exists())
+        self.assertTrue((self.target / "development/dev-implementation/references/frontend.md").exists())
 
     def test_reject_tampered_zip_or_traversal_even_with_updated_manifest(self):
         raw = self.package.read_bytes()
-        for key in ("skills/dev-review/SKILL.md", "skills/dev-review/../../escape.md", "tools/run.py"):
+        for key in ("skills/development/dev-review/SKILL.md", "skills/development/dev-review/../../escape.md",
+                    "skills/analysis/dev-review/SKILL.md", "skills/dev-review/SKILL.md",
+                    "skills/index.md", "tools/run.py"):
             with ZipFile(io.BytesIO(raw)) as archive:
                 items = {n: archive.read(n) for n in archive.namelist()}
             items[key] = b"tampered"
-            if "SKILL" not in key:
+            if key != "skills/development/dev-review/SKILL.md":
                 manifest = json.loads(items["manifest.json"])
                 manifest["files"][key] = digest(items[key])
                 items["manifest.json"] = json.dumps(manifest).encode()
