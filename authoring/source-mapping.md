@@ -201,3 +201,53 @@ Dòng có số dòng L chỉ đoạn trích giữ nguyên từ nguồn. Các dò
 | dev-operations | cost (support) | [wshobson-agents · cost-optimization](../upstream/wshobson-agents/plugins/cloud-infrastructure/skills/cost-optimization/SKILL.md) |
 | dev-handover | session (primary) | [mattpocock-skills · handoff](../upstream/mattpocock-skills/skills/productivity/handoff/SKILL.md) |
 | dev-handover | delivery (default) | [agent-skills · documentation-and-adrs](../upstream/agent-skills/skills/documentation-and-adrs/SKILL.md) |
+| dev-solution | ingestion (primary) | [wshobson-agents · airflow-dag-patterns](../upstream/wshobson-agents/plugins/data-engineering/skills/airflow-dag-patterns/references/details.md) |
+| dev-implementation | events (support) | [wshobson-agents · architecture-patterns](../upstream/wshobson-agents/plugins/backend-development/skills/architecture-patterns/references/advanced-patterns.md) |
+| dev-testing | journey (support) | [wshobson-agents · e2e-testing-patterns](../upstream/wshobson-agents/plugins/developer-essentials/skills/e2e-testing-patterns/SKILL.md) |
+| dev-database | dataset (primary) | [wshobson-agents · data-quality-frameworks](../upstream/wshobson-agents/plugins/data-engineering/skills/data-quality-frameworks/references/details.md) |
+| dev-database | dbt (support) | [wshobson-agents · dbt-transformation-patterns](../upstream/wshobson-agents/plugins/data-engineering/skills/dbt-transformation-patterns/references/details.md) |
+| dev-operations | tracing (support) | [wshobson-agents · distributed-tracing](../upstream/wshobson-agents/plugins/observability-monitoring/skills/distributed-tracing/SKILL.md) |
+
+## Kiểm tra ngữ nghĩa theo vai trò 0.19.0
+
+Chạy `python tools/bindings.py --matrix` từ gốc repo để in đủ 151 dòng có liên kết tương đối theo authoring, kể cả 8 nhánh nằm ngoài bảng lịch sử. Giữ nguyên [ảnh chụp 0.18.0](review-0.18.0-mapping.md) và [nhận xét ban đầu](review-0.18.0-roles.md). Nhánh có một nguồn chính. Phần bổ sung ở đây là quyết định của dự án. Data Vault trong model vẫn là phần bổ sung riêng. Hash nguồn không chứng minh tương đương hành vi.
+
+Mã dưới đây dùng tiền tố R19 trong [đề bài](../evals/test-cases/scenarios.md) và [đáp án](../evals/expected-results/rubric.md). Mỗi ca có tình huống chấp nhận và điều kiện phải chặn. Bảng ghi phạm vi đã đối chiếu cho lần thay đổi này, chưa đánh giá toàn bộ 132 bản viết lại.
+
+| Chủ sở hữu và nhánh | Giữ | Bỏ hoặc giới hạn | Bổ sung của dự án | Ca |
+|---|---|---|---|---|
+| implementation · replay | Khóa theo ý định | Không suy an toàn từ payload | Tenant, kiểm lại quyền và số tác động | 12–14 |
+| solution · transaction | Ranh giới nguyên tử và tranh chấp | Không áp API JPA mặc định | Bốn trạng thái DB và broker, so đường chuyển tin | 12 |
+| database · transform | Tải gia tăng theo khóa | Bỏ ngưỡng số dòng cứng | Ties chờ xử lý, dấu xóa, đảo thứ tự | 01, 09 |
+| database · quality | Chất lượng theo quy tắc | Không dùng ngưỡng mẫu | Tách mẫu số rỗng và mất nguồn | 15, 22 |
+| database · reconcile | So theo khóa hai chiều | Bỏ script và driver | Snapshot, multiplicity, sai lệch khi tổng bằng | 04 |
+| implementation · increment | Đoạn trích nguyên vẹn về build | Giới hạn cấm lặp ở router | Trạng thái hoặc bằng chứng mới, điều kiện dừng | 11 |
+| database · dataset | Phiên bản, owner, trường | Không ép định dạng YAML | Ma trận reader và đổi đơn vị | 08 |
+| database · dbt | Merge, thay phân vùng | Không áp chiến lược mặc định | Kiểm phân vùng cũ và mới, bằng chứng thực thi | 09 |
+| solution · ingestion | Kiểm cấu trúc và phụ thuộc DAG | Không chạy scheduler hoặc import DAG | Snapshot, phân trang, cursor, tranh chấp chạy bù | 03–05 |
+| implementation · events | Ghi ý định cùng giao dịch | Bỏ mã relay và thư viện mẫu | ACK, thứ tự, cô lập tin lỗi | 13 |
+| testing · journey | Luồng trình duyệt cách ly | Không ép framework | Đổi tài khoản, rollback và reload | 17 |
+| operations · tracing | Liên kết span | Bỏ cấu hình nhà cung cấp | Đoạn thiếu, giới hạn nhãn và dữ liệu | 16 |
+| testing · contract | Kiểm reader cũ | Không cập nhật kỳ vọng để đạt | Mất ACK và hiệu ứng | 14 |
+| debugging · debug-integration | Truy nguyên từng chặng | Không suy từ chặng sau | Tách commit và ACK | 07, 16 |
+| security · data | Giảm dữ liệu lộ | Không cấp quyền | Marker giả, vùng tạm, hàng loại, retention | 10 |
+| operations · monitor | Chỉ số và cảnh báo | Không đặt SLA mẫu | Ba mốc giờ, ngày nghỉ và heartbeat | 15 |
+| release · pipeline | Giai đoạn và phê duyệt | Chỉ CI/CD | Tách thiết kế DAG | 03–05 |
+| context · resume | Xác minh nguồn | Không tái sử dụng mù | Schema đổi dù SQL giữ nguyên | 18 |
+| design-analysis · trace | Ma trận nội bộ | Không tự chọn ngày ghi nhận | Grain, tiền tệ và múi giờ | 24 |
+| qa-triage · reproduce | Điều kiện tái hiện | Không phán khi lệch mốc | Phạm vi báo cáo | 19 |
+| clarify · round | Hỏi đúng điểm chặn | Không hỏi lại FR rõ | Xung đột cùng phiên bản | 02 |
+| code-standards · standard | Phạm vi quy tắc | Không áp chéo ngôn ngữ | Service và SQL | 20 |
+| ui-ux · screen | Trạng thái người dùng | Không sửa code | Chặn lộ dữ liệu sau đổi tài khoản | 23 |
+| handover · delivery | Bằng chứng bàn giao | Không chuyển quyền | Phân vùng và mốc job | 21 |
+| workflow · route | Một chủ sở hữu mỗi bước | Không mở mọi chuyên môn | Phân loại pipeline theo đầu ra | 03–05 |
+| planning · slices | Lát cắt và tiêu chí | Giữ đoạn trích, không chạy lô | Router yêu cầu điểm tiếp tục | 21 |
+| Profile data và frontend | Checklist theo stage | Không nhân bản quyền triển khai | Bốn đích data, scope cache theo tài khoản | 01, 06, 07, 17 |
+| solution · ingestion (0.19.1) | Kiểm phụ thuộc và lịch đã xác minh | Bỏ lịch bảy ngày cố định khỏi runtime | Lô liên tục, token có mốc trước, phạm vi giữ và nhập một lần | 03, 25–28 |
+| database · transform (0.19.1) | Ưu tiên có phê duyệt, kiểm đối chứng | Không áp snapshot cho lịch sử | Tách số lần ghi và tác động, phân xử rồi replay | 01, 28–29 |
+| Profile data (0.19.1) | Chỉ mở theo nhiệm vụ | Không chạy lại từ review hoặc điều tra | Kiểm iterator, mốc liên tục, phạm vi xung đột | 06–07, 27–29 |
+| database · dataset (0.19.2) | Hợp đồng từng trường | Không áp kiểu số của SQLite cho mọi nguồn | Miền giá trị và nghĩa dấu xóa lúc nạp và phân xử | 30, 32 |
+| database · quality (0.19.2) | Kiểm đủ và hợp lệ | Không tự coi trang rỗng là kết thúc | Kiểm tầng parser và DB, báo lỗi không lộ payload | 30, 33 |
+| database · transform (0.19.2) | Tải lại theo khóa | Không tái dùng quyết định khi có giá trị mới | Quyền giao dịch, số lần xuất hiện, phê duyệt lại | 28, 30–31 |
+| solution · ingestion (0.19.2) | Giới hạn nguồn và phục hồi | Không dùng cursor để duyệt công bố | Điều kiện kết thúc, tranh chấp chéo nguồn và đối soát cùng mốc | 31, 33 |
+| Profile data · testing, review, debugging (0.19.2) | Một chủ sở hữu từng bước | Không thực thi khi chỉ thiết kế hoặc đánh giá | Ca âm trước ghi, điều kiện công bố, lần đổi kiểu sai đầu tiên | 30–32 |

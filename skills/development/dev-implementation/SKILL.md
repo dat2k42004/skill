@@ -15,6 +15,8 @@ Use one primary guide. Select aids by affected behavior and verified stack only.
 
 For behavior changes hand off once to dev-testing before production edits. For pure refactoring first capture uncovered behavior, start green, preserve effects and show the complexity removed. Compare expected and actual outcomes. Report changed symbols, checks, build, lint, architecture tests and gaps. No extra ledgers, branch changes, commits or deployment.
 
+Override the no-repeat rule only for authorized, bounded replay, contention, nondeterminism or changed state or environment. State the evidence sought and stop condition. Skip identical successful deterministic builds with unchanged inputs.
+
 <!-- routes -->
 Check requests against approved rules and observed behavior. For material conflicts or security risks, cite evidence, impact and a safer option. Ask only about unresolved decisions. Continue independent work within scope. Report actual checks and gaps.
 
@@ -36,4 +38,5 @@ First matching branch wins, otherwise use Default. Open aids only for missing de
 - Aid [EF Core only](references/ef.md)
 - Aid [Java Spring Boot only](references/spring.md)
 - Aid [Hibernate or JPA only](references/jpa.md)
+- Aid [Approved event publication, relay or consumer retries](references/events.md)
 <!-- /routes -->

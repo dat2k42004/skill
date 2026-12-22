@@ -35,4 +35,5 @@ First matching branch wins, otherwise use Default. Open aids only for missing de
 - Aid [Python fixtures and parameterization](references/python.md)
 - Aid [Spring Boot test scope](references/spring.md)
 - Aid [Java Testcontainers when supported](references/containers.md)
+- Aid [Browser journeys, cache isolation or failed saves](references/journey.md)
 <!-- /routes -->

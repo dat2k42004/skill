@@ -1,6 +1,6 @@
 ---
 name: dev-operations
-description: "Prepare monitoring, diagnose a service incident, review resource usage or document recovery after deployment."
+description: "Design distributed tracing, monitor data freshness and publication lag, diagnose a service incident, review resource usage or document recovery after deployment."
 ---
 
 # Operate from measured evidence
@@ -14,7 +14,8 @@ First matching branch wins, otherwise use Default. Open aids only for missing de
 - If [Active incident or recovery procedure](references/incident.md)
 - If [Review a resolved incident](references/postmortem.md)
 - If [Find resource or latency bottlenecks](references/resources.md)
-- Default [Define observability for a service](references/monitor.md)
+- Default [Monitoring, freshness, publication lag or alerts](references/monitor.md)
 - Aid [Reliability targets and alert thresholds](references/slo.md)
 - Aid [Cloud spending or rightsizing](references/cost.md)
+- Aid [Distributed traces or missing delivery spans](references/tracing.md)
 <!-- /routes -->

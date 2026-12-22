@@ -13,3 +13,5 @@ For a full baseline cover each applicable topic below. For narrower work fill on
 - **Testing** — distinguish unit from integration locations, names, fixtures, doubles, real dependencies, isolation, cleanup and runner commands. Include failure paths and how architecture boundaries are checked.
 
 Reference existing authoritative documents instead of copying them. Report learned scope, missing evidence and which checks actually ran. Do not change application code or weaken checks to match the baseline.
+
+Scope each rule by technology, module and path. In a mixed repository verify service and warehouse conventions separately. Java class naming does not govern SQL models without an explicit shared rule.

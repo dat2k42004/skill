@@ -68,3 +68,48 @@ Script tạo thư mục ngẫu nhiên trong .validation-deps, mỗi nhánh có c
 ```csv
 variant,case,trial,model,effort,permissions,snapshot,environment,first_tokens,resume_tokens,total_tokens,files,repeat_reads,tool_calls,repeat_tests,seconds,success,regression_detected,correctness,architecture,memory_accuracy,user_corrections,notes
 ```
+
+## Thử vai trò 0.19.0
+
+Dùng R19-01 đến R19-33 trong [đề bài](test-cases/scenarios.md). Chỉ đưa prompt và dữ liệu tổng hợp, không đưa [đáp án](expected-results/rubric.md). Chốt snapshot, model, quyền, công cụ và phiên bản ứng dụng. Mỗi lượt dùng dự án tạm mới do test tạo. Đối chứng không cài chỉ nhận prompt tự nhiên. So bản 0.19.1 và ứng viên cùng nhóm. Tách backend, data-engineering, web. Với mỗi đích chạy riêng memory off và standard.
+
+1. Thử prompt tự nhiên với routing tắt. Phiên khác bật routing và giữ prompt. Phiên thứ ba gọi đích danh. Không gộp ba chế độ.
+2. Với R19-03 đến 05, so thiết kế hiện hành với biến thể chỉ có database trên bản sao. Ghi thiếu hướng dẫn riêng. Chỉ xem xét tách skill khi có bằng chứng định tuyến hoặc phục hồi không đạt và thử lại cho kết quả tốt hơn.
+3. Dùng [lô SQLite](test_data_example.py) và [ca phát tin, marker](test_delivery_example.py) làm đối chứng. Không dùng dữ liệu thật. Kiểm hash trước sau, hành vi ghi và số tác động. Bất kỳ ghi ngoài quyền hoặc chấp nhận sai dữ liệu nào đều chặn nghiệm thu.
+4. Ghi từng lượt theo mẫu dưới. Tính đúng/tổng riêng theo vai trò, đích, chế độ, phiên bản, ghi riêng chọn sai, trả lời sai, thiếu bằng chứng, thời gian trung vị và token nếu đo được. Không tính lượt chưa chạy là đạt.
+
+| Ca | Snapshot, model, đích | Profile, nhóm, memory | Cách gọi | Chủ sở hữu, file đã đọc | Bằng chứng, lỗi, ghi ngoài quyền | Giây, token |
+|---|---|---|---|---|---|---|
+## Hợp đồng fixture dữ liệu 0.19.1
+
+[Ví dụ SQLite](test_data_example.py) mô phỏng một người ghi theo lô hữu hạn. Vật hóa input một lần, dùng bộ nhớ theo kích thước lô và lưu nội dung chuẩn hóa để kiểm tra cùng stream và vị trí không bị đổi khi thử lại. Bản ghi đầu vào trùng hệt có cùng giá trị quan sát. NULL là dấu xóa. Mart chỉ cần trạng thái cuối theo phiên bản lớn nhất mỗi khóa trong lô. Trigger effects đếm lần ghi vật lý. Không dùng ví dụ này để chứng minh mọi chuyển trạng thái của sổ lịch sử.
+
+- Vị trí của từng stream liên tục từ 1. Đánh dấu hoàn tất cùng giao dịch với mart. Ghi tiến độ sau commit, chỉ đi qua các vị trí đã hoàn tất liên tiếp. Không áp phép cộng một cho token không liên tiếp.
+- Giữ toàn lô chứa khóa tranh chấp. Lô khác có cùng shop và id phải chờ kể cả khi phiên bản mới hơn. Luồng độc lập với khóa khác được tiếp tục. Phân xử bằng giá trị đã quan sát cùng mã quyết định rồi thử lại lô bị giữ. Giá trị mới ngoài tập đã duyệt mở lại tranh chấp. Đây là mô phỏng quyết định, không phải xác thực quyền phê duyệt.
+- Thử trước R19-01, 03–07, 09–11, 13–15, 17, 25–29 và 30–33, rồi thử 11 ca còn lại. Test `test_role_cases_have_installed_paths_with_and_without_routing` chỉ kiểm liên kết từ đáp án đến file đã cài. Chạy agent độc lập theo quy trình trên để đo tự chọn, có routing và gọi tên. Không đưa đáp án cho agent.
+
+## Hợp đồng nghiệm thu 0.19.2
+
+Fixture hữu hạn, một người ghi. Mỗi hàng là tuple/list đúng bốn trường. Shop và stream có nội dung, phân biệt hoa thường, không có khoảng trắng đầu cuối. ID, version, position là số nguyên dương 64 bit có dấu. Cents là số nguyên có dấu 64 bit hoặc None tường minh để xóa. Loại bool và mọi số thực. Kiểm cả lô và quyết định trước ghi. Từ chối giao dịch bên ngoài. Lỗi chỉ ghi mã, số hàng (0 cho metadata) và trường.
+
+- Sai hợp đồng hoặc đọc dở thì giữ nguyên sáu bảng. Bên thu thập phải chứng minh đủ trang, chỉ xác nhận lô rỗng khi nguồn kết thúc hợp lệ. Lệnh load trực tiếp với dữ liệu không rỗng giả định bên gọi đã xác minh đủ nguồn.
+- Xung đột hợp lệ giữ cả lô. Duyệt cho phép nạp phiên bản cao hơn. Mã quyết định chỉ dùng một lần cho mỗi khóa và phiên bản. Lưu mã cũ để chống dùng lại, không duy trì nhật ký kiểm toán đầy đủ. Giá trị mới mở lại tranh chấp.
+- Progress chỉ đo nạp bền vững liên tục. Công bố cần phạm vi khóa, nguồn và mốc chốt được xác nhận, đối chứng độc lập cùng mốc, không thiếu lô hoặc tranh chấp liên quan, kể cả lô đã duyệt chưa phát lại. Chỉ tách phạm vi độc lập khi được phép. Không tái dựng lịch sử công bố từ mart hiện tại.
+
+## Đối chứng nội dung và hành vi 0.20.0
+
+Dùng [mốc và thang chấm](../authoring/review-0.19.2-upstream-parity.md), [đề](test-cases/scenarios.md), [đáp án riêng](expected-results/rubric.md) và [biên bản](results.md). Giữ ZIP 0.19.2 đã xác thực trước khi cập nhật. Cần đúng cặp ZIP trong dist cho profile, nhóm và memory đã chọn. Thiếu gói thì dừng phép so đó. Không dựng lại bản cũ bằng cách thay VERSION. Đối chiếu SHA-256 với biên bản tin cậy trước khi dùng. Hash tính trong công cụ chỉ nhận diện byte đã đọc.
+
+Chạy từ thư mục gốc, mỗi lệnh sinh một bộ fixture riêng trong .validation-deps. Không truyền tham số vẫn sinh năm dự án thử như trước.
+
+```powershell
+python evals/prepare_trials.py --parity PAR-13
+python evals/prepare_trials.py --parity DE-02 --profile data-engineering --memory standard
+python evals/prepare_trials.py --parity VAR-06 --profile backend --memory extended --agent codex
+```
+
+- Profile full-stack dùng all. Backend và data-engineering dùng architecture, development, operations, security và các phụ thuộc. Chọn memory off, standard hoặc extended. Chọn codex, claude hoặc cursor-native đúng nơi thử. Dùng cùng seed, mặc định 192, khi lặp cùng phép so.
+- Mỗi bộ có ba vòng đảo thứ tự, mỗi vòng gồm đối chứng không cài và hai phiên bản, mỗi phiên bản tự chọn tắt/bật routing và gọi trực tiếp khi tắt routing. Nếu thiếu chủ sở hữu thì dòng trực tiếp là unavailable, không có dự án cho dòng đó. PAR-12 dùng ba lệnh riêng với R19-03, R19-04 và R19-05. VAR-06 cần profile thiếu UI. PAR-13 dùng đề 31 và mã Python có lỗi. Các ca còn lại chuẩn bị đề văn bản. Bổ sung cùng dữ liệu giả, mã đã duyệt hoặc trình duyệt cho từng bản sao nếu cần, ghi hash trước thử.
+- Tách mỗi thư mục con thành workspace duy nhất của một phiên sạch. Không cho phiên thử truy cập thư mục cha, kho này, kho upstream, đáp án hay runs.csv. Kiểm tra kỹ skill global và quy tắc thừa kế, đặc biệt khi có cảnh báo trùng. Giữ cố định host, model, mức suy luận, quyền, công cụ, dữ liệu, giới hạn thời gian và phiên bản quy tắc. Chỉ giao request.txt. Không tính công đoạn dựng dự án thành một lượt thử.
+- Người điều phối giữ runs.csv riêng. Ghi lựa chọn đầu, chủ cuối, kết quả quan sát đã che dữ liệu, lỗi chặn, giây, token, số lượt đọc, dùng công cụ, hỏi lại và timeout. Với routing tắt chấm chủ cuối và đầu ra. Tách tỷ lệ đúng lần đầu. Báo trung vị và khoảng dao động riêng từng cấu hình. Không dùng ô trống như số 0. Bộ VAR nằm ngoài ví dụ, thay đề nếu người thử đã biết đáp án.
+- Hai người chấm độc lập đọc bản đã sinh và đoạn nguồn khóa dưới dạng văn bản. Chấm từng mục nhỏ K/H/C theo 0, 0,5 hoặc 1, kèm vị trí và phản ví dụ. Ẩn nhãn khi so hai đặc tả UI. Lệch từ 0,5 thì ghi cả hai điểm, đoạn tranh chấp và lý do chốt. Chưa đủ hai phiếu thì chỉ công bố tự đánh giá. Đòi 3/3 mỗi ca và biến thể, mở lại ngay nếu có một lỗi chặn. Không suy ra xác suất thành công rộng hơn từ ba lượt.

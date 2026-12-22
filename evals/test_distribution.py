@@ -7,6 +7,7 @@ from pathlib import Path
 import runpy
 import sys
 import shutil
+import sqlite3
 import uuid
 import unittest
 from unittest.mock import patch
@@ -81,6 +82,11 @@ class Structure(unittest.TestCase):
             mapping = json.loads(archive.read("manifest.json"))["bindings"]
             self.assertFalse(any("/assets/" in p for p in archive.namelist()))
             self.assertEqual(len(mapping), sum(map(len, bindings.registry().values())))
+            rows = list(bindings.matrix(bindings.verify()))[2:]
+            self.assertEqual(len(rows), len(mapping))
+            for row in rows:
+                for link in re.findall(r"\]\(([^)]+)\)", row):
+                    self.assertTrue((ROOT / "authoring" / link).is_file(), link)
             for path, record in mapping.items():
                 if record["source"] == "project":
                     continue
@@ -185,7 +191,7 @@ class Structure(unittest.TestCase):
         self.assertIn("dev-release/references/deploy.md", assemble("core", groups=["operations"]))
 
     def test_backend_security_is_available_on_direct_calls_only_when_selected(self):
-        readers = {"dev-workflow", "dev-solution", "dev-planning", "dev-implementation",
+        readers = {"dev-database", "dev-workflow", "dev-solution", "dev-planning", "dev-implementation",
                    "dev-debugging", "dev-testing", "dev-review"}
         for profile, groups in (("backend", ["development"]), ("full-stack", ["architecture", "development"]),
                                 ("core", ["architecture"])):
@@ -323,6 +329,7 @@ class Structure(unittest.TestCase):
         expected = {
             "audit": "test-gap-audit", "requirements": "spec-driven-development",
             "partitions": "breakdown-test", "decisions": "breakdown-test", "states": "breakdown-test",
+            "journey": "e2e-testing-patterns",
             "unit": "tdd", "integration": "test-driven-development", "contract": "api-and-interface-design",
             "transaction": "java-hibernate-jpa", "data": "data-quality-frameworks",
             "regression": "test-driven-development", "python": "python-testing-patterns",
@@ -354,6 +361,7 @@ class Structure(unittest.TestCase):
             "refactor": "code-simplification", "api": "source-driven-development",
             "mapping": "spec-driven-development", "service": "architecture-patterns",
             "queries": "sql-optimization-patterns", "migration": "database-migration",
+            "events": "architecture-patterns",
             "transaction": "java-hibernate-jpa", "replay": "api-and-interface-design",
             "contract": "api-design-principles", "failure": "python-error-handling",
             "python": "python-design-patterns", "minimal": "aspnet-minimal-api-openapi",
@@ -425,7 +433,7 @@ class Structure(unittest.TestCase):
                     "api": "api-and-interface-design", "web": "api-design-principles",
                     "impact": "sql-object-impact-analysis", "migration": "deprecation-and-migration",
                     "quality": "slo-implementation", "transaction": "java-hibernate-jpa",
-                    "database": "sql-code-review"}
+                    "database": "sql-code-review", "ingestion": "airflow-dag-patterns"}
         self.assertEqual(routes.keys(), expected.keys())
         self.assertEqual({k for k, r in routes.items() if r["role"] == "support"}, {"map", "web"})
         for key, source in expected.items():
@@ -442,6 +450,22 @@ class Structure(unittest.TestCase):
                 quality("sample", sample)
         quality("good", "### 1. OK\n```\n### 4. example\n```\n### 2. OK")
 
+    def test_tracked_preflight_reports_untracked_inputs(self):
+        from validate import check_tracked
+        with patch("subprocess.check_output", return_value="") as git:
+            check_tracked()
+            self.assertIn("ls-files", git.call_args.args[0])
+            self.assertIn("VERSION", git.call_args.args[0])
+            self.assertIn("NOTICE.txt", git.call_args.args[0])
+            self.assertNotIn("--exclude-standard", git.call_args.args[0])
+        with self.assertRaisesRegex(ValueError, "Missing required inputs"):
+            check_tracked(ROOT / "VERSION")
+        missing = "extensions/data-testing.md\0evals/test_delivery_example.py\0"
+        with patch("subprocess.check_output", return_value=missing), self.assertRaises(ValueError) as error:
+            check_tracked()
+        for name in missing.rstrip("\0").split("\0"):
+            self.assertIn(name, str(error.exception))
+
     def test_database_profile_selection_and_routing(self):
         readers = {"dev-workflow", "dev-planning", "dev-solution", "dev-implementation",
                    "dev-testing", "dev-debugging", "dev-review"}
@@ -457,7 +481,7 @@ class Structure(unittest.TestCase):
                              3 if profile in {"frontend", "devops"} else 0)
         self.assertEqual(selection(["database"]), {"dev-database"})
         graph = validate(self.files)
-        self.assertEqual(graph["dev-database"], set())
+        self.assertEqual(graph["dev-database"], {"dev-security"})
         self.assertEqual({k for k, edges in graph.items() if "dev-database" in edges}, readers)
         for owner in readers:
             self.assertEqual(self.files[owner + "/SKILL.md"].count(b"dev-database"), 1)
@@ -473,7 +497,8 @@ class Structure(unittest.TestCase):
             self.assertEqual({k.split("/")[1] for k in records}, {"dev-database"})
             self.assertEqual({r["key"] for r in records.values()}, {
                 "design", "sql", "optimize", "transaction", "migration", "orm", "model",
-                "transform", "quality", "reconcile", "impact", "postgres-review", "postgres-plan", "jpa"})
+                "transform", "quality", "reconcile", "impact", "postgres-review", "postgres-plan", "jpa",
+                "dataset", "dbt"})
             self.assertTrue(all(r["source"] == "custom" for r in records.values()))
             self.assertEqual(set(meta["upstream_skills"]["github-awesome-copilot"]), {
                 "java-hibernate-jpa", "postgresql-code-review", "postgresql-optimization",
@@ -504,6 +529,44 @@ class Structure(unittest.TestCase):
         self.assertIn("dev-implementation/references/data-engineering.md", files)
         for owner in ("dev-review", "dev-testing", "dev-implementation"):
             self.assertIn(b"dev-database", files[owner + "/SKILL.md"])
+
+    def test_data_profile_is_scoped_to_four_owners(self):
+        compiled = bindings.verify()
+        owners = {"implementation": "data-engineering", "testing": "data-testing",
+                  "review": "data-review", "debugging": "data-debugging"}
+        changed = {f"dev-{k}/SKILL.md" for k in owners}
+        changed.update(f"dev-{k}/references/{v}.md" for k, v in owners.items())
+        changed.add("dev-implementation/references/backend.md")
+        for groups in [["development"], ["architecture", "development", "security", "operations"], ["all"]]:
+            for memory in ("off", "standard", "extended"):
+                with self.subTest(groups=groups, memory=memory):
+                    be, data = (assemble(p, groups=groups, memory=memory, compiled=compiled)
+                                for p in ("backend", "data-engineering"))
+                    self.assertEqual({k for k in be.keys() | data.keys() if be.get(k) != data.get(k)}, changed)
+                    for owner, extra in owners.items():
+                        self.assertIn(f"(references/{extra}.md)".encode(), data[f"dev-{owner}/SKILL.md"])
+                    self.assertIn(b"Stay read-only", data["dev-review/references/data-review.md"])
+                    self.assertIn(b"No job invocation", data["dev-debugging/references/data-debugging.md"])
+                    self.assertIn(b"without running", data["dev-testing/references/data-testing.md"])
+
+    def test_ingestion_vs_release_and_sensitive_data(self):
+        for groups in [["database"], ["database", "security"], ["all"]]:
+            files = assemble("core", groups=groups)
+            graph = validate(files)
+            db = files["dev-database/SKILL.md"]
+            self.assertIn(b"PII", db)
+            if groups == ["database"]:
+                self.assertIn(b"Keep affected work read-only", db)
+                self.assertEqual(graph["dev-database"], set())
+            else:
+                self.assertEqual(graph["dev-database"], {"dev-security"})
+                self.assertIn(b"synthetic markers", files["dev-security/references/data.md"])
+        rule = launcher.install.routing_rule("codex", set(graph))
+        self.assertIn(b"software CI/CD pipeline, deployment or rollback -> dev-release", rule)
+        self.assertIn(b"ingestion DAG or recovery design", rule)
+        self.assertIn(b"ETL transforms or reconciliation -> dev-database", rule)
+        self.assertIn(b"bounded replay", files["dev-implementation/SKILL.md"])
+        self.assertIn(b"deterministic builds", files["dev-implementation/SKILL.md"])
 
     def test_group_closure_and_rules(self):
         principles = (ROOT / "authoring/engineering-principles.md").read_text("utf8").strip().encode()
@@ -557,9 +620,10 @@ class Structure(unittest.TestCase):
                 self.assertEqual(actual, {"skills/" + grouped_path(key) for key in assemble(profile)}
                                  | {"manifest.json", "NOTICE.txt", "skills/index.md"})
                 bound = json.loads(archive.read("manifest.json"))["bindings"]
-                selected = {Path(k).stem for k in actual if "dev-implementation/references/" in k
+                selected = {k.removeprefix("skills/") for k in actual if "/references/" in k
                             and k.removeprefix("skills/") not in bound}
-                self.assertEqual(selected, set(extras))
+                self.assertEqual(selected, {grouped_path(f"{owner}/references/{extra}.md")
+                                            for extra in extras for owner in catalog()["targets"][extra]})
 
 
 class Distribution(unittest.TestCase):
@@ -625,6 +689,229 @@ class Distribution(unittest.TestCase):
     def test_preview_nonmutating(self):
         self.run_install()
         self.assertEqual(list(self.project.iterdir()), [self.rules])
+
+    def test_role_cases_have_installed_paths_with_and_without_routing(self):
+        # Check path reachability only. This cannot measure model selection.
+        cases = (ROOT / "evals/test-cases/scenarios.md").read_text("utf8")
+        rubric = (ROOT / "evals/expected-results/rubric.md").read_text("utf8")
+        expected = [f"R19-{n:02}" for n in range(1, 34)]
+        routes = {}
+        for line in rubric.splitlines():
+            if line.startswith("| R19-"):
+                case, route = (field.strip() for field in line.split("|")[1:3])
+                if case in expected:
+                    self.assertEqual(cases.count(f"| {case} |"), 1)
+                    routes[case] = route.split(" · ")
+        self.assertCountEqual(routes, expected)
+        groups = ["all"]
+        for memory in ("off", "standard"):
+            self.package.write_bytes(build("data-engineering", [], groups, memory)[1])
+            for routing in (False, True):
+                project = self.root / f"{memory}-{routing}"
+                project.mkdir()
+                install(self.package, project, apply=True, with_routing=routing)
+                target = project / ".agents/skills"
+                index = (target / "index.md").read_text("utf8")
+                links = dict(re.findall(r"\[(dev-[\w-]+)\]\(([^)]+)\)", index))
+                guide = project / "AGENTS.md"
+                self.assertEqual(guide.exists(), routing)
+                rule = guide.read_text("utf8") if routing else ""
+                for case, (owner, aids) in routes.items():
+                    with self.subTest(case=case, routing=routing, memory=memory):
+                        if owner == "planning → handover":
+                            self.assertIn("dev-planning", links)
+                            owner = "handover"
+                        name = "dev-" + owner
+                        if routing:
+                            self.assertIn("-> " + name, rule)
+                        entry = target / links[name]
+                        self.assertEqual(entry, target / grouped_path(name) / "SKILL.md")
+                        for aid in aids.split(" + "):
+                            ref = f"references/{aid}.md"
+                            self.assertIn(f"({ref})", entry.read_text("utf8"))
+                            self.assertTrue((entry.parent / ref).is_file())
+                ingestion = (target / "architecture/dev-solution/references/ingestion.md").read_text("utf8")
+                self.assertNotRegex(ingestion, r"(?i)seven.day|7.day|hourly")
+                for term in ("one-time import", "opaque tokens", "predecessor", "conflict boundary"):
+                    self.assertIn(term, ingestion)
+
+    def test_parity_paths_on_installed_profiles(self):
+        # Check actual files and ownership hints, never infer agent behavior here.
+        prompts = (ROOT / "evals/test-cases/scenarios.md").read_text("utf8")
+        answers = (ROOT / "evals/expected-results/rubric.md").read_text("utf8")
+        cases = [f"{prefix}-{n:02}" for prefix, count in (("PAR", 14), ("DE", 11), ("VAR", 7))
+                 for n in range(1, count + 1)]
+        paths = re.findall(r"^\| ((?:PAR|DE|VAR)-\d+) \| ([\w-]+)/([\w-]+) \|", answers, re.M)
+        self.assertCountEqual([key for key, _, _ in paths], cases)
+        for key in cases:
+            self.assertEqual(prompts.count(f"| {key} |"), 1)
+        groups = ["architecture", "development", "operations", "security"]
+        for profile in ("backend", "data-engineering", "full-stack"):
+            for memory in ("off", "standard", "extended"):
+                selected = ["all"] if profile == "full-stack" else groups
+                self.package.write_bytes(build(profile, [], selected, memory)[1])
+                for routing in (False, True):
+                    project = self.root / f"{profile}-{memory}-{routing}"
+                    project.mkdir()
+                    install(self.package, project, apply=True, with_routing=routing)
+                    target = project / ".agents/skills"
+                    index = (target / "index.md").read_text("utf8")
+                    links = dict(re.findall(r"\[(dev-[\w-]+)\]\(([^)]+)\)", index))
+                    self.assertEqual(len(links), 18 if profile == "full-stack" else 14)
+                    rule = project / "AGENTS.md"
+                    self.assertEqual(rule.exists(), routing)
+                    routing_text = rule.read_text("utf8") if routing else ""
+                    for key, owner, branch in paths:
+                        name = "dev-" + owner
+                        with self.subTest(profile=profile, memory=memory, routing=routing, case=key):
+                            if owner == "ui-ux" and profile != "full-stack":
+                                self.assertNotIn(name, links)
+                                self.assertNotIn("-> " + name, routing_text)
+                                continue
+                            if routing:
+                                self.assertIn("-> " + name, routing_text)
+                            entry = target / links[name]
+                            text = entry.read_text("utf8")
+                            if branch == "route":
+                                self.assertIn("Never re-enter", text)
+                                continue
+                            ref = f"references/{branch}.md"
+                            self.assertIn(f"({ref})", text)
+                            self.assertTrue((entry.parent / ref).is_file())
+
+    def test_parity_upgrade_from_frozen_package(self):
+        groups = ["architecture", "development", "operations", "security"]
+        old = ROOT / "dist" / ("custom-dev-0.19.2-data-engineering-groups-" + "+".join(groups) + ".zip")
+        if not old.is_file():
+            self.skipTest("Frozen 0.19.2 ZIP unavailable")
+        self.assertEqual(digest(old.read_bytes()), "c6ddef3b7c97f3c020d44a99bc0f929b5671b465dc25dbb80631079c37d5bfc9")
+        self.package.write_bytes(build("data-engineering", [], groups)[1])
+        install(old, self.project, apply=True)
+        sql = self.target / "database/dev-database/references/sql.md"
+        self.assertNotIn("WITH goods AS", sql.read_text("utf8"))
+        install(self.package, self.project, upgrade=True, apply=True)
+        self.assertIn("WITH goods AS", sql.read_text("utf8"))
+        install(self.package, self.project, check=True)
+
+    def test_packaged_totals_and_tenant_keys(self):
+        # Only reviewed custom examples, only an isolated in-memory database.
+        registry = json.loads((ROOT / "routing/registry.json").read_text("utf8"))
+        def sql_blocks(archive, branch):
+            self.assertEqual(registry["dev-database"][branch]["source"], "custom")
+            path = "skills/database/dev-database/references/" + branch + ".md"
+            return re.findall(r"```sql\n(.*?)\n```", archive.read(path).decode(), re.S)
+
+        with ZipFile(self.package) as archive:
+            ddl, = sql_blocks(archive, "design")
+            faulty, corrected = sql_blocks(archive, "sql")
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA temp_store=MEMORY")
+        def isolated(action, *args):
+            if action in (sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH, sqlite3.SQLITE_PRAGMA):
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+        db.set_authorizer(isolated)
+        db.executescript(ddl)
+        db.execute("CREATE TABLE payments(tenant TEXT, order_id TEXT, amount INTEGER)")
+        db.executemany("INSERT INTO orders VALUES (?,?)", [("T1", "A"), ("T1", "B")])
+        item = "INSERT INTO items VALUES (?,?,?,?)"
+        db.execute(item, ("T1", "A", 1, 40))
+        for row in [("T2", "A", 1, 9), ("T1", "A", 1, 20), ("T1", "A", None, 30)]:
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute(item, row)
+        db.executemany("INSERT INTO orders VALUES (?,?)", [("T2", "A"), ("T3", "X"), ("T3", "Y")])
+        db.executemany(item, [("T1", "A", 2, 60), ("T1", "B", 1, 25), ("T2", "A", 1, 9),
+                              ("T3", "X", 1, 25), ("T3", "X", 2, 25), ("T3", "X", 3, 50)])
+        db.executemany("INSERT INTO payments VALUES (?,?,?)", [
+            ("T1", "A", 30), ("T1", "A", 70), ("T2", "A", 8), ("T3", "X", 45), ("T3", "X", 55)])
+        def read(query, tenant):
+            return list(db.execute(query, {"tenant": tenant}))
+        expected = [("T1", "A", 100, 100), ("T1", "B", 25, 0)]
+        self.assertEqual(read(faulty, "T1"), [("T1", "A", 4, 200)])
+        self.assertCountEqual(read(corrected, "T1"), expected)
+        self.assertEqual(read(corrected, "T2"), [("T2", "A", 9, 8)])
+        self.assertEqual(read(faulty, "T3"), [("T3", "X", 6, 200)])
+        self.assertCountEqual(read(corrected, "T3"), [("T3", "X", 100, 100), ("T3", "Y", 0, 0)])
+        db.execute("UPDATE items SET amount=50 WHERE tenant='T1' AND order_id='A'")
+        self.assertCountEqual(read(corrected, "T1"), expected)
+        self.assertEqual(db.execute("SELECT SUM(DISTINCT amount) FROM items "
+                                    "WHERE tenant='T1' AND order_id='A'").fetchone(), (50,))
+
+    def test_data_candidate_contains_role_guards(self):
+        groups = ["architecture", "development", "operations", "security"]
+        required = {
+            "dev-solution/ingestion": ("empty intermediate page", "publication readiness", "unapplied decisions"),
+            "dev-database/dataset": ("non-finite", "explicit delete", "adjudication"),
+            "dev-database/quality": ("source completion", "without raw payload"),
+            "dev-database/transform": ("caller transaction ownership", "fresh approval"),
+            "dev-testing/data-testing": ("non-finite", "zero", "adjudication", "without running"),
+            "dev-review/data-review": ("read-only", "same-cutoff", "cannot approve publication"),
+            "dev-debugging/data-debugging": ("parser", "hypothesis", "no job invocation"),
+        }
+        with ZipFile(io.BytesIO(build("data-engineering", [], groups)[1])) as archive:
+            meta = json.loads(archive.read("manifest.json"))
+            for path in archive.namelist():
+                if path not in {"manifest.json", "NOTICE.txt", "skills/index.md"}:
+                    self.assertRegex(path, r"^skills/[a-z-]+/dev-[a-z-]+/(SKILL|references/[a-z0-9-]+)\.md$")
+            for key, phrases in required.items():
+                owner, ref = key.split("/")
+                relative = f"references/{ref}.md"
+                path = grouped_path(f"{owner}/{relative}")
+                guide = archive.read("skills/" + path)
+                self.assertEqual(digest(guide), meta["files"]["skills/" + path])
+                self.assertIn(relative.encode(), archive.read("skills/" + grouped_path(owner) + "/SKILL.md"))
+                self.assertEqual(path in meta["bindings"], not ref.startswith("data-"))
+                for phrase in phrases:
+                    self.assertIn(phrase, guide.decode().lower(), key)
+
+    def test_T15_upgrade_0191_three_targets(self):
+        groups = ["architecture", "development", "operations", "security"]
+        old = ROOT / "dist" / ("custom-dev-0.19.1-data-engineering-groups-" + "+".join(groups) + ".zip")
+        if not old.is_file():
+            self.skipTest("Real 0.19.1 candidate ZIP unavailable")
+        self.assertEqual(digest(old.read_bytes()), "014edde38e2ef7d7594e4eabc17bee3ba238119a5b8f1f325beef80c1477f580")
+        candidate = build("data-engineering", [], groups)
+        self.assertEqual(candidate, build("data-engineering", [], groups))
+        self.package.write_bytes(candidate[1])
+        fallback = self.root / "alternate.zip"
+        fallback.write_bytes(build("backend", [], ["development"], "extended")[1])
+        for agent in ("codex", "claude", "cursor-native"):
+            project = self.root / agent
+            project.mkdir()
+            target = launcher.install.skill_target(project, agent)
+            rule = project / ("CLAUDE.md" if agent == "claude" else "AGENTS.md")
+            private = target / "development/user-owned/SKILL.md"
+            private.parent.mkdir(parents=True)
+            (project / ".custom-dev").mkdir()
+            for path in (rule, private, project / bindings.STANDARDS_PATH, project / ".custom-dev/index.md"):
+                path.write_bytes(b"local")
+
+            def snapshot():
+                return {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
+
+            initial = snapshot()
+            install(old, project, agent, apply=True, with_routing=True)
+            before = snapshot()
+            install(self.package, project, agent, upgrade=True)
+            self.assertEqual(before, snapshot())
+            original = Path.open
+
+            def fail(path, mode="r", *args, **kwargs):
+                if mode == "xb" and path.name == "data-review.md":
+                    raise OSError("injected failure")
+                return original(path, mode, *args, **kwargs)
+
+            with patch.object(Path, "open", fail), self.assertRaisesRegex(OSError, "injected"):
+                install(self.package, project, agent, upgrade=True, apply=True)
+            self.assertEqual(before, snapshot())
+            install(old, project, agent, check=True, with_routing=True)
+            for archive in (self.package, fallback):
+                install(archive, project, agent, upgrade=True, apply=True)
+                install(archive, project, agent, check=True, with_routing=True)
+            install(None, project, agent, uninstall=True, apply=True)
+            self.assertEqual(initial, snapshot())
 
     def test_index_matches_packaged_skills_and_configuration(self):
         for profile, groups, omit, memory in [
@@ -728,6 +1015,55 @@ class Distribution(unittest.TestCase):
         self.assertFalse((self.target / "development").exists())
         self.assertEqual(self.rules.read_bytes(), rule)
         install(None, self.project, uninstall=True, apply=True)
+
+    def test_grouped_018_upgrade_role_change_and_rollback(self):
+        old = ROOT / "dist/custom-dev-0.18.0-full-stack-groups-all-memory-extended-context-thorough.zip"
+        if old.is_file():
+            install(old, self.project, apply=True, with_routing=True)
+        else:
+            self.package.write_bytes(build("full-stack", [], ["all"], "extended", "thorough")[1])
+            self.run_install(apply=True, with_routing=True)
+            receipt = self.target / ".custom-dev.json"
+            meta = json.loads(receipt.read_bytes())
+            meta["version"] = "0.18.0"
+            receipt.write_bytes((json.dumps(meta, sort_keys=True, indent=2) + "\n").encode())
+            self.rules.write_bytes(b"private rules\n\n" + launcher.install.routing_rule(
+                "codex", selection(["all"]), version=(0, 18, 0), memory="extended", context="thorough"))
+        private = self.target / "development/local/SKILL.md"
+        private.parent.mkdir()
+        memory = self.project / ".custom-dev/index.md"
+        standards = self.project / bindings.STANDARDS_PATH
+        for path in (private, memory, standards):
+            path.write_bytes(b"preserve")
+        before = launcher.install.installed(self.target)
+        rule = self.rules.read_bytes()
+        self.assertIn(b"pipeline permissions", rule)
+        self.package.write_bytes(build("data-engineering", [], ["all"], "standard")[1])
+        self.run_install(upgrade=True)
+        self.assertEqual(launcher.install.installed(self.target), before)
+        original = Path.open
+
+        def fail_review(path, mode="r", *args, **kwargs):
+            if mode == "xb" and path.name == "data-review.md":
+                raise OSError("interrupted")
+            return original(path, mode, *args, **kwargs)
+
+        with patch.object(Path, "open", fail_review), self.assertRaisesRegex(OSError, "interrupted"):
+            self.run_install(upgrade=True, apply=True)
+        self.assertEqual(launcher.install.installed(self.target), before)
+        self.assertEqual(self.rules.read_bytes(), rule)
+        self.run_install(upgrade=True, apply=True)
+        self.run_install(check=True, with_routing=True)
+        self.assertIn(b"ingestion DAG", self.rules.read_bytes())
+        self.assertIn(b"CI/CD", (self.target / "index.md").read_bytes())
+        review = self.target / "development/dev-review/references/data-review.md"
+        self.assertTrue(review.is_file())
+        self.package.write_bytes(build("backend", [], ["development"])[1])
+        self.run_install(upgrade=True, apply=True)
+        self.assertFalse(review.exists())
+        self.run_install(uninstall=True, apply=True)
+        for path in (private, memory, standards):
+            self.assertEqual(path.read_bytes(), b"preserve")
 
     def test_index_private_collision_and_local_drift(self):
         self.target.mkdir(parents=True)

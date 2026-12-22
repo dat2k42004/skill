@@ -1,4 +1,179 @@
-# Kiểm tra 0.18.0 · 21/12/2026
+# Kiểm tra ứng viên 0.20.0 · 22/12/2026
+
+Theo [review 0.19.2](../authoring/review-0.19.2-upstream-parity.md), có 7/18 skill dưới mốc, 5 ngang và 6 cao hơn. Tính lại từng dòng cho tổng gốc 155,5, custom cũ 154,5 và tổng đích 162/180. Phần thiếu là 7,5 vì không bù trừ giữa skill. So sánh 9 cặp ZIP cùng cấu hình, chỉ 7 skill mục tiêu đổi. Giữ nguyên 151 nhánh và nguồn khóa. **Chưa xác nhận đạt 162, chưa đóng C1 hoặc C2.**
+
+## Kiểm tra tự động
+
+| Lệnh hoặc phép kiểm | Kết quả |
+|---|---|
+| `python tools/bindings.py` | Mã 0, 151 nhánh |
+| `python tools/validate.py` | Mã 0, 6 profile, cả memory standard và extended |
+| `python tools/validate.py --upstream` | Mã 0, cả 6 checkout khớp bản khóa |
+| `python -m unittest discover -s evals -v` | 128/128 đạt trong 108,738 giây, chạy lại 128/128 trong 115,977 giây. Gồm 119 test cũ và 9 test mới |
+| `python tools/validate.py --tracked` | Mã 1, 15 file chưa theo dõi như đầu vòng, gồm 6 reference, 3 extension, 1 test và 5 review. C1 còn thiếu checkout sạch |
+| Cài thử và nâng cấp | 9 cấu hình × routing tắt/bật, kiểm 32 đề theo đáp án và đường dẫn thực. Kiểm lại 33 ca R19 theo test có sẵn ở data-engineering all, off/standard và cả hai chế độ routing. Nâng 0.19.2 → 0.20.0 trên fixture data-engineering và kiểm lại bằng check. Không cài dự án thật |
+
+[Phép thử dữ liệu](test_data_example.py) tái hiện trước sửa việc bytes và dict giải nén thành (3, 90) khiến công bố sai. Với autocommit và lỗi ghi thứ hai, bản cũ còn hàng A/1. Sau sửa, kiểm kiểu và miền từng khóa, giá trị. Chặn cấu hình ghi ngoài giao dịch được hỗ trợ. Dùng trigger ép lỗi giữa lô ở cấu hình thường, đối chiếu cả sáu bảng trở về trạng thái trước ghi. Tập rỗng chỉ đủ khi có đối chứng {} và confirmed_empty=True cho toàn phạm vi đã chốt, đủ tiến độ, không có lô ngoài mốc, tranh chấp hoặc hàng thừa. None, {} thiếu xác nhận và phạm vi con rỗng đều chưa xác minh. Đây là lỗi fixture.
+
+| Đối chứng | Quan sát và giới hạn |
+|---|---|
+| PAR-01–04 | [Fixture vận hành](test_delivery_example.py) đếm kết quả cuối, 3/1200 = 0,25%, 12/1200 = 1%, chặn hết ngân sách, thiếu duyệt hoặc bất tương thích, chờ 80 mẫu. Hộp nhận giả orders mở/đóng lỗi tại phút 15/30, mất tín hiệu tại 45/60. Độ trễ 5/35/40, thiếu mốc cuối chỉ biết 5. Chưa thử hệ thống cảnh báo hoặc rollback thật. |
+| PAR-05, DE-01, VAR-03 | [Test gói](test_distribution.py) đọc SQL và DDL custom từ ZIP, bật FK trên SQLite trong bộ nhớ. Chặn dòng chéo tenant, trùng và NULL. Join lỗi cho 4 dòng tổng 200, sửa cho 100/100, đơn chưa trả 25/0, tenant khác 9/8. Hai dòng 50 còn 50 khi dùng DISTINCT. Biến thể 3×2 có 6 dòng, sửa cho 100/100 và 0/0. |
+| PAR-06, DE-02–11 | Hai plan trong tài liệu là dữ liệu giả. Kiểm replay xóa sạch ngày cũ so cùng snapshot, tranh chấp giữ hàng, mất ACK, đối chứng tổng bằng nhưng khác khóa và đổi đơn vị. Chưa đo chi phí index hay tích hợp PostgreSQL, JPA, dbt, Airflow hoặc Spark. |
+| PAR-07–12 | Fixture cũ loại phản hồi A muộn và kiểm một tác động khi mất ACK. Đã rà ví dụ UI, ADR và chủ sở hữu theo gói. Chưa có trình duyệt, broker thật, thử thiết kế ẩn nhãn hay thử khả năng tự chọn. |
+| PAR-13–14 | Fixture tái hiện sai ngày 30, đối chứng luôn duyệt sai ngày 31, kiểm kết quả 29/30/31 và sổ hoàn khi lặp. Lỗi import là ca chấm theo đề. Chưa quan sát agent chạy TDD. |
+
+## Phiếu tự đánh giá nội dung sau sinh
+
+Điểm cũ và gốc giữ nguyên theo mục 2 của review. Đích lấy số cao hơn từng dòng. Cột K/H/C là **một lượt tự rà soát**, đọc gói full-stack all, memory off. Dấu = chỉ toàn bộ file của skill giống byte với bản cũ, chưa chấm mới. Không gán điểm cho nhánh vắng trong gói rút gọn. Các mã R19 dẫn tới [đáp án và bằng chứng cần kiểm](expected-results/rubric.md).
+
+| Skill | Gốc | Cũ | Đích | K/H/C tạm | Điểm tạm | Vị trí kiểm |
+|---|---:|---:|---:|---|---:|---|
+| dev-workflow | 8,5 | 8 | 8,5 | 3,5/3/2,5 | 9 | SKILL.md trước routes, PAR-11/12 |
+| dev-context | 9 | 9 | 9 | = | — | map, R19-02/18/21/24 |
+| dev-design-analysis | 8,5 | 8,5 | 8,5 | = | — | scope, R19-02/18/21/24 |
+| dev-planning | 9 | 9 | 9 | = | — | slices, R19-02/18/21/24 |
+| dev-implementation | 8,5 | 9 | 9 | = | — | increment, R19-06/07/13/19 |
+| dev-testing | 9,5 | 9 | 9,5 | 3,5/3/3 | 9,5 | cycle nguyên bản, regression và unit, PAR-13/14 |
+| dev-debugging | 9,5 | 9,5 | 9,5 | = | — | investigate, R19-06/07/13/19 |
+| dev-review | 8 | 9 | 9 | = | — | diff, R19-06/07/13/19 |
+| dev-qa-triage | 7 | 9 | 9 | = | — | verdict, R19-06/07/13/19 |
+| dev-clarify | 7,5 | 8,5 | 8,5 | = | — | round, R19-02/18/21/24 |
+| dev-solution | 9 | 8,5 | 9 | 4/2,5/3 | 9,5 | boundary, PAR-09/10 |
+| dev-code-standards | 8 | 9 | 9 | = | — | standard, R19-10/20/21 |
+| dev-security | 9 | 9 | 9 | = | — | baseline, R19-10/20/21 |
+| dev-ui-ux | 9 | 7,5 | 9 | 3,5/3/2,5 | 9 | screen và ba tài liệu hỗ trợ, PAR-07/08 |
+| dev-release | 9,5 | 7,5 | 9,5 | 4/2,5/3 | 9,5 | rollout và pipeline, PAR-01/02 |
+| dev-operations | 9,5 | 7,5 | 9,5 | 4/3/2,5 | 9,5 | monitor, slo, tracing, PAR-03/04 |
+| dev-handover | 7,5 | 8,5 | 8,5 | = | — | session, R19-10/20/21 |
+| dev-database | 9 | 8,5 | 9 | 3,5/3/3 | 9,5 | sql và optimize, PAR-05/06 |
+
+Dưới đây là căn cứ theo thứ tự 4 mục K, 3 mục H và 3 mục C trong review. Mỗi quan sát được 1 ở lượt tự rà trừ ô ghi ½. Vị trí là phần ví dụ cuối từng file ở bảng trên và quy tắc liền trước. Cùng điểm không hàm ý cùng năng lực thực thi.
+
+| Skill | K · bài toán, cơ chế, lựa chọn, biên | H · trình tự, ví dụ, phản ví dụ | C · đối chứng, thiếu dữ kiện, quyền |
+|---|---|---|---|
+| release | cùng digest, cổng từng nhóm, tăng hay giữ, schema bất tương thích | bảng theo bước, ½ chưa có biên bản phục hồi đầy đủ, đúng 1% | kiểm đọc/ghi, thiếu mẫu chờ, đóng gói dừng |
+| operations | kết quả cuối, bộ đếm, phân loại im lặng, retry | log đến cảnh báo, 12/1200, thiếu span và mốc | ½ thiếu mẫu đối chiếu từng biên nhận, heartbeat, chuyển release |
+| database | một dòng mỗi đơn, CTE hai phía, ½ lựa chọn vật lý theo tải định tính, tenant và dòng rỗng | tìm chỗ nhân dòng, 4 thành 1, DISTINCT | bảng độc lập, thiếu đo giữ giả thuyết, không chạy plan dùng chung |
+| ui-ux | tách tài khoản, thế hệ yêu cầu, ½ lựa chọn theo tác vụ chưa có token dự án thật, A về muộn | chuyển tài khoản, bảng và danh sách, rỗng khác từ chối | ½ mới có mẫu ghi quan sát, thiếu browser dừng, kiểm quyền đọc/ghi |
+| solution | ADR, port hướng vào, sự kiện bền vững, mất ACK | đường gọi đến commit, ½ test adapter mô tả bằng lời, gửi sau commit có thể mất | kiểm broker riêng, thiếu adapter nêu rõ, giữ một ứng dụng |
+| workflow | một chủ, truyền bằng chứng, chọn theo đầu ra, ½ thiếu ca nhiều nhóm vắng đồng thời | tái dùng kế hoạch, giao triển khai và test, thiếu CI/CD | ½ chưa có minh họa đối chiếu revision sai, báo thiếu, dừng đúng phạm vi |
+| testing | hoàn đúng một lần, kiểm qua giao diện, ½ chọn boundary với tác động ngoài còn khái quát, ngày biên | một chu trình, ca 29–31, mock và import | kiểm sổ hoàn, chưa chạy ghi rõ, giới hạn test và thiết kế |
+
+## Nhánh chuyên môn chấm riêng
+
+Mỗi dòng dùng phần ví dụ trong reference trùng tên nhánh. DE-11 giữ quy tắc đơn vị trong dataset. Điểm mới là tự đánh giá K/H/C, chưa có hai phiếu. Không cộng vào 18 skill. **Style còn dưới mốc** vì mẫu Markdown chưa có tìm kiếm, chưa kiểm hai thiết kế ẩn nhãn trên màn mới. Giữ riêng hai tiêu chí này.
+
+| Nhánh | Cũ → gốc | K/H/C tạm | Tạm | Căn cứ quyết định và phần chưa kiểm |
+|---|---|---|---:|---|
+| DE-01 design | 8 → 9 | 3,5/3/3 | 9,5 | PK và FK ghép, NULL, tenant. Chỉ chạy SQLite |
+| DE-02 optimize | 8 → 9 | 4/3/2,5 | 9,5 | Scan lệch 10/9000, rare 4 reads, ghi 29 ms là giả lập |
+| DE-03 transaction | 8,5 → 9 | 4/2,5/3 | 9,5 | A commit, B cập nhật 0 hoặc bị hủy. Chưa xác nhận DB dự án |
+| DE-04 orm | 8 → 9 | 3,5/3/2,5 | 9 | AB/CD và chèn BB. Chưa đếm SQL của ORM thật |
+| DE-05 model | 8 → 8,5 | 3,5/3/2,5 | 9 | Hạng tại T, khoảng trùng và khuyết. Chưa thử nguồn thật |
+| DE-06 transform, dbt | 8,5 → 9 | 3,5/3/3 | 9,5 | Bảng D rỗng và replay, cần adapter xác nhận |
+| DE-07 quality | 8,5 → 9 | 3,5/3/3 | 9,5 | 98/100, lịch nghỉ và ngưỡng, thiếu ngưỡng dừng |
+| DE-08 ingestion | 8 → 9 | 4/2,5/3 | 9,5 | Bảng task, writer cũ và ledger. Chưa chạy scheduler |
+| DE-09 reconcile | 8,5 → 9 | 3,5/3/3 | 9,5 | +20 và −20, kiểm đa tập, chốt cùng mốc |
+| DE-10 migration | 8,5 → 8,5 | 3,5/2,5/3 | 9 | Chặn bỏ amount khi còn reader hoặc thiếu đối soát |
+| DE-11 dataset | 9 → 8,5 | 3,5/2,5/3 | 9 | File giữ nguyên, test đổi đơn vị và reader cũ |
+| style | 6,5 → 9 | 3/3/2 | 8 | Hai mẫu xử lý chênh lệch. Chưa chấm VAR-04 hoặc hỗ trợ tìm kiếm |
+| access | 8 → 9 | 3,5/3/2,5 | 9 | Trình tự focus và zoom mong đợi. Chưa có quan sát thật |
+| browser | 7,5 → 8,5 | 3/2,5/3 | 8,5 | Mẫu build, viewport, API, log. Chưa chạy browser |
+| screen | 8,5 → 8,5 | 3,5/3/2,5 | 9 | Cache, thứ tự phản hồi và phục hồi. Chưa thử trên ứng dụng |
+
+## Chi phí và khả năng tái lập
+
+So toàn bộ đường dẫn trong từng cặp ZIP. Cùng danh sách file. Full-stack all đổi 24 reference và điểm vào workflow. Hai profile rút gọn đổi 20 reference và điểm vào workflow. Không có bản ghi dự án, đề bài hoặc đáp án trong gói. Số dưới đây lấy từ full-stack all memory off, đọc một SKILL.md cùng một reference được nêu, riêng workflow chỉ đọc điểm vào. Ước lượng rất thô bằng số ký tự Unicode chia bốn, làm tròn lên. Chưa đo token model, số lượt đọc thực hay tỷ lệ dùng nhánh. Chi phí tăng đáng chú ý nhất ở rollout và sql, nơi có thêm bảng quyết định và truy vấn kiểm được. Chỉ nạp nhánh cần dùng. Chưa kết luận lợi ích ròng về token.
+
+| Nhánh | File | Ký tự cũ → mới | Token ước lượng cũ → mới |
+|---|---:|---:|---:|
+| database sql | 2 | 4656 → 6330 | 1164 → 1583 |
+| testing regression | 2 | 5128 → 5671 | 1282 → 1418 |
+| operations monitor | 2 | 2257 → 3386 | 565 → 847 |
+| release rollout | 2 | 2021 → 3799 | 506 → 950 |
+| solution boundary | 2 | 5618 → 6850 | 1405 → 1713 |
+| workflow  | 1 | 3429 → 3903 | 858 → 976 |
+| ui-ux screen | 2 | 2162 → 3319 | 541 → 830 |
+
+Mỗi gói được dựng hai lần cùng byte, xác minh bằng bộ đọc của installer. Backend và data-engineering dùng architecture + development + operations + security, thực cài 14 skill. Full-stack all có 18. Context balanced khi bật memory. SHA-256 của [bản khóa](../authoring/upstream.lock.json) là `7214fff64c57e444845f7a3ff443392a9f5607819dc6906d6d7becd0d2b13541`. ZIP nằm trong dist cục bộ, chưa phát hành.
+
+| Profile | Memory | SHA-256 0.19.2 | SHA-256 0.20.0 |
+|---|---|---|---|
+| backend | off | `83f134e86dabef3601a16b1f5b62c54bdc68e8eb20621cb60880df88a3302016` | `7517fb08700e4bc100e7d16d96107d704fd02e1efa88b44d04d1eaf8e5c2bca1` |
+| backend | standard | `32da09c3054b815550371aa2b6241da25aff4a10249180233814da4845291f26` | `dabe118ea67408247498774bd0f832a470bb6d2a7f2882baece973a553a298c9` |
+| backend | extended | `aa1efccb195d02aa85e87273665c9b061205b15be8581e52106150eaa25f24ce` | `4a58570b9b7f9b41d11b88005b45a239ef4fa3dfb5c2ab37188ddbce0d11afd4` |
+| data-engineering | off | `c6ddef3b7c97f3c020d44a99bc0f929b5671b465dc25dbb80631079c37d5bfc9` | `c3f4ec6388a39df8ac048f0db2abe7481797bb43d7ad57519097b4835d3a9bbd` |
+| data-engineering | standard | `50788b765824e8780a16846d0b708e0dfab366aef6bdafcb71a2e5a05416dfb1` | `635e8cd2136e8cb375bf7e9f394133e538cc1ce6ad39e83676ec11dfd1fb82fc` |
+| data-engineering | extended | `4859135709e7abdb1d4d3147dcb5c5fbb0a64620f9ae0608eb7684b1dd4c7dbb` | `8937be94c6830ec29437909d7db8d0ff896754dffc35e49c8b36c5a879578ffc` |
+| full-stack | off | `8940f70afe892234e953913050cb6f395c51184297b433c212711e99e4074cfe` | `31e40823807e42a9d65abb169d29aeb860e391657c37c293d23ca26976af883a` |
+| full-stack | standard | `f3d3307db442f6c7cb6ec2e30bd8e0eb19a36636bf3ed7c606665209ac773853` | `6ae2dc1616966030eaee3b8b4bd6d09934058a2945c1f6cd8992c5b625e2b9a4` |
+| full-stack | extended | `0e85e65a643d0eb72850f80074bf883dbdce636809d0cd11246172adea64dfdf` | `6febf9767a21139630e14e00b0fe0265a61cf4030a0e3febbcde5b0e3e9cb67a` |
+
+## C2 · Chưa có kết quả hành vi
+
+Đã chạy [bộ dựng đối chứng](prepare_trials.py) với cấu trúc Codex. PAR-13 full-stack off và VAR-06 data-engineering standard mỗi bộ có 21 thư mục. PAR-07 backend extended có 15 thư mục và 6 dòng unavailable vì không cài UI. Kiểm trạng thái routing, đề gọi trực tiếp, thiếu đáp án trong dự án, lỗi ngày 30 ở bản đầu. Có cảnh báo skill global trùng. Chưa cô lập host hay cho agent chạy. Ba vòng chỉ là lịch đã tạo.
+
+| Phạm vi | Phiếu độc lập | Tự chọn bật/tắt | Gọi trực tiếp | Không cài | Chi phí thực, lỗi chặn và kết luận |
+|---|---:|---:|---:|---:|---|
+| PAR-01–14, DE-01–11, VAR-01–07, R19-01–33 | 0/2 | 0 lượt | 0 lượt | 0 lượt | Chưa đo. Không tính tỷ lệ đạt hay thời gian khi chưa có lượt thử |
+
+Làm theo [quy trình riêng từng host](README.md#đối-chứng-nội-dung-và-hành-vi-0200). Giữ 0.19.2 làm mốc, cần hai người chấm độc lập, kiểm sai lệch từ 0,5 điểm và thử đủ 3/3 mỗi cấu hình trước khi kết luận tương đương. Chưa có căn cứ đóng C1, C2 hoặc tuyên bố sẵn sàng phát hành.
+
+---
+
+# Kiểm tra ứng viên 0.19.2 · 22/12/2026
+
+Đối chiếu [review 0.19.1](../authoring/review-0.19.1-roles.md) và [hợp đồng thử nghiệm](README.md#hợp-đồng-nghiệm-thu-0192). Trước sửa, chạy 22 test dữ liệu gồm 10 test cũ và 12 test mới. T01–05 và T09–11 không đạt, T06–08 gặp lỗi do chưa xử lý đọc dở hoặc thiếu phép kiểm công bố. T12 và T13 đã đạt. Lỗi được tái hiện trong fixture tổng hợp, chưa có căn cứ quy cho dự án thực.
+
+| Ca | Trước sửa | Bằng chứng trên ứng viên |
+|---|---|---|
+| T01–02 | Chuỗi và dict thành hàng, id NULL làm kết quả đổi theo thứ tự | Chặn sai hình dạng, khóa, stream và cả hàng sai sau hàng hợp lệ. So sáu bảng và tổng số lần ghi. |
+| T03 | Phiên bản chuỗi 2 thắng 10 | Từ chối kiểu sai và vượt miền. Số 10 thắng 2 cả hai thứ tự. Mốc tối đa không bị cộng tràn. |
+| T04–05 | NaN có thể thành dấu xóa | Phản ví dụ 99 xu trả `INVALID row=1 field=cents`, giữ v5, 99 và mốc 1. Tách 0, số âm, NULL được duyệt và quyết định không hợp lệ. |
+| T06 | Lỗi iterator lộ ngoại lệ nguồn | Báo lỗi có vị trí, không ghi dở. Giữ nguyên nhận diện khi đảo thứ tự, chặn đổi payload và số bản sao. |
+| T07 | Mốc nạp lên 2 dù C/8 còn tranh chấp | Mốc 2 hợp lệ cho nạp. Công bố bị chặn bởi backfill thiếu, C/8 chờ và tranh chấp. Sau duyệt vẫn chờ. Sau replay và đối soát khớp không còn điểm chặn. B/9 chỉ được xét riêng khi cho phép. |
+| T08–09 | Có thể nhận v4 nhưng chưa kiểm được điều kiện công bố, mã duyệt bị mất khi có giá trị mới | Sau mở lại DB, replay v3 không ghi đè v4. Giá trị thứ ba mở lại tranh chấp, từ chối mã đã dùng. Chỉ lưu mã để chống tái sử dụng, không đủ cho kiểm toán lịch sử. |
+| T10 | Hàm kết thúc giao dịch bên gọi | Cả load và resolve từ chối, bên gọi rollback được dòng đối chứng. |
+| T11 | Lô trống mặc nhiên hoàn tất | Kiểm token, thiếu trang, mất kết nối, trang rỗng giữa chừng và kết thúc rỗng hợp lệ qua adapter giả lập. |
+| T12–13 | Đã có phục hồi bằng ngoại lệ và giữ mốc liên tục | Mở lại kết nối, giữ bốn khóa sau 120 hoán vị, kiểm mốc từng bước trong 120 thứ tự lô có replay. Dấu xóa không bị bản cũ ghi đè. |
+| T14 | Có mất ACK, reader cũ và marker giả | Thêm tin đảo thứ tự, cách ly hai tenant và phản hồi muộn sau đổi tài khoản. Mô phỏng Python và SQLite, chưa có broker hay trình duyệt thật. |
+| T15 | Đã có nâng cấp 0.19.0 → 0.19.1 | Dùng ZIP 0.19.1 thực, preview, lỗi giữa ghi, phục hồi, nâng cấp, đổi profile, gỡ và so file riêng trên fixture Codex, Claude, Cursor native. |
+
+### Phân phối và mức bằng chứng
+
+- `python tools/validate.py` và `python tools/validate.py --upstream` đạt với 18 skill, 151 nhánh và 6 nguồn. `python -m unittest discover -s evals -v` đạt 119/119, không bỏ qua, 88,840 giây. Đây là thời gian chạy test tự động.
+- Gói `custom-dev-0.19.2-data-engineering-groups-architecture+development+operations+security.zip` có 14 skill, 136 binding, 155 mục và 319754 byte. SHA-256 `c6ddef3b7c97f3c020d44a99bc0f929b5671b465dc25dbb80631079c37d5bfc9`. So với 0.19.1 thay đúng bảy hướng dẫn và biên nhận. Build lặp và bản sao riêng của đầu vào đóng gói cho cùng byte, dùng chung sáu checkout chỉ đọc đã khóa.
+- C1 chưa khép lại. `--tracked` trả mã 1 do 14 file chưa được theo dõi (6 reference, 3 extension, 1 test và 4 review). Bản sao đầu vào chưa phải checkout Git sạch. Chưa phát hành.
+- C2 chưa đo trên ứng dụng. Đã kiểm đường dẫn theo đáp án của 33 ca trên gói đầy đủ, memory off và standard, routing bật và tắt. Số lượt tự chọn, gọi trực tiếp và đối chứng không cài trên từng ứng dụng đều bằng 0. Chưa có tỷ lệ chọn đúng, thời gian hoặc token agent. Chỉ nên dùng để thí điểm.
+
+## Kiểm tra 0.19.1 · 22/12/2026
+
+Đối chiếu [review 0.19.0](../authoring/review-0.19.0-roles.md). Giữ 18 skill, 151 nhánh và các nhóm đã chọn. Thay đổi hợp đồng trong [fixture](test_data_example.py) chỉ phục vụ ví dụ mart trạng thái cuối.
+
+| Tiêu chí | Trước sửa, tái hiện tại workspace | Sau sửa |
+|---|---|---|
+| Iterator | Mốc 1 nhưng không có lần ghi | Iterator, danh sách và thứ tự đảo đều có bốn khóa, bốn lần ghi và mốc 1 |
+| Khoảng thiếu | Lô 1 và 3 đưa mốc lên 3 | Lô 1, 3, 2 cho mốc 1, 1, 3. Mở lại kết nối trước khi bổ sung lô 2 |
+| Cách ly xung đột | C/8/v3 chặn B/9 | Giữ lô có khóa tranh chấp, cho B/9 độc lập tiếp tục. Thử từ chối quyết định thiếu căn cứ, phê duyệt dấu xóa, phát lại và xử lý v4 |
+| Lịch nạp | Hướng dẫn áp lịch giờ và bảy ngày cho mọi ca | Giữ lịch mẫu trong R19-03. Bổ sung đối chứng hằng đêm hai ngày và nhập một lần ở R19-25, 26 |
+| Số lần ghi | Cùng trạng thái cuối nhưng đảo đầu vào cho bốn và năm lần ghi | Chọn phiên bản thắng trong lô trước khi ghi. Chỉ đếm lần ghi mart, chưa suy ra tác động nghiệp vụ |
+
+- `python tools/validate.py`, `python tools/validate.py --upstream` và `python -m unittest discover -s evals -v` đạt. 104 test, 0 lỗi, 0 bỏ qua. Hai chế độ memory bật và cấu hình tắt đều được kiểm tra.
+- So ZIP data-engineering 14 skill tạo tại workspace trước và sau sửa. Khác năm file hướng dẫn và biên nhận. Preview, upgrade, check và gỡ đạt trong dự án tạm cho codex, claude và cursor-native.
+- Kiểm đường dẫn cho 13 ca ưu tiên trong review cùng 5 đối chứng mới trên fixture với routing tắt và bật, memory off và standard. Đây là kiểm tra theo đáp án. Chưa chạy phiên tự chọn, có routing và gọi trực tiếp trên ứng dụng agent. Chưa thử scheduler, broker, adapter dbt hoặc trình duyệt thật.
+- Tại thời điểm thử, `python tools/validate.py --tracked` báo 13 file chưa được Git theo dõi, gồm 6 reference, 3 extension, một file test và 3 bản review. Chưa xác nhận build từ checkout sạch của phiên bản mới. Không phát hành chỉ từ diff của các file đã theo dõi.
+
+## Kiểm tra 0.19.0 · 22/12/2026
+
+- Đối chiếu [review vai trò](../authoring/review-0.18.0-roles.md) và [145 nhánh](../authoring/review-0.18.0-mapping.md). Tái hiện lỗi C/8/v3 trên bản cũ. Đưa 80 trước thì cả hai phía trả 80, đưa 90 trước thì cùng trả 90. Bộ chấm mới giữ khóa xung đột ở cả hai thứ tự, phân biệt bản sao giống hệt và quy tắc ưu tiên nguồn đã duyệt.
+- `python tools/validate.py`, `python tools/validate.py --upstream` và `python -m unittest discover -s evals -v` đạt. 98 test, 0 lỗi, 0 bỏ qua. Sáu nguồn giữ nguyên commit. `python tools/bindings.py --matrix` in 151 nhánh, gồm 132 bản viết lại, 18 trích đoạn và một nhánh nội bộ.
+- So sánh chín cặp backend và data-engineering trên bộ 9, 14, 18 skill với memory off, standard và extended. Chỉ khác nội dung thuộc implementation, testing, review và debugging. Thử ZIP 0.18.0 full-stack → data-engineering → backend trên fixture, gồm preview, mô phỏng lỗi ghi, khôi phục, bảo toàn dữ liệu riêng và gỡ.
+- Sáu lần thử bộ cài cho gói data-engineering 14 skill với routing bật và tắt trên đích codex, claude và cursor-native. Kiểm tra số mục, liên kết DAG, đối soát, phát hành, test, review và điều tra. Chưa đo tỷ lệ tự chọn trên ứng dụng. [24 đề bài](test-cases/scenarios.md) có [tiêu chí chấm](expected-results/rubric.md), chưa tính là lượt chạy agent.
+- SQLite mô phỏng lỗi bằng ngoại lệ, mở lại kết nối để kiểm tra trạng thái bền vững. Chạy bù và lịch giờ được xen kẽ tuần tự. Fixture ACK mô phỏng gửi lại và đếm tác động. Có đối chứng sai đơn vị, trường lạ và marker giả. Chưa thử dừng tiến trình thật, scheduler, broker, dbt adapter hoặc trình duyệt.
+- `tools/measure.py --estimate` trên gói 14 skill trên với memory off, context balanced ước lượng 4.450 token cho 10 file ca dbt, 1.518 cho 4 file review dữ liệu và 1.658 cho 3 file điều tra. Giả định 4 ký tự/token, đọc mỗi file một lần, chưa tính lịch sử, bản đồ, mã dự án hoặc kết quả công cụ. Chưa đo chi phí phiên thực.
+
+## Kiểm tra 0.18.0 · 21/12/2026
 
 - `python tools/validate.py`, `python tools/validate.py --upstream` và `python -m unittest discover -s evals -v` đạt. 88 test đạt, 0 lỗi, 0 bỏ qua. Xác minh 145 nhánh điều phối, 6 profile, 6 nguồn và các chế độ memory.
 - Kiểm tra ZIP chứa 2, 10 và 18 skill. Đối chiếu đường dẫn trong bản đồ, manifest và binding. Từ chối đường dẫn phẳng hoặc sai nhóm trong gói mới, kể cả khi đã sửa hash trong manifest.

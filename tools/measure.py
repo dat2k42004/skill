@@ -84,6 +84,10 @@ def main():
         _, s, a = scenarios["09 dbt"]
         scenarios["09 dbt"] = ("implementation implementation/increment implementation/data-engineering "
                                "database database/transform testing testing/cycle testing/data", s, a)
+        if "testing/data-testing" in custom:
+            scenarios["09 dbt"] = (scenarios["09 dbt"][0] + " database/dbt testing/data-testing", s, a)
+            scenarios["data review"] = ("review review/diff review/database review/data-review", None, None)
+            scenarios["data diagnosis"] = ("debugging debugging/investigate debugging/data-debugging", None, None)
     if "review/business" in custom:
         _, s, a = scenarios["07 review"]
         scenarios["07 review"] = ("review review/diff review/business review/architecture review/code review/tests", s, a)
@@ -91,6 +95,9 @@ def main():
     for name, paths in scenarios.items():
         values = []
         for group, route in zip(groups, paths):
+            if route is None:
+                values.append(None)
+                continue
             keys = route.split()
             values.append((sum(count(group[k]) for k in keys), len(keys))
                           if all(k in group for k in keys) else None)

@@ -1,6 +1,8 @@
-# Custom Dev Skills · 0.18.0
+# Custom Dev Skills · 0.20.0
 
 [18 skill chia theo tám nhóm công việc](skills/README.md). Chọn nhóm, agent và chuyên môn theo từng dự án. [Hướng dẫn cài đặt, cập nhật và prompt mẫu](HUONG-DAN-SU-DUNG.md).
+
+Bản 0.20.0 bổ sung ví dụ theo tác vụ cho 7 skill. [Kết quả kiểm tra gói và điểm tự đánh giá](evals/results.md) ghi rõ phần đã chạy và phần còn thiếu. [Quy trình đối chứng](evals/README.md#đối-chứng-nội-dung-và-hành-vi-0200) dành cho người đánh giá.
 
 ## Cài đặt và cập nhật
 
@@ -15,6 +17,8 @@
 
 ## Chọn nhóm và skill theo công việc
 
+Từ 0.19.0, chọn nhóm theo đầu ra. Với backend hoặc kho dữ liệu cần cả thiết kế, phát triển, bảo mật và vận hành, dùng `SKILL_GROUPS='architecture development security operations'` và `DEV='backend'` hoặc `DEV='data-engineering'` (14 skill). Chỉ chọn `development` giới hạn ở 9 skill với hai profile này. [Ví dụ phân biệt DAG, ETL và CI/CD](HUONG-DAN-SU-DUNG.md#database-và-data-engineering-với-dev-database).
+
 Mỗi đích cài có [bản đồ skill đã cài](HUONG-DAN-SU-DUNG.md#bản-đồ-skill-đã-cài) ở `.agents/skills/index.md`, `.claude/skills/index.md` hoặc `.cursor/skills/index.md`. Từ 0.18.0, bản cài giữ nguyên tầng nhóm, ví dụ `.agents/skills/development/dev-review/SKILL.md`. File update tự chuyển bản cài cũ theo biên nhận. Bật `ROUTING='yes'` để thêm chỉ dẫn tra bản đồ vào quy tắc của agent khi cần.
 
 Khi cài, điền tên nhóm vào `SKILL_GROUPS`. Khi giao việc, bạn có thể mô tả mục tiêu để agent tự chọn hoặc gọi đích danh một skill đã cài. Ví dụ, với báo cáo “khách bị trừ tiền hai lần”, dùng `dev-qa-triage` nếu cần xác minh phản ánh của QA, `dev-debugging` nếu đã xác nhận lỗi và cần tìm nguyên nhân, hoặc `dev-testing` nếu cần viết ca kiểm thử hồi quy.
@@ -25,7 +29,7 @@ Khi cài, điền tên nhóm vào `SKILL_GROUPS`. Khi giao việc, bạn có th�
 | [architecture](#architecture) | 2 | Chọn giải pháp kỹ thuật và thống nhất cách tổ chức code |
 | [development](#development) | 6 | Lập kế hoạch, triển khai, kiểm thử, sửa lỗi và nghiệm thu |
 | [database](#database) | 1 | Thiết kế database, SQL, ORM, giao dịch, mô hình kho, biến đổi và đối soát dữ liệu |
-| [security](#security) | 1 | Đưa kiểm soát bảo mật backend vào thiết kế, code, kiểm thử và nghiệm thu |
+| [security](#security) | 1 | Đưa kiểm soát bảo mật backend và dữ liệu vào thiết kế, code, kiểm thử và nghiệm thu |
 | [ui-ux](#ui-ux) | 1 | Thiết kế hoặc đánh giá trải nghiệm người dùng và giao diện |
 | [operations](#operations) | 2 | Đóng gói, triển khai, theo dõi dịch vụ và xử lý sự cố |
 | [documentation](#documentation) | 1 | Bàn giao kết quả và việc còn lại cho người hoặc agent tiếp theo |
@@ -49,7 +53,7 @@ Nhóm này giúp chốt giải pháp và quy tắc triển khai để người v
 
 | Skill | Dùng để làm gì | Khi nào nên dùng |
 |---|---|---|
-| [dev-solution](skills/architecture/dev-solution/SKILL.md) | Kiểm tra kiến trúc đã duyệt, phản biện phương án, đánh giá ảnh hưởng và thiết kế module, dữ liệu, giao dịch, API cùng các yêu cầu phi chức năng. | Trước khi lập kế hoạch, khi cần chọn phương án khả thi hoặc đánh giá thay đổi có vi phạm quyết định kiến trúc hay làm hỏng luồng khác. |
+| [dev-solution](skills/architecture/dev-solution/SKILL.md) | Kiểm tra kiến trúc đã duyệt, phản biện phương án, đánh giá ảnh hưởng và thiết kế luồng nạp và phục hồi DAG, module, dữ liệu, giao dịch, API cùng các yêu cầu phi chức năng. | Trước khi lập kế hoạch, khi cần chọn phương án khả thi hoặc đánh giá thay đổi có vi phạm quyết định kiến trúc hay làm hỏng luồng khác. |
 | [dev-code-standards](skills/architecture/dev-code-standards/SKILL.md) | Học và lưu tiêu chuẩn theo dự án, phân biệt quy định bắt buộc với quy ước suy ra từ code, phát hiện vi phạm kiến trúc. | Khi tiếp nhận repo, đổi chuẩn, thêm module hoặc kiểm tra code có tuân thủ ranh giới đã duyệt hay không. |
 
 **Dùng lại chuẩn qua nhiều phiên.** Cài nhóm `architecture` hoặc `all` để tạo `.custom-dev/standards.md` tại gốc dự án nếu chưa có. Cả Codex và Claude Code dùng chung file này. Lần đầu, gửi `$dev-code-standards Học và lưu chuẩn của dự án, dẫn nguồn từng quy tắc. Chỉ sửa hồ sơ chuẩn.` Các skill coding đọc lại phần phù hợp với đường dẫn đang làm. Khi cập nhật hoặc gỡ skill, trình cài giữ nguyên hồ sơ. Xem [cách học, kiểm tra và làm mới chuẩn](HUONG-DAN-SU-DUNG.md#học-và-dùng-lại-tiêu-chuẩn-code).
@@ -83,9 +87,9 @@ Khi dùng [dev-implementation](HUONG-DAN-SU-DUNG.md#4-triển-khai-bằng-dev-im
 
 | Skill | Dùng để làm gì | Khi nào nên dùng |
 |---|---|---|
-| [dev-database](skills/database/dev-database/SKILL.md) | Chọn hướng dẫn cho thiết kế ERD, SQL, tối ưu truy vấn, giao dịch, migration, ORM, mô hình kho, ETL/ELT, chất lượng hoặc đối soát dữ liệu. | Khi cần xác định khóa, kiểm chứng N+1, phân trang theo cursor, điều tra chênh lệch số liệu, dữ liệu trễ hoặc đánh giá thay đổi schema. |
+| [dev-database](skills/database/dev-database/SKILL.md) | Chọn hướng dẫn cho thiết kế ERD, SQL, hợp đồng dataset, tối ưu truy vấn, giao dịch, migration, ORM, mô hình kho, ETL/ELT, chất lượng hoặc đối soát dữ liệu. | Khi cần xác định khóa, kiểm chứng N+1, phân trang theo cursor, điều tra chênh lệch số liệu, dữ liệu trễ hoặc đánh giá thay đổi schema. |
 
-Chọn riêng `database` và để trống `DEV` hoặc dùng cùng quy trình phát triển. Xem [10 năng lực và prompt mẫu](HUONG-DAN-SU-DUNG.md#database-và-data-engineering-với-dev-database). Yêu cầu sửa mô tả chỉ cho phép sửa tài liệu. Tạo migration, thay schema gốc và chạy migration cần được yêu cầu riêng từng việc.
+Chọn riêng `database` và để trống `DEV` hoặc dùng cùng quy trình phát triển. Xem [Năng lực dữ liệu và prompt mẫu](HUONG-DAN-SU-DUNG.md#database-và-data-engineering-với-dev-database). Yêu cầu sửa mô tả chỉ cho phép sửa tài liệu. Tạo migration, thay schema gốc và chạy migration cần được yêu cầu riêng từng việc.
 
 ### security
 
@@ -93,7 +97,7 @@ Chọn `security` cùng `development` để áp dụng checklist nền khi thay 
 
 | Skill | Dùng để làm gì | Khi nào nên dùng |
 |---|---|---|
-| [dev-security](skills/security/dev-security/SKILL.md) | Kiểm tra xác thực, phân quyền, chủ sở hữu, tenant, đầu vào, API, session và token, SQL, quyền database, secret, dữ liệu nhạy cảm, dependency và bằng chứng kiểm thử. | Khi đổi luồng backend, chọn phần chuyên sâu phù hợp. Với luồng nhạy cảm, ghi từng kiểm soát vào task và xác minh trước nghiệm thu. |
+| [dev-security](skills/security/dev-security/SKILL.md) | Kiểm tra xác thực, phân quyền, chủ sở hữu, tenant, đầu vào, API, session và token, SQL, quyền database, secret, dữ liệu nhạy cảm, dependency và bằng chứng kiểm thử. | Khi đổi luồng backend, quyền truy cập hoặc đường đi dữ liệu nhạy cảm qua staging, hàng bị loại, log và bản xuất. Ghi từng kiểm soát bắt buộc vào task và xác minh trước nghiệm thu. |
 
 ### ui-ux
 
@@ -109,8 +113,8 @@ Nhóm này bao quát việc đưa phiên bản mới qua các môi trường và
 
 | Skill | Dùng để làm gì | Khi nào nên dùng |
 |---|---|---|
-| [dev-release](skills/operations/dev-release/SKILL.md) | Chuẩn bị gói phát hành, thiết kế pipeline, kiểm tra quyền CI/CD và từng môi trường, lập phương án chuyển đổi dữ liệu và quay lui. | Trước khi đưa bản mới từ staging lên production, cần xác định điều kiện tiếp tục, dừng và khôi phục. |
-| [dev-operations](skills/operations/dev-operations/SKILL.md) | Thiết lập giám sát, phân tích độ trễ và tài nguyên, khoanh vùng sự cố, hướng dẫn phục hồi và tổng kết nguyên nhân. | Khi dịch vụ tăng thời gian phản hồi, dùng nhiều bộ nhớ hoặc cần xác định cảnh báo để phát hiện sự cố sớm. |
+| [dev-release](skills/operations/dev-release/SKILL.md) | Chuẩn bị gói phát hành, thiết kế pipeline phát hành, kiểm tra quyền CI/CD và từng môi trường, lập phương án chuyển đổi dữ liệu và quay lui. | Trước khi đưa bản mới từ staging lên production, cần xác định điều kiện tiếp tục, dừng và khôi phục. |
+| [dev-operations](skills/operations/dev-operations/SKILL.md) | Thiết lập giám sát, truy vết phân tán, đo độ trễ công bố dữ liệu, phân tích độ trễ và tài nguyên, khoanh vùng sự cố, hướng dẫn phục hồi và tổng kết nguyên nhân. | Khi dịch vụ tăng thời gian phản hồi, dùng nhiều bộ nhớ hoặc cần xác định cảnh báo để phát hiện sự cố sớm. |
 
 ### documentation
 
@@ -132,9 +136,11 @@ Cài mới với `MEMORY='standard'`, `CONTEXT='balanced'` và `ROUTING='yes'` �
 
 Giao việc tự nhiên hoặc gọi một tên `dev-*`. Agent đọc `SKILL.md` rồi chọn đúng một hướng dẫn chính theo thứ tự điều kiện cho từng giai đoạn. Ví dụ `dev-testing` chọn nhánh ngay trong `SKILL.md` cho chạy test có sẵn, `audit.md` cho đánh giá độ phủ chỉ đọc, `strategy.md` cho thiết kế hoặc viết test, `cycle.md` cho thay đổi hành vi được phép. Xem [ví dụ kiểm thử](HUONG-DAN-SU-DUNG.md#5-kiểm-thử-bằng-dev-testing). Chỉ mở tài liệu bổ trợ để xử lý phần còn thiếu.
 
-[Bảng điều phối](routing/registry.json) có 145 nhánh, gồm 18 đoạn trích, 126 hướng dẫn biên soạn từ nguồn đã khóa và một hướng dẫn đối chiếu tài liệu riêng. Build kiểm SHA-256 của blob Git. Gói chỉ chứa nội dung cần chạy cùng biên nhận và thông báo bản quyền. Xem [kiến trúc](authoring/decisions/004-distribution.md), [cách sử dụng](HUONG-DAN-SU-DUNG.md) và [kết quả thử nghiệm](evals/results.md).
+[Bảng điều phối](routing/registry.json) có 151 nhánh, gồm 18 đoạn trích, 132 hướng dẫn biên soạn từ nguồn đã khóa và một hướng dẫn đối chiếu tài liệu riêng. Build kiểm SHA-256 của blob Git. Gói chỉ chứa nội dung cần chạy cùng biên nhận và thông báo bản quyền. Xem [kiến trúc](authoring/decisions/004-distribution.md), [cách sử dụng](HUONG-DAN-SU-DUNG.md) và [kết quả thử nghiệm](evals/results.md).
 
 ## Công cụ cấp thấp cho người đóng gói và cài ZIP
+
+Trước khi chuyển giao qua Git, chạy `python tools/validate.py --tracked --upstream`. Tùy chọn `--tracked` kiểm file bắt buộc, file ở gốc và file chưa theo dõi hoặc bị xóa trong các thư mục biên soạn, skill, cấu hình, công cụ và kiểm thử. Bao gồm file bị ignore ngoài thư mục cache Python. Không quét gói sinh trong dist. Lệnh không ghi Git. Vẫn cần kiểm tra thay đổi đã commit và thử build từ checkout đầy đủ trước khi phát hành.
 
 Dùng Python 3.12 trở lên và thư viện chuẩn. Kiểm nguồn và build cần Git cùng sáu submodule tại commit đã khóa. Cài ZIP chỉ cần tools/install.py, tools/validate.py và tools/bindings.py. Chạy từ thư mục chứa README này. Agent đọc skill không cần Python. Thay `../my-project` bằng thư mục dự án có sẵn và chỉ dùng `--apply` khi được phép ghi vào đó.
 
@@ -142,14 +148,14 @@ Dùng Python 3.12 trở lên và thư viện chuẩn. Kiểm nguồn và build c
 python tools/validate.py --upstream
 python -m unittest discover -s evals -v
 python tools/build-release.py --profile core
-python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex
+python tools/install.py dist/custom-dev-0.20.0-core.zip --project ../my-project --agent codex
 ```
 
 Lệnh cuối chỉ xem trước. Build in ra SHA-256 của ZIP. Khi dùng gói chuyển từ máy khác, đối chiếu hash từ một nguồn tin cậy bằng `--sha256`. Đặt biến `TRUSTED_SHA256` theo giá trị người phát hành cung cấp cho đúng gói trước khi dùng ví dụ shell sau.
 
 ```sh
-python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --sha256 "${TRUSTED_SHA256:?missing trusted digest}" --apply
-python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --check
+python tools/install.py dist/custom-dev-0.20.0-core.zip --project ../my-project --agent codex --sha256 "${TRUSTED_SHA256:?missing trusted digest}" --apply
+python tools/install.py dist/custom-dev-0.20.0-core.zip --project ../my-project --agent codex --check
 ```
 
 Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.custom-dev-notice.txt` trong thư mục đích. Mặc định trình cài giữ nguyên file quy tắc, không cài plugin gốc, không dùng symlink, không ghi đè và không tự nâng cấp. Nếu có skill trùng tên, khác phiên bản hoặc file đã sửa, công cụ báo lỗi. Cài lại đúng gói với file nguyên vẹn chỉ xác minh. Không giải nén ZIP thẳng vào dự án vì sẽ bỏ qua các bước kiểm tra.
@@ -159,9 +165,9 @@ Công cụ tạo thư mục skill thực, biên nhận `.custom-dev.json` và `.
 Mặc định ưu tiên cơ chế chọn theo metadata của agent để giảm chi phí mỗi lượt. Với dự án muốn nhắc agent phân loại từng prompt, thêm `--with-routing` vào lệnh preview rồi vào lệnh cài. Ví dụ
 
 ```sh
-python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --with-routing
-python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --with-routing --apply
-python tools/install.py dist/custom-dev-0.18.0-core.zip --project ../my-project --agent codex --with-routing --check
+python tools/install.py dist/custom-dev-0.20.0-core.zip --project ../my-project --agent codex --with-routing
+python tools/install.py dist/custom-dev-0.20.0-core.zip --project ../my-project --agent codex --with-routing --apply
+python tools/install.py dist/custom-dev-0.20.0-core.zip --project ../my-project --agent codex --with-routing --check
 ```
 
 Tùy chọn `--with-routing` thêm một khối có dấu mốc vào AGENTS.md hoặc CLAUDE.md và giữ các quy tắc khác. Có thể thêm sau khi cài. Kiểm tra với `--check --with-routing`. Hành vi chọn skill vẫn phụ thuộc vào agent.
@@ -173,7 +179,7 @@ Khi repo custom có commit mới, xem [mục 9 trong hướng dẫn cập nhật
 Chạy thử các lệnh dưới đây, rồi thêm `--apply` vào lệnh muốn thực hiện. Mỗi lệnh độc lập. Công cụ từ chối ghi nếu phát hiện thay đổi riêng trong phần được quản lý.
 
 ```sh
-python tools/install.py dist/custom-dev-0.18.0-data-engineering.zip --project ../my-project --agent codex --upgrade
+python tools/install.py dist/custom-dev-0.20.0-data-engineering.zip --project ../my-project --agent codex --upgrade
 python tools/install.py --project ../my-project --agent codex --uninstall
 ```
 
@@ -205,7 +211,7 @@ Riêng với `tools/build-release.py`, khi bỏ trống `--groups`, cả sáu pr
 |backend|backend và dev-database|Dịch vụ, API và dữ liệu giao dịch|
 |frontend|frontend|Giao diện và tích hợp API|
 |full-stack|backend, frontend và dev-database|Thay đổi xuyên giao diện và dịch vụ|
-|data-engineering|data-engineering và dev-database|SQL, dbt, pipeline|
+|data-engineering|data-engineering, data-testing, data-review, data-debugging và dev-database|SQL, dbt, kiểm tra tiến độ và phục hồi lô|
 |devops|devops|CI/CD, quan sát và chuẩn bị vận hành|
 
 `python tools/build-release.py` tạo cả sáu ZIP trong dist. Để tùy biến, thêm khóa profile mới trong catalog với danh sách extension đã kiểm hoặc bỏ các skill tùy chọn khi build. Ví dụ gói năm skill

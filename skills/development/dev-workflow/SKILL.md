@@ -17,6 +17,10 @@ Resolve installed names through index.md at the skills root. Pass only decisions
 
 Use installed specialists only where evidence is missing. Start with disputed QA reports or unresolved decisions, then solution and coding rules before planning. Check sensitive boundaries before implementation. For UI work establish states and accessibility. After review proceed to release, operations and handover only when requested. Never imply deployment from packaging.
 
+Route by outcome. Ingestion DAG and recovery design needs solution architecture, ETL transformations and reconciliation need database expertise, and software CI/CD belongs to release. Flag missing specialists. Never infer permission to run jobs.
+
+Example: reuse the approved spec and plan after matching their revision. Pass rule, acceptance cases and edit scope to implementation. Testing owns the checks in the same red/green cycle. Return the diff, observed results and gaps. Stop before release. For a single pipeline request use the outcome mapping above directly. If the release group is absent, flag the missing CI/CD design and continue only independent authorized work such as an installed reconciliation task.
+
 <!-- routes -->
 Check requests against approved rules and observed behavior. For material conflicts or security risks, cite evidence, impact and a safer option. Ask only about unresolved decisions. Continue independent work within scope. Report actual checks and gaps.
 

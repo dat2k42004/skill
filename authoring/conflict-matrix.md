@@ -47,3 +47,15 @@ Ký hiệu và tên file theo [ma trận có liên kết dòng nguồn](source-m
 |Nguồn hiện hành và memory|context-engineering, handoff|Quyền hiện tại, FR và ADR có hiệu lực chi phối. Hồ sơ lưu chỉ dẫn về bằng chứng. Tách task theo ID, xác minh nhánh, nội dung và thay đổi chưa commit.|
 |Rút kinh nghiệm|debugging-and-error-recovery, test-driven-development|Debug xác minh nguyên nhân, testing giữ một test hồi quy, context tìm hoặc lưu bản ghi có ích. Không tự nâng thành MUST. Review và QA không ghi.|
 |Chi phí và phạm vi|dev-workflow, dev-context, dev-handover|Chỉ dùng tầng cần thiết và mở rộng theo rủi ro. Bàn giao soạn nội dung, context sở hữu định dạng và resume. Thiếu quyền ghi thì gửi bản nháp.|
+|Lặp lệnh thành công|increment và data-testing|Giữ nguyên đoạn trích. Router cho lặp hữu hạn để kiểm trạng thái mới, tranh chấp hoặc bất định. Không lặp build bất biến. R19-11.|
+|Ba loại pipeline|ingestion, transform, release/pipeline|Thiết kế DAG thuộc solution, ETL thuộc database, CI/CD thuộc release. Thiếu chuyên môn phải báo thiếu. R19-03 đến 05.|
+|Dữ liệu nhạy cảm|database và security/data|Chỉ gọi một chiều sang kiểm soát dữ liệu. Thiếu security giữ phần liên quan chỉ đọc. R19-10.|
+|Cùng khóa và phiên bản|transform, clarify, testing|Giữ chờ khi chưa có quyết định. Không chọn tiền lớn nhất, không dùng cùng thuật toán làm đối chứng. R19-01 và 02.|
+|Mốc công việc và mốc job|resume, ingestion, delivery|Chỉ bằng chứng bền vững mới xác định tiến độ. Không dùng memory để cho phép chạy tiếp. R19-18 và 21.|
+|Phát tin và tác động|solution/transaction, events, replay|Ưu tiên kiến trúc đã duyệt. ACK có thể mất, kiểm hiệu ứng nghiệp vụ. Không thêm broker khi ghi cục bộ. R19-12 đến 14.|
+|Quyền theo stage|data-review, data-debugging, data-testing|Review và chẩn đoán chỉ đọc. Thiết kế test không cho phép thực thi. Tách checklist theo đối tượng. R19-01, 06, 07.|
+|Lịch thực và dữ kiện mẫu|solution/ingestion, R19-03, 25, 26|Chỉ ca 03 yêu cầu bảy ngày và lịch giờ. Dùng lịch thực, không tự đặt lịch cho lần nhập duy nhất.|
+|Tiến độ và bản ghi đích|ingestion, transform, R19-27 đến 29|Giữ mốc liên tục theo hợp đồng nguồn. Quyết định phạm vi giữ, phân xử và chứng minh replay. Đếm lần ghi vật lý riêng với tác động nghiệp vụ.|
+|Sai kiểu và dấu xóa|dataset, quality, transform|Áp hợp đồng nguồn trước chuyển kiểu và khi phân xử. Chỉ xóa khi đúng tín hiệu được phê duyệt. R19-30 và 32.|
+|Mốc nạp và công bố|ingestion, data-review|Đủ lô không tự giải quyết tranh chấp liên luồng. Kiểm khóa, quyết định đã áp dụng và đối soát đúng mốc. R19-31.|
+|Trang trống và kết thúc|ingestion, quality|Cần bằng chứng hết trang và chuỗi token hợp lệ, phân biệt nguồn rỗng với gián đoạn. R19-33.|

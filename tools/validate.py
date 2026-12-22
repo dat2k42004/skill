@@ -347,8 +347,10 @@ def database_hint(name, selected):
         hint = ("Schema descriptions authorize no database changes. Require separate explicit requests "
                 "to generate a migration, change the baseline or execute a migration. ")
     if "dev-database" in selected:
-        hint += ("For database or data pipeline gaps use dev-database within this stage. "
+        hint += ("For SQL, dataset contracts, ETL transforms or reconciliation use dev-database within this stage. "
                  "Preserve read-only limits and the existing test cycle.")
+    if name == "dev-workflow" and "dev-solution" not in selected:
+        hint += " For ingestion DAG design flag missing architecture guidance. Do not substitute CI/CD."
     return hint.strip() + "\n\n" if hint else ""
 
 BACKEND_SECURITY_STAGES = {
@@ -363,9 +365,15 @@ BACKEND_SECURITY_STAGES = {
 
 
 def security_hint(name, selected):
-    if "dev-security" not in selected or name not in BACKEND_SECURITY_STAGES:
+    if name not in BACKEND_SECURITY_STAGES and name != "dev-database":
         return ""
-    return ("For backend changes apply or reuse the dev-security baseline. "
+    trigger = "PII, data crossing trust boundaries or changed access"
+    if "dev-security" not in selected:
+        return (f"For {trigger}, flag missing security guidance and unverified controls. "
+                "Keep affected work read-only.\n\n")
+    if name == "dev-database":
+        return f"For {trigger}, use dev-security for data controls before effects. Preserve caller scope.\n\n"
+    return (f"For backend changes or {trigger}, apply or reuse the dev-security baseline. "
             + BACKEND_SECURITY_STAGES[name] + "\n\n")
 
 
@@ -410,10 +418,13 @@ def assemble(profile, omit=(), root=ROOT, compiled=None, groups=(), memory="off"
             key = owner + "/" + rel
             require(key not in files, f"Extension collision: {key}")
             files[key] = read(root / "extensions" / (extra + ".md"))
-            hint = (f"\nUse this {extra} [checklist]({rel}) only for gaps in the selected review scope. "
-                    "Assess evidence only.\n" if owner == "dev-review" else
-                    f"\nFor {extra} work use this [checklist]({rel}) within scope. "
-                    "For reviews only assess evidence.\n")
+            scope = {
+                "dev-review": "Assess evidence only within the selected review scope.",
+                "dev-testing": "Reuse the same cycle. Design alone permits no execution.",
+                "dev-debugging": "Keep diagnosis read-only.",
+            }.get(owner, "Respect the approved change scope.")
+            topic = "data pipelines" if extra.startswith("data-") else extra
+            hint = f"\nFor {topic} use this [checklist]({rel}) only for missing details. {scope}\n"
             files[owner + "/SKILL.md"] += hint.encode()
     for key, content in files.items():
         if key.endswith("/SKILL.md"):
@@ -433,10 +444,34 @@ def assemble(profile, omit=(), root=ROOT, compiled=None, groups=(), memory="off"
     return files
 
 
+def check_tracked(root=ROOT):
+    """Optional pre-release check. Never stage files or modify the index."""
+    import subprocess
+
+    required = {"VERSION", "NOTICE.txt", "LICENSE", ".gitmodules", "install.sh", "install.ps1",
+                "update.sh", "update.ps1", "authoring/upstream.lock.json", "routing/registry.json",
+                "routing/source-hashes.json", "profiles/catalog.json", "tools/build-release.py",
+                "tools/bindings.py", "tools/project.py", "tools/install.py", "tools/validate.py"}
+    missing = sorted(name for name in required if not (root / name).is_file())
+    require(not missing, "Missing required inputs: " + ", ".join(missing))
+    # Include ignored sources and arbitrary root files without descending into dist or pilot projects.
+    roots = sorted(p.name for p in root.iterdir() if p.name != ".git" and p.is_file())
+    paths = subprocess.check_output(
+        ["git", "--literal-pathspecs", "ls-files", "-z", "--others", "--deleted",
+         "--exclude=__pycache__/", "--", *roots, "skills", "extensions", "profiles",
+         "routing", "tools", "evals", "authoring"],
+        cwd=root, text=True, encoding="utf-8")
+    require(not paths, "Untracked (including ignored) or deleted inputs:\n" +
+            "\n".join(paths.rstrip("\0").split("\0")))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", action="store_true", help="Also compare local submodules to lock")
+    parser.add_argument("--tracked", action="store_true", help="Reject untracked authoring, build or evaluation files")
     args = parser.parse_args()
+    if args.tracked:
+        check_tracked()
     compiled = bindings.verify()
     print(f"{len(compiled)} routes verified")
     for name in catalog()["profiles"]:

@@ -137,6 +137,12 @@ def routing_rule(agent, names, legacy=False, *, version=None, memory="off", cont
         roles["release"] = "deployment, pipeline permissions or rollback"
     if version is None or version >= (0, 15, 0):
         roles["database"] = "ERD, SQL, ORM, transactions, ETL, data quality or reconciliation"
+    if version is None or version >= (0, 19, 0):
+        roles["release"] = "software CI/CD pipeline, deployment or rollback"
+        roles["security"] = "backend safeguards, sensitive data or access controls"
+        roles["database"] = "SQL, ORM, ERD, transactions, dataset contracts, ETL transforms or reconciliation"
+        roles["operations"] = "incidents, resources, distributed tracing or data freshness"
+        roles["solution"] = "ingestion DAG or recovery design, " + roles["solution"]
     standards = ""
     if "dev-code-standards" in names and (version is None or version >= (0, 8, 0)):
         roles["code-standards"] = "learn, refresh or audit coding standards"
@@ -146,6 +152,8 @@ def routing_rule(agent, names, legacy=False, *, version=None, memory="off", cont
     lookup = ""
     if version is None or version >= GROUPED_VERSION:
         lookup = f"Resolve skill names via {TARGETS[agent]}/skills/{SKILL_INDEX} (<group>/<skill>/SKILL.md). "
+        if (version is None or version >= (0, 19, 0)) and "dev-solution" not in names:
+            lookup += "Flag missing ingestion DAG design guidance. Never route ingestion to CI/CD. "
     elif version >= INDEX_VERSION:
         lookup = f"If unsure, consult {TARGETS[agent]}/skills/{SKILL_INDEX} for triggers and paths. "
     if version is None or version >= (0, 16, 0):

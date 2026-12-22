@@ -24,7 +24,10 @@
       "frontend"
     ],
     "data-engineering": [
-      "data-engineering"
+      "data-engineering",
+      "data-testing",
+      "data-review",
+      "data-debugging"
     ],
     "devops": [
       "devops"
@@ -46,6 +49,15 @@
       "dev-implementation",
       "dev-testing",
       "dev-review"
+    ],
+    "data-testing": [
+      "dev-testing"
+    ],
+    "data-review": [
+      "dev-review"
+    ],
+    "data-debugging": [
+      "dev-debugging"
     ]
   }
 }

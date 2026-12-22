@@ -209,11 +209,31 @@ def verify(root=ROOT, write=False):
     return compile_routes(root, write)
 
 
+def matrix(records):
+    """Current authoring view, regenerated on demand without altering historical reviews."""
+    yield "| Skill | Branch | Role | Origin | Selection |"
+    yield "|---|---|---|---|---|"
+    for path, item in records.items():
+        owner = path.partition("/")[0]
+        dest = f"../skills/{GROUP_OF[owner]}/{path}"
+        origin = item.get("derived_from", item)["source"]
+        source = "project" if origin == "project" else f"[{origin}](../upstream/{origin})"
+        selection = item.get("lines", "inline" if "inline" in item else item["source"])
+        yield f"| {owner} | [{item['key']}]({dest}) | {item['role']} | {source} | {selection} |"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="Refresh routing blocks and active guides")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="Refresh routing blocks and active guides")
+    mode.add_argument("--matrix", action="store_true", help="Print verified Markdown relative to authoring/")
     try:
-        for dest, item in verify(write=parser.parse_args().write).items():
-            print(dest, item["role"], item["source"], item.get("lines", item.get("derived_from", "")))
+        args = parser.parse_args()
+        records = verify(write=args.write)
+        if args.matrix:
+            print(*matrix(records), sep="\n")
+        else:
+            for dest, item in records.items():
+                print(dest, item["role"], item["source"], item.get("lines", item.get("derived_from", "")))
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         sys.exit(f"Binding error: {error}")

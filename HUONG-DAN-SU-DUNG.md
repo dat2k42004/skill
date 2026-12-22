@@ -1,4 +1,4 @@
-# Cài đặt và sử dụng Custom Dev Skills 0.18.0
+# Cài đặt và sử dụng Custom Dev Skills 0.20.0
 
 **Mở file chạy của hệ điều hành bạn dùng, điền các biến ở đầu file rồi lưu và chạy file đó.** Không truyền tham số trên dòng lệnh. Xem [ví dụ cài đặt](#3-cài-vào-dự-án) và [ví dụ cập nhật](#9-cập-nhật-dự-án-đã-cài).
 
@@ -78,7 +78,7 @@ Nhóm `development` có sáu skill và tự thêm `dev-context`, `dev-design-ana
 | `data-engineering` | Python, SQL, dbt, pipeline | Khóa dữ liệu, dữ liệu đến trễ, kiểm tra chạy lặp |
 | `devops` | Pipeline, CI/CD, vận hành | Quyền, tín hiệu lỗi, phục hồi |
 
-Khi chọn `development`, các chuyên môn `be`, `backend`, `full-stack` và `data-engineering` tự thêm `dev-database` một lần. Checklist backend và data-engineering chỉ đặt trong `dev-implementation`. Frontend và devops giữ checklist cho cả triển khai, kiểm thử và review. Ví dụ `DEV` bằng `fe` thêm checklist frontend. Chọn thêm nhóm `ui-ux` nếu cần skill thiết kế giao diện. Tương tự, `DEV devops` và nhóm `operations` phục vụ hai nhu cầu riêng.
+Khi chọn `development`, các chuyên môn `be`, `backend`, `full-stack` và `data-engineering` tự thêm `dev-database` một lần. Checklist backend chỉ đặt trong `dev-implementation`. Profile data-engineering có bốn checklist riêng cho triển khai, thiết kế kiểm thử, review chỉ đọc và điều tra lỗi. Frontend và devops giữ checklist cho cả triển khai, kiểm thử và review. Ví dụ `DEV` bằng `fe` thêm checklist frontend. Chọn thêm nhóm `ui-ux` nếu cần skill thiết kế giao diện. Tương tự, `DEV devops` và nhóm `operations` phục vụ hai nhu cầu riêng.
 
 ### Chọn agent
 
@@ -277,6 +277,32 @@ Hồ sơ thuộc dự án. Update, đổi nhóm và gỡ skill giữ nguyên fil
 
 **Cài hoặc cập nhật.** Trong file install, chọn `SKILL_GROUPS='development'` và `DEV='data-engineering'` cho pipeline hoặc `DEV='be'` cho backend. Nếu chỉ cần làm việc với dữ liệu, chọn `SKILL_GROUPS='database'` và `DEV=''`. Trên PowerShell giữ dấu `$` trước tên biến. Chạy file như mục 3. Khi dự án đã cài `development` với backend, full-stack, data-engineering hoặc đã chọn `all`, sau khi bản mới có trên repo chỉ cần chạy update theo mục 9. Các cấu hình khác muốn thêm `database` thì dùng mục 8.
 
+**Cấu hình theo vai trò từ 0.19.0.** Nếu cần thiết kế DAG, bảo vệ dữ liệu và giám sát, đặt `SKILL_GROUPS='architecture development security operations'` cùng `DEV='data-engineering'`. Cấu hình này có 14 skill. Dùng `DEV='backend'` cho dịch vụ. Với web, chọn `DEV='full-stack'` và thêm `ui-ux`. Thêm `analysis` khi cần hỏi đáp hoặc phản biện QA. Dùng mục 8 nếu cần thay nhóm đã cài. Update giữ nguyên lựa chọn cũ.
+
+| Yêu cầu có thể đưa cho agent | Chủ sở hữu và giới hạn |
+|---|---|
+| Thiết kế DAG nạp đơn từng giờ và chạy bù 7 ngày. Chỉ lập phương án. | `dev-solution` nêu cursor, quyền ghi, điều kiện dừng và phục hồi. Không kích hoạt lịch. |
+| Đối soát pipeline ETL nguồn và mart ở cùng mốc. | `dev-database` so theo khóa, số lần xuất hiện và giá trị. |
+| Thiết kế pipeline phát hành API qua staging. | `dev-release` phụ trách CI/CD và phê duyệt. |
+| Review diff nạp đơn khi job đã commit nhưng chưa ghi cursor. | `dev-review` kiểm bằng chứng, giữ nguyên lịch và dữ liệu. |
+| Chỉ điều tra lô bị trùng sau khi thử lại. | `dev-debugging` nối run, attempt, phân vùng và lần ghi. |
+| Thiết kế test phát lại lô và đơn bị xóa. | `dev-testing` nêu kết quả độc lập và điểm tiêm lỗi, chưa chạy job. |
+| Job báo thành công nhưng báo cáo vẫn cũ. Cần giám sát gì? | `dev-operations` phân biệt trễ nguồn, nạp, công bố và mất tín hiệu. |
+
+Với thông tin định danh cá nhân, xuất qua vùng tin cậy hoặc đổi quyền, dùng thêm nhóm `security`. Khi thiếu hướng dẫn bảo mật, agent giữ phần liên quan ở chế độ chỉ đọc và nêu kiểm soát chưa xác minh. Cài riêng `database` vẫn dùng được cho SQL và biến đổi dữ liệu. Thiết kế lịch và phục hồi cần `architecture`.
+
+Từ 0.19.1, khi thiết kế nạp dữ liệu, nêu lịch thật, khoảng cần chạy bù (nếu có), cách đánh số lô hoặc liên kết token, phạm vi giữ khi xung đột và quyền phân xử. Nếu đây là lần nhập duy nhất, nêu điều kiện hoàn tất. Phân biệt mart cần trạng thái mới nhất với lịch sử cần đủ chuyển đổi. Số lần ghi bảng chưa chứng minh số tác động nghiệp vụ.
+
+Từ 0.19.2, kiểm tra kiểu và miền giá trị ở cả lúc nạp và phân xử. Dùng hợp đồng dự án để phân biệt dữ liệu thiếu, lỗi chuyển kiểu, số 0 và dấu xóa. Mốc nạp chỉ xác nhận tiến độ. Trước khi công bố, cần biết tập khóa, nguồn, mốc chốt, lô bắt buộc, quyết định đã áp dụng và kết quả đối soát cùng mốc.
+
+Ví dụ yêu cầu review chỉ đọc
+
+```text
+Lô giờ 2 đã ghi C/8/v3. Luồng chạy bù báo giá trị khác cho cùng phiên bản.
+Lô 1 vừa tới. Chỉ đánh giá khả năng công bố báo cáo, nêu khóa bị giữ,
+bằng chứng còn thiếu và điều kiện kiểm lại. Không chạy job hay sửa dữ liệu.
+```
+
 **Cách chọn.** Agent mở một nhánh chính theo đầu ra. Khi một yêu cầu có hai đầu ra, chẳng hạn đối soát và cập nhật mô tả, agent tách phạm vi đọc và ghi của từng việc. Khi đã có kế hoạch, test hoặc review, agent dùng lại bằng chứng và chỉ mở phần còn thiếu. Quyết định kiến trúc đã duyệt vẫn có hiệu lực. `dev-testing` giữ một chu trình kiểm thử và `dev-review` chỉ đọc.
 
 | Khi cần | Nhánh | Kết quả mong đợi |
@@ -288,6 +314,8 @@ Hồ sơ thuộc dự án. Update, đổi nhóm và gỡ skill giữ nguyên fil
 | Migration theo yêu cầu | migration | Tương thích phiên bản, backfill có thể tiếp tục, đối soát và phương án phục hồi |
 | ORM | orm | Mapping, fetching, batching, số câu SQL, N+1, phân trang offset và cursor có khóa phân xử |
 | Mô hình kho | model | Grain của một dòng, fact và dimension hoặc hub, link, satellite theo kiến trúc đã chọn |
+| Hợp đồng dataset | dataset | So từng phiên bản ghi và đọc, đơn vị, grain, null, ngày hiệu lực và bước chuyển đổi |
+| Chọn chiến lược dbt | transform + dbt | Xác nhận adapter, chi phí ghi, phân vùng cũ và mới, so với mẫu đầy đủ |
 | ETL, ELT, dbt | transform | Luồng nguồn đến đích, watermark, xử lý trùng và dữ liệu đến trễ, chạy lặp và so với kết quả đầy đủ trên mẫu |
 | Chất lượng | quality | Đo độ đầy đủ, hợp lệ, nhất quán và duy nhất theo khóa, phạm vi và ngưỡng được duyệt |
 | Đối soát | reconcile | Cùng kỳ và snapshot, so hai chiều theo khóa, số lần xuất hiện và giá trị, báo thiếu, dư, trùng, lệch |
@@ -316,7 +344,7 @@ gốc và snapshot. Chỉ viết file, chưa chạy. Nêu kế hoạch backfill 
 Để áp dụng trong các bước phát triển, chọn `SKILL_GROUPS` bằng `architecture development security` và `DEV` bằng `be` trong file install. Cấu hình này cài 12 skill. Nếu chỉ cần kiểm tra biện pháp bảo vệ, chọn riêng `security` và để trống `DEV`. Chọn `be` riêng không cài thêm nhóm bảo mật.
 
 - Đã cài `security` hoặc `all` thì dùng update ở mục 9. Với nhóm `security` đứng riêng, chỉ có thể gọi trực tiếp skill đó.
-- Nếu dự án thiếu nhóm, làm theo mục 8 với `RECONFIGURE=yes`, giữ lại các nhóm đang dùng và thêm `security`. Không cần biến mới.
+- Nếu dự án thiếu nhóm, làm theo mục 8 với `RECONFIGURE=yes`, giữ lại các nhóm đang dùng và thêm `security`. Không cần biến mới. Bản 0.20.0 bổ sung ví dụ theo tác vụ cho phát hành, vận hành, dữ liệu, giao diện, kiến trúc, điều phối và kiểm thử. Dùng ngưỡng, quyền và ADR đã duyệt của dự án. Các số trong ví dụ chỉ dùng để minh họa.
 - Từ 0.14.0, quyền runner, CI/CD, phát hành và rollback thuộc `dev-release`. Chọn thêm nhóm `operations` nếu cần các việc này.
 
 **Cách áp dụng vào công việc chính**
@@ -650,6 +678,8 @@ python tools/install.py --project ../sales-management --agent codex --uninstall 
 Chỉ gỡ dựa trên biên nhận tin cậy. Gỡ một đích dùng chung ảnh hưởng mọi agent cùng đọc thư mục đó. Có thể truyền thêm ZIP cũ ngay sau `tools/install.py` để đối chiếu. Không chạy đồng thời các tiến trình sửa dự án. Nếu bị ngắt giữa chừng, kiểm tra các file `.custom-dev-*.bak` và bản sao lưu.
 
 ## 9. Cập nhật dự án đã cài
+
+Từ 0.18.0 hoặc 0.19.x lên 0.20.0, dùng file update hiện có khi repo đã nhận bản mới. Bản đồ, checklist theo vai trò và khối định tuyến đã bật sẽ được cập nhật cùng gói. Không cần biến mới. Bản 0.20.0 bổ sung ví dụ theo tác vụ cho phát hành, vận hành, dữ liệu, giao diện, kiến trúc, điều phối và kiểm thử. Dùng ngưỡng, quyền và ADR đã duyệt của dự án. Các số trong ví dụ chỉ dùng để minh họa.
 
 **Nâng cấp từ 0.17.0 trở về trước** bằng file update như dưới đây khi repo đã có bản mới. Giữ nguyên các thư mục cũ và biên nhận. Trong `preview`, các dòng `REMOVE` ở đường dẫn cũ đi kèm `CREATE` dưới nhóm cho các skill được giữ lại. Khi `apply`, bộ cài chuyển các file đã quản lý, cập nhật bản đồ và khối định tuyến nếu đã bật. Nếu gặp skill riêng trùng đường dẫn hoặc file đã sửa, bộ cài dừng trước khi ghi. Cập nhật các đường dẫn tự viết trong prompt hoặc tài liệu dự án theo `skills/index.md` mới.
 

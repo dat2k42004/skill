@@ -9,6 +9,8 @@ Choose the detailed plan when signatures or file-level steps are requested. Reus
 
 For each task attach decision IDs, approved reference module, standards and excluded changes. Trace authorization, persistence, UI states and failure paths where relevant. Identify deployment and recovery needs. Keep possible migrations as impact notes unless explicitly requested as tasks. Resolve material choices before scheduling dependent work.
 
+For batch plans specify affected partitions, overlapping schedules, verified resume point, rollback limits and reconciliation gates. Planning grants no authority to run jobs.
+
 <!-- routes -->
 Check requests against approved rules and observed behavior. For material conflicts or security risks, cite evidence, impact and a safer option. Ask only about unresolved decisions. Continue independent work within scope. Report actual checks and gaps.
 

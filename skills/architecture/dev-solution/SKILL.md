@@ -1,6 +1,6 @@
 ---
 name: dev-solution
-description: "Check approved architecture, review designs, assess change impact or design systems, modules, APIs, schemas, transactions and non-functional requirements. Skip code-only tasks and diff reviews."
+description: "Check approved architecture, review designs, assess change impact or design data ingestion DAGs, cursor recovery, systems, modules, APIs, schemas, transactions and non-functional requirements. Skip code-only tasks and diff reviews."
 ---
 
 # Design within project decisions
@@ -22,7 +22,8 @@ First matching branch wins, otherwise use Default. Open aids only for missing de
 - If [Change impact or dependency trace](references/impact.md)
 - If [Architecture review or conformance audit](references/improve.md)
 - If [Migration or contract retirement plan](references/migration.md)
-- If [Transaction, locking or concurrency design](references/transaction.md)
+- If [Data ingestion DAG, scheduling, backfill or cursor recovery design](references/ingestion.md)
+- If [Transaction, DB-to-broker consistency, locking or concurrency design](references/transaction.md)
 - If [Schema, data ownership or access design](references/database.md)
 - If [API contract, retries or compatibility](references/api.md)
 - If [Module responsibility, interface or dependency direction](references/module.md)
